@@ -1,0 +1,350 @@
+import React, { useState, useEffect } from 'react';
+import { useThemeStore } from '../../store/themeStore';
+import './MainLayout.css';
+
+interface MainLayoutProps {
+  activeTab: 'dashboard' | 'design-system';
+  onTabChange: (tab: 'dashboard' | 'design-system') => void;
+  children: React.ReactNode;
+}
+
+export default function MainLayout({ activeTab, onTabChange, children }: MainLayoutProps) {
+  const { theme, toggleTheme } = useThemeStore();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Close sidebar drawer when window resizing above mobile/tablet breakpoint
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 1024) {
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Close sidebar on option select (for mobile drawer)
+  const handleNavClick = (tab: 'dashboard' | 'design-system') => {
+    onTabChange(tab);
+    setSidebarOpen(false);
+  };
+
+  const getPageTitle = () => {
+    switch (activeTab) {
+      case 'dashboard':
+        return 'Tableau de Pilotage';
+      case 'design-system':
+        return 'Charte Graphique & Design Tokens';
+      default:
+        return 'PatrimoineOS';
+    }
+  };
+
+  return (
+    <div className="layout-container">
+      {/* Mobile Drawer Overlay */}
+      <div
+        className={`sidebar-overlay ${sidebarOpen ? 'sidebar-overlay-active' : ''}`}
+        onClick={() => setSidebarOpen(false)}
+      />
+
+      {/* Navigation Sidebar */}
+      <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
+        <div>
+          {/* Brand Header */}
+          <div className="sidebar-brand">
+            <div className="sidebar-logo">
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="var(--color-brand)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 21h18" />
+                <path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1" />
+                <path d="M19 21V11.5L12 3L5 11.5V21" />
+              </svg>
+            </div>
+            <span className="sidebar-title">PatrimoineOS</span>
+          </div>
+
+          {/* Navigation Menu */}
+          <div className="sidebar-content">
+            <nav className="sidebar-menu">
+              <span className="sidebar-menu-title">Menu Principal</span>
+
+              <button
+                onClick={() => handleNavClick('dashboard')}
+                className={`sidebar-nav-item ${activeTab === 'dashboard' ? 'sidebar-nav-item-active' : ''}`}
+              >
+                <div className="sidebar-nav-item-content">
+                  <span className="sidebar-nav-item-icon">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect x="3" y="3" width="7" height="9" rx="1" />
+                      <rect x="14" y="3" width="7" height="5" rx="1" />
+                      <rect x="14" y="12" width="7" height="9" rx="1" />
+                      <rect x="3" y="16" width="7" height="5" rx="1" />
+                    </svg>
+                  </span>
+                  <span>Tableau de Pilotage</span>
+                </div>
+              </button>
+
+              <button
+                onClick={() => handleNavClick('design-system')}
+                className={`sidebar-nav-item ${activeTab === 'design-system' ? 'sidebar-nav-item-active' : ''}`}
+              >
+                <div className="sidebar-nav-item-content">
+                  <span className="sidebar-nav-item-icon">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" />
+                      <path d="M12 2V22" />
+                      <path d="M12 12H22" />
+                      <path d="M12 7H19" />
+                      <path d="M12 17H19" />
+                      <path d="M12 12C12 9.23858 9.76142 7 7 7C4.23858 7 2 9.23858 2 12C2 14.7614 4.23858 17 7 17C9.76142 17 12 14.7614 12 12Z" />
+                    </svg>
+                  </span>
+                  <span>Charte Graphique</span>
+                </div>
+              </button>
+            </nav>
+
+            {/* Inactive demo items to make the sidebar look realistic and rich */}
+            <nav className="sidebar-menu" style={{ marginTop: 'var(--spacing-md)' }}>
+              <span className="sidebar-menu-title">Gestion Locative</span>
+
+              <div
+                className="sidebar-nav-item"
+                style={{ opacity: 0.5, cursor: 'not-allowed' }}
+                title="Bientôt disponible"
+              >
+                <div className="sidebar-nav-item-content">
+                  <span className="sidebar-nav-item-icon">🏠</span>
+                  <span>Biens immobiliers</span>
+                </div>
+                <span
+                  className="sidebar-nav-item-badge"
+                  style={{
+                    backgroundColor: 'var(--color-info-bg)',
+                    color: 'var(--color-info)',
+                  }}
+                >
+                  Soon
+                </span>
+              </div>
+
+              <div
+                className="sidebar-nav-item"
+                style={{ opacity: 0.5, cursor: 'not-allowed' }}
+                title="Bientôt disponible"
+              >
+                <div className="sidebar-nav-item-content">
+                  <span className="sidebar-nav-item-icon">👥</span>
+                  <span>Locataires & Baux</span>
+                </div>
+              </div>
+
+              <div
+                className="sidebar-nav-item"
+                style={{ opacity: 0.5, cursor: 'not-allowed' }}
+                title="Bientôt disponible"
+              >
+                <div className="sidebar-nav-item-content">
+                  <span className="sidebar-nav-item-icon">📄</span>
+                  <span>Quittances & Docs</span>
+                </div>
+              </div>
+            </nav>
+          </div>
+        </div>
+
+        {/* User profile footer */}
+        <div className="sidebar-footer">
+          <div className="user-profile">
+            <div className="user-avatar">JD</div>
+            <div className="user-info">
+              <span className="user-name">Jean Dupont</span>
+              <span className="user-role">Bailleur</span>
+            </div>
+            <button className="logout-button" title="Déconnexion (Simulée)">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Workspace Wrapper */}
+      <div className="main-wrapper">
+        {/* Header Bar */}
+        <header className="header">
+          <div className="header-left">
+            {/* Hamburger mobile menu button */}
+            <button
+              className="hamburger-btn"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              aria-label="Toggle navigation menu"
+            >
+              {sidebarOpen ? (
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              ) : (
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+              )}
+            </button>
+            <div className="header-title-container">
+              <h1 className="header-title">{getPageTitle()}</h1>
+            </div>
+          </div>
+
+          <div className="header-actions">
+            {/* Notifications Button */}
+            <button className="header-action-btn" title="Notifications">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span className="notification-badge" />
+            </button>
+
+            <div className="header-divider" />
+
+            {/* Sleek Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              className="header-action-btn"
+              title={theme === 'light' ? 'Activer le mode sombre' : 'Activer le mode clair'}
+              style={{ fontSize: '18px' }}
+            >
+              {theme === 'light' ? (
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              ) : (
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="3" y2="12" />
+                  <line x1="21" y1="12" x2="23" y2="12" />
+                  <line x1="4.22" y1="19.22" x2="5.64" y2="17.78" />
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+              )}
+            </button>
+          </div>
+        </header>
+
+        {/* Content Area */}
+        <main className="content-container">{children}</main>
+
+        {/* Page Footer */}
+        <footer
+          style={{
+            backgroundColor: 'var(--color-bg-card)',
+            borderTop: '1px solid var(--color-border)',
+            padding: 'var(--spacing-md) var(--spacing-xl)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            fontSize: 'var(--font-size-xs)',
+            color: 'var(--color-text-muted)',
+            transition:
+              'background-color var(--transition-normal), border-color var(--transition-normal)',
+          }}
+        >
+          <span>Gestion des Biens © 2026</span>
+          <span>Version 1.0.0 • Intégrations Twilio, DocuSign, Yousign, Leaflet ready</span>
+        </footer>
+      </div>
+    </div>
+  );
+}
