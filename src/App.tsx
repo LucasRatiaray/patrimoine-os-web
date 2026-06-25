@@ -13,7 +13,14 @@ export default function App() {
   const { theme } = useThemeStore();
   const { user } = useAuthStore();
 
-  const getInitialTab = (): 'dashboard' | 'design-system' | 'register' | 'register-success' | 'login' | 'forgot-password' | 'verify-email' => {
+  const getInitialTab = ():
+    | 'dashboard'
+    | 'design-system'
+    | 'register'
+    | 'register-success'
+    | 'login'
+    | 'forgot-password'
+    | 'verify-email' => {
     if (typeof window === 'undefined') return 'login';
     const path = window.location.pathname;
     if (path === '/register') return 'register';
@@ -25,9 +32,15 @@ export default function App() {
     return 'dashboard';
   };
 
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'design-system' | 'register' | 'register-success' | 'login' | 'forgot-password' | 'verify-email'>(
-    getInitialTab,
-  );
+  const [activeTab, setActiveTab] = useState<
+    | 'dashboard'
+    | 'design-system'
+    | 'register'
+    | 'register-success'
+    | 'login'
+    | 'forgot-password'
+    | 'verify-email'
+  >(getInitialTab);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -82,7 +95,16 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const handleTabChange = (tab: 'dashboard' | 'design-system' | 'register' | 'register-success' | 'login' | 'forgot-password' | 'verify-email') => {
+  const handleTabChange = (
+    tab:
+      | 'dashboard'
+      | 'design-system'
+      | 'register'
+      | 'register-success'
+      | 'login'
+      | 'forgot-password'
+      | 'verify-email',
+  ) => {
     setActiveTab(tab);
     const newPath = tab === 'dashboard' ? '/' : `/${tab}`;
     if (window.location.pathname !== newPath) {
@@ -699,7 +721,11 @@ export default function App() {
       ) : activeTab === 'register' ? (
         <RegisterPage
           onNavigateToRegisterSuccess={(email) => {
-            window.history.replaceState(null, '', `/register-success?email=${encodeURIComponent(email)}`);
+            window.history.replaceState(
+              null,
+              '',
+              `/register-success?email=${encodeURIComponent(email)}`,
+            );
             setActiveTab('register-success');
           }}
         />

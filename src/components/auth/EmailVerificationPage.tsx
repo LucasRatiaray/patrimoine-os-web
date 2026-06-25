@@ -95,7 +95,9 @@ export default function EmailVerificationPage({ onNavigateToLogin }: EmailVerifi
       case 'verifying':
         return (
           <div className="verify-status-container">
-            <span className="verify-status-icon verify-icon-spinner" aria-hidden="true">⏳</span>
+            <span className="verify-status-icon verify-icon-spinner" aria-hidden="true">
+              ⏳
+            </span>
             <h1 className="verify-title">Vérification en cours…</h1>
             <p className="verify-subtitle">
               Nous vérifions votre adresse e-mail, merci de patienter.
@@ -106,14 +108,17 @@ export default function EmailVerificationPage({ onNavigateToLogin }: EmailVerifi
       case 'success':
         return (
           <div className="verify-status-container">
-            <span className="verify-status-icon verify-icon-success" aria-hidden="true">✅</span>
+            <span className="verify-status-icon verify-icon-success" aria-hidden="true">
+              ✅
+            </span>
             <h1 className="verify-title">E-mail vérifié !</h1>
             <p className="verify-subtitle">
               Votre adresse e-mail a bien été confirmée. Vous pouvez maintenant vous connecter à
               votre espace PatrimoineOS.
             </p>
             <div className="verify-redirect-countdown" role="status" aria-live="polite">
-              Redirection automatique dans <strong>{countdown}</strong> seconde{countdown !== 1 ? 's' : ''}…
+              Redirection automatique dans <strong>{countdown}</strong> seconde
+              {countdown !== 1 ? 's' : ''}…
             </div>
           </div>
         );
@@ -121,7 +126,9 @@ export default function EmailVerificationPage({ onNavigateToLogin }: EmailVerifi
       case 'error':
         return (
           <div className="verify-status-container">
-            <span className="verify-status-icon verify-icon-error" aria-hidden="true">❌</span>
+            <span className="verify-status-icon verify-icon-error" aria-hidden="true">
+              ❌
+            </span>
             <h1 className="verify-title">Lien invalide ou expiré</h1>
             <p className="verify-subtitle">{errorMessage}</p>
             <div className="verify-help-text" role="note">
@@ -153,8 +160,8 @@ export default function EmailVerificationPage({ onNavigateToLogin }: EmailVerifi
 
             {!email && (
               <p className="verify-no-email-hint">
-                Aucune adresse e-mail fournie dans l'URL. Retournez à la connexion et reconnectez-vous
-                pour recevoir un nouveau lien.
+                Aucune adresse e-mail fournie dans l'URL. Retournez à la connexion et
+                reconnectez-vous pour recevoir un nouveau lien.
               </p>
             )}
           </div>
@@ -163,7 +170,9 @@ export default function EmailVerificationPage({ onNavigateToLogin }: EmailVerifi
       case 'no-token':
         return (
           <div className="verify-status-container">
-            <span className="verify-status-icon verify-icon-error" aria-hidden="true">⚠️</span>
+            <span className="verify-status-icon verify-icon-error" aria-hidden="true">
+              ⚠️
+            </span>
             <h1 className="verify-title">Lien manquant</h1>
             <p className="verify-subtitle">
               Aucun token de vérification n'a été trouvé dans l'URL. Utilisez le lien envoyé dans

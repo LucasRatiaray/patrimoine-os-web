@@ -228,11 +228,7 @@ export default function LoginPage({
             </Button>
             <div className="register-redirect">
               Nouveau sur PatrimoineOS ?{' '}
-              <button
-                type="button"
-                className="inline-redirect-btn"
-                onClick={onNavigateToRegister}
-              >
+              <button type="button" className="inline-redirect-btn" onClick={onNavigateToRegister}>
                 Créer un compte
               </button>
             </div>

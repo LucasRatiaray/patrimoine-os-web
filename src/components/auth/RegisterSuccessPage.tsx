@@ -56,26 +56,28 @@ export default function RegisterSuccessPage({ onNavigateToLogin }: RegisterSucce
 
           <p className="rs-subtitle">
             Un e-mail de confirmation a été envoyé à{' '}
-            {email ? (
-              <strong className="rs-email">{email}</strong>
-            ) : (
-              'votre adresse e-mail'
-            )}
-            . Cliquez sur le lien pour activer votre compte.
+            {email ? <strong className="rs-email">{email}</strong> : 'votre adresse e-mail'}.
+            Cliquez sur le lien pour activer votre compte.
           </p>
 
           {/* Steps */}
           <ol className="rs-steps" aria-label="Étapes pour vérifier votre compte">
             <li className="rs-step">
-              <span className="rs-step-num" aria-hidden="true">1</span>
+              <span className="rs-step-num" aria-hidden="true">
+                1
+              </span>
               <span>Ouvrez votre boîte de réception (ou dossier spam)</span>
             </li>
             <li className="rs-step">
-              <span className="rs-step-num" aria-hidden="true">2</span>
+              <span className="rs-step-num" aria-hidden="true">
+                2
+              </span>
               <span>Cliquez sur le lien de confirmation PatrimoineOS</span>
             </li>
             <li className="rs-step">
-              <span className="rs-step-num" aria-hidden="true">3</span>
+              <span className="rs-step-num" aria-hidden="true">
+                3
+              </span>
               <span>Connectez-vous et profitez de la plateforme !</span>
             </li>
           </ol>

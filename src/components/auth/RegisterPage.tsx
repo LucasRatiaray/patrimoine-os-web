@@ -138,8 +138,6 @@ export default function RegisterPage({ onNavigateToRegisterSuccess }: RegisterPa
     }
   };
 
-
-
   return (
     <div className="register-container">
       <Card className="register-card">

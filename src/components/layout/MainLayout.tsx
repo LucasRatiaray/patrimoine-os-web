@@ -4,8 +4,24 @@ import { useAuthStore } from '../../store/authStore';
 import './MainLayout.css';
 
 interface MainLayoutProps {
-  activeTab: 'dashboard' | 'design-system' | 'register' | 'register-success' | 'login' | 'forgot-password' | 'verify-email';
-  onTabChange: (tab: 'dashboard' | 'design-system' | 'register' | 'register-success' | 'login' | 'forgot-password' | 'verify-email') => void;
+  activeTab:
+    | 'dashboard'
+    | 'design-system'
+    | 'register'
+    | 'register-success'
+    | 'login'
+    | 'forgot-password'
+    | 'verify-email';
+  onTabChange: (
+    tab:
+      | 'dashboard'
+      | 'design-system'
+      | 'register'
+      | 'register-success'
+      | 'login'
+      | 'forgot-password'
+      | 'verify-email',
+  ) => void;
   children: React.ReactNode;
 }
 
@@ -26,7 +42,16 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
   }, []);
 
   // Close sidebar on option select (for mobile drawer)
-  const handleNavClick = (tab: 'dashboard' | 'design-system' | 'register' | 'register-success' | 'login' | 'forgot-password' | 'verify-email') => {
+  const handleNavClick = (
+    tab:
+      | 'dashboard'
+      | 'design-system'
+      | 'register'
+      | 'register-success'
+      | 'login'
+      | 'forgot-password'
+      | 'verify-email',
+  ) => {
     onTabChange(tab);
     setSidebarOpen(false);
   };

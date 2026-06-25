@@ -56,7 +56,8 @@ export default function ForgotPasswordPage({ onNavigateToLogin }: ForgotPassword
               <div className="reset-success-container">
                 <span className="reset-success-icon">✉️</span>
                 <p className="reset-success-text">
-                  Si un compte existe pour <strong>{email}</strong>, un e-mail contenant les instructions de réinitialisation de mot de passe a été envoyé.
+                  Si un compte existe pour <strong>{email}</strong>, un e-mail contenant les
+                  instructions de réinitialisation de mot de passe a été envoyé.
                 </p>
               </div>
             ) : (
@@ -95,7 +96,12 @@ export default function ForgotPasswordPage({ onNavigateToLogin }: ForgotPassword
             }}
           >
             {!resetEmailSent && (
-              <Button type="submit" variant="primary" style={{ width: '100%' }} disabled={isSubmitting}>
+              <Button
+                type="submit"
+                variant="primary"
+                style={{ width: '100%' }}
+                disabled={isSubmitting}
+              >
                 {isSubmitting ? 'Envoi...' : 'Envoyer les instructions'}
               </Button>
             )}
