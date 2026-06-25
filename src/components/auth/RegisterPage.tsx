@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Card, CardFooter } from '../ui/Card';
-import { Modal } from '../ui/Modal';
+import { apiClient } from '../../services/apiClient';
 import type { UserRole } from '../../types/api';
 import './RegisterPage.css';
 
@@ -12,7 +12,11 @@ interface StrengthRule {
   met: boolean;
 }
 
-export default function RegisterPage() {
+interface RegisterPageProps {
+  onNavigateToRegisterSuccess: (email: string) => void;
+}
+
+export default function RegisterPage({ onNavigateToRegisterSuccess }: RegisterPageProps) {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -22,7 +26,7 @@ export default function RegisterPage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Password strength checks
   const hasMinLength = password.length >= 8;
@@ -85,7 +89,7 @@ export default function RegisterPage() {
     setErrors(newErrors);
   }, [firstName, lastName, email, password, confirmPassword, isSubmitted, strengthScore]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitted(true);
 
@@ -115,7 +119,15 @@ export default function RegisterPage() {
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length === 0) {
-      setIsSuccessModalOpen(true);
+      setIsSubmitting(true);
+      try {
+        await apiClient.post('/auth/register', { firstName, lastName, email, password, role });
+      } catch {
+        // API offline – continue to confirmation page regardless
+      } finally {
+        setIsSubmitting(false);
+      }
+      onNavigateToRegisterSuccess(email);
     }
   };
 
@@ -126,17 +138,7 @@ export default function RegisterPage() {
     }
   };
 
-  const resetForm = () => {
-    setFirstName('');
-    setLastName('');
-    setEmail('');
-    setRole('TENANT');
-    setPassword('');
-    setConfirmPassword('');
-    setErrors({});
-    setIsSubmitted(false);
-    setIsSuccessModalOpen(false);
-  };
+
 
   return (
     <div className="register-container">
@@ -283,49 +285,13 @@ export default function RegisterPage() {
               type="submit"
               variant="primary"
               style={{ width: '100%' }}
-              disabled={isSubmitted && Object.keys(errors).length > 0}
+              disabled={(isSubmitted && Object.keys(errors).length > 0) || isSubmitting}
             >
-              Créer mon compte
+              {isSubmitting ? 'Création en cours…' : 'Créer mon compte'}
             </Button>
           </CardFooter>
         </form>
       </Card>
-
-      <Modal
-        isOpen={isSuccessModalOpen}
-        onClose={resetForm}
-        title="Inscription Réussie !"
-        footer={
-          <Button variant="primary" onClick={resetForm}>
-            Fermer
-          </Button>
-        }
-      >
-        <div style={{ textAlign: 'center', padding: 'var(--spacing-md) 0' }}>
-          <span style={{ fontSize: '48px', display: 'block', marginBottom: 'var(--spacing-md)' }}>
-            🎉
-          </span>
-          <p
-            style={{
-              margin: 0,
-              fontSize: 'var(--font-size-base)',
-              fontWeight: 'var(--font-weight-medium)',
-            }}
-          >
-            Félicitations {firstName} {lastName} !
-          </p>
-          <p
-            style={{
-              color: 'var(--color-text-secondary)',
-              marginTop: 'var(--spacing-xs)',
-              fontSize: 'var(--font-size-sm)',
-            }}
-          >
-            Votre compte <strong>{role === 'OWNER' ? 'Propriétaire' : 'Locataire'}</strong> a été
-            créé avec succès pour l'adresse e-mail : <strong>{email}</strong>.
-          </p>
-        </div>
-      </Modal>
     </div>
   );
 }

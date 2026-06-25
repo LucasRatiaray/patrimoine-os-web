@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useThemeStore } from '../../store/themeStore';
+import { useAuthStore } from '../../store/authStore';
 import './MainLayout.css';
 
 interface MainLayoutProps {
-  activeTab: 'dashboard' | 'design-system' | 'register';
-  onTabChange: (tab: 'dashboard' | 'design-system' | 'register') => void;
+  activeTab: 'dashboard' | 'design-system' | 'register' | 'register-success' | 'login' | 'forgot-password' | 'verify-email';
+  onTabChange: (tab: 'dashboard' | 'design-system' | 'register' | 'register-success' | 'login' | 'forgot-password' | 'verify-email') => void;
   children: React.ReactNode;
 }
 
 export default function MainLayout({ activeTab, onTabChange, children }: MainLayoutProps) {
   const { theme, toggleTheme } = useThemeStore();
+  const { user, logout } = useAuthStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Close sidebar drawer when window resizing above mobile/tablet breakpoint
@@ -24,9 +26,17 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
   }, []);
 
   // Close sidebar on option select (for mobile drawer)
-  const handleNavClick = (tab: 'dashboard' | 'design-system' | 'register') => {
+  const handleNavClick = (tab: 'dashboard' | 'design-system' | 'register' | 'register-success' | 'login' | 'forgot-password' | 'verify-email') => {
     onTabChange(tab);
     setSidebarOpen(false);
+  };
+
+  const handleLogout = () => {
+    logout();
+    onTabChange('login');
+    if (window.location.pathname !== '/login') {
+      window.history.pushState(null, '', '/login');
+    }
   };
 
   const getPageTitle = () => {
@@ -37,6 +47,8 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
         return 'Charte Graphique & Design Tokens';
       case 'register':
         return 'Inscription';
+      case 'login':
+        return 'Connexion';
       default:
         return 'PatrimoineOS';
     }
@@ -79,31 +91,84 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
             <nav className="sidebar-menu">
               <span className="sidebar-menu-title">Menu Principal</span>
 
-              <button
-                onClick={() => handleNavClick('dashboard')}
-                className={`sidebar-nav-item ${activeTab === 'dashboard' ? 'sidebar-nav-item-active' : ''}`}
-              >
-                <div className="sidebar-nav-item-content">
-                  <span className="sidebar-nav-item-icon">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect x="3" y="3" width="7" height="9" rx="1" />
-                      <rect x="14" y="3" width="7" height="5" rx="1" />
-                      <rect x="14" y="12" width="7" height="9" rx="1" />
-                      <rect x="3" y="16" width="7" height="5" rx="1" />
-                    </svg>
-                  </span>
-                  <span>Tableau de Pilotage</span>
-                </div>
-              </button>
+              {user ? (
+                <button
+                  onClick={() => handleNavClick('dashboard')}
+                  className={`sidebar-nav-item ${activeTab === 'dashboard' ? 'sidebar-nav-item-active' : ''}`}
+                >
+                  <div className="sidebar-nav-item-content">
+                    <span className="sidebar-nav-item-icon">
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="3" y="3" width="7" height="9" rx="1" />
+                        <rect x="14" y="3" width="7" height="5" rx="1" />
+                        <rect x="14" y="12" width="7" height="9" rx="1" />
+                        <rect x="3" y="16" width="7" height="5" rx="1" />
+                      </svg>
+                    </span>
+                    <span>Tableau de Pilotage</span>
+                  </div>
+                </button>
+              ) : (
+                <>
+                  <button
+                    onClick={() => handleNavClick('login')}
+                    className={`sidebar-nav-item ${activeTab === 'login' ? 'sidebar-nav-item-active' : ''}`}
+                  >
+                    <div className="sidebar-nav-item-content">
+                      <span className="sidebar-nav-item-icon">
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                          <polyline points="10 17 15 12 10 7" />
+                          <line x1="15" y1="12" x2="3" y2="12" />
+                        </svg>
+                      </span>
+                      <span>Connexion</span>
+                    </div>
+                  </button>
+
+                  <button
+                    onClick={() => handleNavClick('register')}
+                    className={`sidebar-nav-item ${activeTab === 'register' ? 'sidebar-nav-item-active' : ''}`}
+                  >
+                    <div className="sidebar-nav-item-content">
+                      <span className="sidebar-nav-item-icon">
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                          <circle cx="9" cy="7" r="4" />
+                        </svg>
+                      </span>
+                      <span>Création de compte</span>
+                    </div>
+                  </button>
+                </>
+              )}
 
               <button
                 onClick={() => handleNavClick('design-system')}
@@ -132,107 +197,98 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
                   <span>Charte Graphique</span>
                 </div>
               </button>
-
-              <button
-                onClick={() => handleNavClick('register')}
-                className={`sidebar-nav-item ${activeTab === 'register' ? 'sidebar-nav-item-active' : ''}`}
-              >
-                <div className="sidebar-nav-item-content">
-                  <span className="sidebar-nav-item-icon">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                      <circle cx="9" cy="7" r="4" />
-                    </svg>
-                  </span>
-                  <span>Création de compte</span>
-                </div>
-              </button>
             </nav>
 
             {/* Inactive demo items to make the sidebar look realistic and rich */}
-            <nav className="sidebar-menu" style={{ marginTop: 'var(--spacing-md)' }}>
-              <span className="sidebar-menu-title">Gestion Locative</span>
+            {user && (
+              <nav className="sidebar-menu" style={{ marginTop: 'var(--spacing-md)' }}>
+                <span className="sidebar-menu-title">Gestion Locative</span>
 
-              <div
-                className="sidebar-nav-item"
-                style={{ opacity: 0.5, cursor: 'not-allowed' }}
-                title="Bientôt disponible"
-              >
-                <div className="sidebar-nav-item-content">
-                  <span className="sidebar-nav-item-icon">🏠</span>
-                  <span>Biens immobiliers</span>
-                </div>
-                <span
-                  className="sidebar-nav-item-badge"
-                  style={{
-                    backgroundColor: 'var(--color-info-bg)',
-                    color: 'var(--color-info)',
-                  }}
+                <div
+                  className="sidebar-nav-item"
+                  style={{ opacity: 0.5, cursor: 'not-allowed' }}
+                  title="Bientôt disponible"
                 >
-                  Soon
-                </span>
-              </div>
-
-              <div
-                className="sidebar-nav-item"
-                style={{ opacity: 0.5, cursor: 'not-allowed' }}
-                title="Bientôt disponible"
-              >
-                <div className="sidebar-nav-item-content">
-                  <span className="sidebar-nav-item-icon">👥</span>
-                  <span>Locataires & Baux</span>
+                  <div className="sidebar-nav-item-content">
+                    <span className="sidebar-nav-item-icon">🏠</span>
+                    <span>Biens immobiliers</span>
+                  </div>
+                  <span
+                    className="sidebar-nav-item-badge"
+                    style={{
+                      backgroundColor: 'var(--color-info-bg)',
+                      color: 'var(--color-info)',
+                    }}
+                  >
+                    Soon
+                  </span>
                 </div>
-              </div>
 
-              <div
-                className="sidebar-nav-item"
-                style={{ opacity: 0.5, cursor: 'not-allowed' }}
-                title="Bientôt disponible"
-              >
-                <div className="sidebar-nav-item-content">
-                  <span className="sidebar-nav-item-icon">📄</span>
-                  <span>Quittances & Docs</span>
+                <div
+                  className="sidebar-nav-item"
+                  style={{ opacity: 0.5, cursor: 'not-allowed' }}
+                  title="Bientôt disponible"
+                >
+                  <div className="sidebar-nav-item-content">
+                    <span className="sidebar-nav-item-icon">👥</span>
+                    <span>Locataires & Baux</span>
+                  </div>
                 </div>
-              </div>
-            </nav>
+
+                <div
+                  className="sidebar-nav-item"
+                  style={{ opacity: 0.5, cursor: 'not-allowed' }}
+                  title="Bientôt disponible"
+                >
+                  <div className="sidebar-nav-item-content">
+                    <span className="sidebar-nav-item-icon">📄</span>
+                    <span>Quittances & Docs</span>
+                  </div>
+                </div>
+              </nav>
+            )}
           </div>
         </div>
 
         {/* User profile footer */}
-        <div className="sidebar-footer">
-          <div className="user-profile">
-            <div className="user-avatar">JD</div>
-            <div className="user-info">
-              <span className="user-name">Jean Dupont</span>
-              <span className="user-role">Bailleur</span>
+        {user && (
+          <div className="sidebar-footer">
+            <div className="user-profile">
+              <div className="user-avatar">
+                {user.firstName[0]}
+                {user.lastName[0]}
+              </div>
+              <div className="user-info">
+                <span className="user-name">
+                  {user.firstName} {user.lastName}
+                </span>
+                <span className="user-role">
+                  {user.role === 'OWNER'
+                    ? 'Propriétaire'
+                    : user.role === 'TENANT'
+                      ? 'Locataire'
+                      : 'Administrateur'}
+                </span>
+              </div>
+              <button className="logout-button" title="Déconnexion" onClick={handleLogout}>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+              </button>
             </div>
-            <button className="logout-button" title="Déconnexion (Simulée)">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-            </button>
           </div>
-        </div>
+        )}
       </aside>
 
       {/* Main Workspace Wrapper */}

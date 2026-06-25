@@ -10,6 +10,21 @@ vi.mock('../../store/themeStore', () => ({
   }),
 }));
 
+// Mock authStore to return an authenticated user by default for the layout
+vi.mock('../../store/authStore', () => ({
+  useAuthStore: () => ({
+    user: {
+      id: 'usr_owner_1',
+      email: 'owner@example.com',
+      firstName: 'Jean',
+      lastName: 'Dupont',
+      role: 'OWNER',
+      status: 'ACTIVE',
+    },
+    logout: vi.fn(),
+  }),
+}));
+
 describe('MainLayout Component', () => {
   it('renders children and navigation layout correctly', () => {
     const html = renderToStaticMarkup(

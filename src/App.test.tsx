@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import App from './App';
+import { useAuthStore } from './store/authStore';
 
 // Mock themeStore so we don't depend on actual Zustand store persisted values
 vi.mock('./store/themeStore', () => ({
@@ -15,6 +16,7 @@ describe('App Routing', () => {
   beforeEach(() => {
     // Reset location pathname to root before each test
     window.history.pushState(null, '', '/');
+    useAuthStore.getState().logout();
   });
 
   afterEach(() => {
@@ -23,6 +25,21 @@ describe('App Routing', () => {
   });
 
   it('renders Dashboard by default on root path "/"', () => {
+    // Log in a mock user so dashboard is shown instead of redirecting to /login
+    useAuthStore.setState({
+      user: {
+        id: 'usr_owner_1',
+        email: 'owner@example.com',
+        firstName: 'Jean',
+        lastName: 'Dupont',
+        role: 'OWNER',
+        status: 'ACTIVE',
+        isEmailVerified: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    });
+
     render(<App />);
 
     // Check that dashboard elements are present
@@ -56,16 +73,32 @@ describe('App Routing', () => {
   });
 
   it('updates the URL when clicking sidebar navigation links', () => {
+    // Log in a mock user so dashboard links are rendered in MainLayout
+    useAuthStore.setState({
+      user: {
+        id: 'usr_owner_1',
+        email: 'owner@example.com',
+        firstName: 'Jean',
+        lastName: 'Dupont',
+        role: 'OWNER',
+        status: 'ACTIVE',
+        isEmailVerified: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    });
+
     render(<App />);
 
-    // Click on "Création de compte" sidebar tab
-    // We target the sidebar menu button for Register page
-    const registerLink = screen.getByRole('button', { name: /Création de compte/i });
-    fireEvent.click(registerLink);
+    // Click on "Charte Graphique" sidebar tab
+    const designSystemLink = screen.getByRole('button', { name: /Charte Graphique/i });
+    fireEvent.click(designSystemLink);
 
-    // URL should be updated to /register
-    expect(window.location.pathname).toBe('/register');
-    expect(screen.getByRole('heading', { level: 1, name: 'Inscription' })).toBeDefined();
+    // URL should be updated to /design-system
+    expect(window.location.pathname).toBe('/design-system');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Charte Graphique & Design Tokens' }),
+    ).toBeDefined();
 
     // Click back on "Tableau de Pilotage"
     const dashboardLink = screen.getByRole('button', { name: /Tableau de Pilotage/i });

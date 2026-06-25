@@ -1,11 +1,16 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import RegisterPage from './RegisterPage';
+import { apiClient } from '../../services/apiClient';
+
+const onNavigateToRegisterSuccess = vi.fn();
 
 describe('RegisterPage Component', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    onNavigateToRegisterSuccess.mockClear();
+    vi.spyOn(apiClient, 'post').mockRejectedValue(new Error('Network Error'));
   });
 
   afterEach(() => {
@@ -13,7 +18,7 @@ describe('RegisterPage Component', () => {
   });
 
   it('renders registration form fields', () => {
-    render(<RegisterPage />);
+    render(<RegisterPage onNavigateToRegisterSuccess={onNavigateToRegisterSuccess} />);
     expect(screen.getByText('Créer votre compte')).toBeDefined();
     expect(screen.getByLabelText(/Prénom/i)).toBeDefined();
     expect(screen.getByLabelText(/^Nom$/i)).toBeDefined();
@@ -23,7 +28,7 @@ describe('RegisterPage Component', () => {
   });
 
   it('toggles role selection between OWNER and TENANT', () => {
-    render(<RegisterPage />);
+    render(<RegisterPage onNavigateToRegisterSuccess={onNavigateToRegisterSuccess} />);
     const tenantRadio = screen.getByRole('radio', { name: /Locataire/i });
     const ownerRadio = screen.getByRole('radio', { name: /Propriétaire/i });
 
@@ -36,7 +41,7 @@ describe('RegisterPage Component', () => {
   });
 
   it('updates password strength rules as user types', () => {
-    render(<RegisterPage />);
+    render(<RegisterPage onNavigateToRegisterSuccess={onNavigateToRegisterSuccess} />);
     const passwordInput = screen.getByLabelText('Mot de passe') as HTMLInputElement;
 
     // Check default state (unmet length rule)
@@ -58,7 +63,7 @@ describe('RegisterPage Component', () => {
   });
 
   it('displays error if passwords do not match on submit', () => {
-    render(<RegisterPage />);
+    render(<RegisterPage onNavigateToRegisterSuccess={onNavigateToRegisterSuccess} />);
     const submitBtn = screen.getByRole('button', { name: /Créer mon compte/i });
 
     // Populate standard valid fields
@@ -81,8 +86,8 @@ describe('RegisterPage Component', () => {
     expect(screen.getByText(/Les mots de passe ne correspondent pas/i)).toBeDefined();
   });
 
-  it('shows success modal when form is correctly submitted', () => {
-    render(<RegisterPage />);
+  it('navigates to register-success page when form is correctly submitted', async () => {
+    render(<RegisterPage onNavigateToRegisterSuccess={onNavigateToRegisterSuccess} />);
     const submitBtn = screen.getByRole('button', { name: /Créer mon compte/i });
 
     // Populate all valid values
@@ -100,8 +105,9 @@ describe('RegisterPage Component', () => {
 
     fireEvent.click(submitBtn);
 
-    // Verify success modal has opened
-    expect(screen.getByText('Inscription Réussie !')).toBeDefined();
-    expect(screen.getByText(/Félicitations Alice Martin/i)).toBeDefined();
+    // Should navigate to the success page with the email
+    await waitFor(() => {
+      expect(onNavigateToRegisterSuccess).toHaveBeenCalledWith('alice.martin@test.com');
+    });
   });
 });
