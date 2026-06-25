@@ -3,8 +3,8 @@ import { useThemeStore } from '../../store/themeStore';
 import './MainLayout.css';
 
 interface MainLayoutProps {
-  activeTab: 'dashboard' | 'design-system';
-  onTabChange: (tab: 'dashboard' | 'design-system') => void;
+  activeTab: 'dashboard' | 'design-system' | 'register';
+  onTabChange: (tab: 'dashboard' | 'design-system' | 'register') => void;
   children: React.ReactNode;
 }
 
@@ -24,7 +24,7 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
   }, []);
 
   // Close sidebar on option select (for mobile drawer)
-  const handleNavClick = (tab: 'dashboard' | 'design-system') => {
+  const handleNavClick = (tab: 'dashboard' | 'design-system' | 'register') => {
     onTabChange(tab);
     setSidebarOpen(false);
   };
@@ -35,6 +35,8 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
         return 'Tableau de Pilotage';
       case 'design-system':
         return 'Charte Graphique & Design Tokens';
+      case 'register':
+        return 'Inscription';
       default:
         return 'PatrimoineOS';
     }
@@ -128,6 +130,30 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
                     </svg>
                   </span>
                   <span>Charte Graphique</span>
+                </div>
+              </button>
+
+              <button
+                onClick={() => handleNavClick('register')}
+                className={`sidebar-nav-item ${activeTab === 'register' ? 'sidebar-nav-item-active' : ''}`}
+              >
+                <div className="sidebar-nav-item-content">
+                  <span className="sidebar-nav-item-icon">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                    </svg>
+                  </span>
+                  <span>Création de compte</span>
                 </div>
               </button>
             </nav>

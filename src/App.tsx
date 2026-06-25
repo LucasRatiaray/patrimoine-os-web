@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react';
 import DesignSystemShowcase from './components/DesignSystemShowcase';
 import MainLayout from './components/layout/MainLayout';
+import RegisterPage from './components/auth/RegisterPage';
 import { useThemeStore } from './store/themeStore';
 
 export default function App() {
   const { theme } = useThemeStore();
 
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'design-system'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'design-system' | 'register'>(
+    'dashboard',
+  );
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -16,6 +19,8 @@ export default function App() {
     <MainLayout activeTab={activeTab} onTabChange={setActiveTab}>
       {activeTab === 'design-system' ? (
         <DesignSystemShowcase />
+      ) : activeTab === 'register' ? (
+        <RegisterPage />
       ) : (
         <div className="dashboard-container">
           {/* Header of the screen */}
