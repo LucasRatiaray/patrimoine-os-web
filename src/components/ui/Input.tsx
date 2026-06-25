@@ -19,6 +19,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       fontFamily: 'var(--font-primary)',
     };
 
+    const combinedContainerStyle = {
+      ...containerStyle,
+      ...style,
+    };
+
     const labelStyle: React.CSSProperties = {
       fontSize: 'var(--font-size-xs)',
       fontWeight: 'var(--font-weight-semibold)',
@@ -35,9 +40,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       color: 'var(--color-text-primary)',
       backgroundColor: disabled ? 'var(--color-bg-page)' : 'var(--color-bg-card)',
       border: '1px solid',
-      borderColor: error
-        ? 'var(--color-danger)'
-        : 'var(--color-border)',
+      borderColor: error ? 'var(--color-danger)' : 'var(--color-border)',
       borderRadius: 'var(--radius-md)',
       outline: 'none',
       transition: 'all var(--transition-fast)',
@@ -53,7 +56,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     };
 
     return (
-      <div style={containerStyle} className="ui-input-container">
+      <div style={combinedContainerStyle} className="ui-input-container">
         {label && (
           <label htmlFor={id} style={labelStyle} className="ui-input-label">
             {label}
@@ -77,7 +80,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
       </div>
     );
-  }
+  },
 );
 
 Input.displayName = 'Input';

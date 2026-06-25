@@ -20,8 +20,8 @@ export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) 
       if (!modalRef.current) return [];
       return Array.from(
         modalRef.current.querySelectorAll(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        )
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
       ) as HTMLElement[];
     };
 

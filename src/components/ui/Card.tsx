@@ -12,7 +12,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       borderRadius: 'var(--radius-lg)',
       padding: 'var(--spacing-lg)',
       boxShadow: 'var(--color-shadow)',
-      transition: 'transform var(--transition-normal), box-shadow var(--transition-normal), background-color var(--transition-normal), border-color var(--transition-normal)',
+      transition:
+        'transform var(--transition-normal), box-shadow var(--transition-normal), background-color var(--transition-normal), border-color var(--transition-normal)',
       fontFamily: 'var(--font-primary)',
       display: 'flex',
       flexDirection: 'column',
@@ -31,12 +32,17 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
         {children}
       </div>
     );
-  }
+  },
 );
 
 Card.displayName = 'Card';
 
-export const CardHeader = ({ className, style, children, ...props }: HTMLAttributes<HTMLDivElement>) => {
+export const CardHeader = ({
+  className,
+  style,
+  children,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) => {
   return (
     <div
       style={{
@@ -45,7 +51,7 @@ export const CardHeader = ({ className, style, children, ...props }: HTMLAttribu
         gap: 'var(--spacing-xs)',
         borderBottom: '1px solid var(--color-border)',
         paddingBottom: 'var(--spacing-sm)',
-        ...style
+        ...style,
       }}
       className={`ui-card-header ${className || ''}`}
       {...props}
@@ -55,7 +61,12 @@ export const CardHeader = ({ className, style, children, ...props }: HTMLAttribu
   );
 };
 
-export const CardTitle = ({ className, style, children, ...props }: HTMLAttributes<HTMLHeadingElement>) => {
+export const CardTitle = ({
+  className,
+  style,
+  children,
+  ...props
+}: HTMLAttributes<HTMLHeadingElement>) => {
   return (
     <h3
       style={{
@@ -63,7 +74,7 @@ export const CardTitle = ({ className, style, children, ...props }: HTMLAttribut
         fontSize: 'var(--font-size-xl)',
         fontWeight: 'var(--font-weight-semibold)',
         color: 'var(--color-text-primary)',
-        ...style
+        ...style,
       }}
       className={`ui-card-title ${className || ''}`}
       {...props}
@@ -73,14 +84,19 @@ export const CardTitle = ({ className, style, children, ...props }: HTMLAttribut
   );
 };
 
-export const CardBody = ({ className, style, children, ...props }: HTMLAttributes<HTMLDivElement>) => {
+export const CardBody = ({
+  className,
+  style,
+  children,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) => {
   return (
     <div
       style={{
         fontSize: 'var(--font-size-sm)',
         color: 'var(--color-text-secondary)',
         lineHeight: 1.6,
-        ...style
+        ...style,
       }}
       className={`ui-card-body ${className || ''}`}
       {...props}
@@ -90,7 +106,12 @@ export const CardBody = ({ className, style, children, ...props }: HTMLAttribute
   );
 };
 
-export const CardFooter = ({ className, style, children, ...props }: HTMLAttributes<HTMLDivElement>) => {
+export const CardFooter = ({
+  className,
+  style,
+  children,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) => {
   return (
     <div
       style={{
@@ -100,7 +121,7 @@ export const CardFooter = ({ className, style, children, ...props }: HTMLAttribu
         gap: 'var(--spacing-sm)',
         borderTop: '1px solid var(--color-border)',
         paddingTop: 'var(--spacing-sm)',
-        ...style
+        ...style,
       }}
       className={`ui-card-footer ${className || ''}`}
       {...props}
