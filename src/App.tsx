@@ -7,16 +7,48 @@ import { useThemeStore } from './store/themeStore';
 export default function App() {
   const { theme } = useThemeStore();
 
+  const getInitialTab = (): 'dashboard' | 'design-system' | 'register' => {
+    if (typeof window === 'undefined') return 'dashboard';
+    const path = window.location.pathname;
+    if (path === '/register') return 'register';
+    if (path === '/design-system') return 'design-system';
+    return 'dashboard';
+  };
+
   const [activeTab, setActiveTab] = useState<'dashboard' | 'design-system' | 'register'>(
-    'dashboard',
+    getInitialTab,
   );
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname;
+      if (path === '/register') {
+        setActiveTab('register');
+      } else if (path === '/design-system') {
+        setActiveTab('design-system');
+      } else {
+        setActiveTab('dashboard');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleTabChange = (tab: 'dashboard' | 'design-system' | 'register') => {
+    setActiveTab(tab);
+    const newPath = tab === 'dashboard' ? '/' : `/${tab}`;
+    if (window.location.pathname !== newPath) {
+      window.history.pushState(null, '', newPath);
+    }
+  };
+
   return (
-    <MainLayout activeTab={activeTab} onTabChange={setActiveTab}>
+    <MainLayout activeTab={activeTab} onTabChange={handleTabChange}>
       {activeTab === 'design-system' ? (
         <DesignSystemShowcase />
       ) : activeTab === 'register' ? (
