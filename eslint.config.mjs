@@ -6,7 +6,7 @@ import prettier from 'eslint-plugin-prettier/recommended';
 
 export default tseslint.config(
   {
-    ignores: ["dist/**", "node_modules/**", "coverage/**", "vite.config.ts", "eslint.config.mjs"],
+    ignores: ['dist/**', 'node_modules/**', 'coverage/**', "vite.config.ts", "eslint.config.mjs"],
   },
   {
     files: ['**/*.{ts,tsx}'],
@@ -18,7 +18,7 @@ export default tseslint.config(
     },
     languageOptions: {
       parserOptions: {
-        project: 'tsconfig.app.json',
+        projectService: true,
         tsconfigRootDir: import.meta.dirname,
         ecmaFeatures: { jsx: true },
       },
