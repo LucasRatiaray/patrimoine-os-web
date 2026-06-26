@@ -198,7 +198,10 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                   <div className="contact-details-grid">
                     <div className="contact-detail-item">
                       <span className="contact-label">Email</span>
-                      <a href={`mailto:${selectedTenant.email}`} className="contact-value link-email">
+                      <a
+                        href={`mailto:${selectedTenant.email}`}
+                        className="contact-value link-email"
+                      >
                         ✉️ {selectedTenant.email}
                       </a>
                     </div>
@@ -218,24 +221,34 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                     <div className="active-lease-card">
                       <div className="lease-property-title">
                         <h4>{selectedTenant.activeLease.propertyName}</h4>
-                        <p className="lease-property-address">📍 {selectedTenant.activeLease.propertyAddress}</p>
+                        <p className="lease-property-address">
+                          📍 {selectedTenant.activeLease.propertyAddress}
+                        </p>
                       </div>
                       <div className="lease-specs-grid">
                         <div className="lease-spec-item">
                           <span className="spec-label">Loyer Hors Charges</span>
-                          <span className="spec-value">{formatCurrency(selectedTenant.activeLease.monthlyRent)}</span>
+                          <span className="spec-value">
+                            {formatCurrency(selectedTenant.activeLease.monthlyRent)}
+                          </span>
                         </div>
                         <div className="lease-spec-item">
                           <span className="spec-label">Charges</span>
-                          <span className="spec-value">{formatCurrency(selectedTenant.activeLease.charges)}/mois</span>
+                          <span className="spec-value">
+                            {formatCurrency(selectedTenant.activeLease.charges)}/mois
+                          </span>
                         </div>
                         <div className="lease-spec-item">
                           <span className="spec-label">Date d'entrée</span>
-                          <span className="spec-value">{formatDate(selectedTenant.activeLease.leaseStart)}</span>
+                          <span className="spec-value">
+                            {formatDate(selectedTenant.activeLease.leaseStart)}
+                          </span>
                         </div>
                         <div className="lease-spec-item">
                           <span className="spec-label">Durée & Type</span>
-                          <span className="spec-value">{selectedTenant.activeLease.leaseDuration}</span>
+                          <span className="spec-value">
+                            {selectedTenant.activeLease.leaseDuration}
+                          </span>
                         </div>
                       </div>
                       <button

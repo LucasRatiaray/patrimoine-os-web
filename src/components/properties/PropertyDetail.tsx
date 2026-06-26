@@ -19,7 +19,12 @@ const EVENT_ICON: Record<string, string> = {
   incident: '🔧',
 };
 
-export default function PropertyDetail({ property, onClose, onEdit, onDelete }: PropertyDetailProps) {
+export default function PropertyDetail({
+  property,
+  onClose,
+  onEdit,
+  onDelete,
+}: PropertyDetailProps) {
   const [activeTab, setActiveTab] = useState<TabType>('infos');
   const [mainPhoto, setMainPhoto] = useState<string>('');
   const [photoSubTab, setPhotoSubTab] = useState<'general' | 'comparisons'>('general');
@@ -29,9 +34,15 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
   const [isUploadOpen, setIsUploadOpen] = useState(false);
 
   const [localDocuments, setLocalDocuments] = useState<any[]>([]);
-  const [uploadingFiles, setUploadingFiles] = useState<Array<{ id: string; name: string; size: string; progress: number }>>([]);
+  const [uploadingFiles, setUploadingFiles] = useState<
+    Array<{ id: string; name: string; size: string; progress: number }>
+  >([]);
   const [isDragOver, setIsDragOver] = useState(false);
-  const [previewDoc, setPreviewDoc] = useState<{ url: string; name: string; type: 'pdf' | 'image' } | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<{
+    url: string;
+    name: string;
+    type: 'pdf' | 'image';
+  } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -62,7 +73,9 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
 
     Array.from(files).forEach((file) => {
       if (!acceptedTypes.includes(file.type)) {
-        alert(`Le fichier "${file.name}" n'est pas un format accepté. Seuls les PDF et les images (PNG, JPG) sont autorisés.`);
+        alert(
+          `Le fichier "${file.name}" n'est pas un format accepté. Seuls les PDF et les images (PNG, JPG) sont autorisés.`,
+        );
         return;
       }
       if (file.size > maxSizeBytes) {
@@ -72,7 +85,7 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
 
       const uploadId = `upload-${Date.now()}-${Math.random()}`;
       const sizeStr = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
-      
+
       const newUpload = {
         id: uploadId,
         name: file.name,
@@ -86,12 +99,12 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
       const interval = setInterval(async () => {
         progress += 10;
         setUploadingFiles((prev) =>
-          prev.map((up) => (up.id === uploadId ? { ...up, progress } : up))
+          prev.map((up) => (up.id === uploadId ? { ...up, progress } : up)),
         );
 
         if (progress >= 100) {
           clearInterval(interval);
-          
+
           const url = URL.createObjectURL(file);
           const newDoc = {
             id: `doc-${Date.now()}-${Math.random()}`,
@@ -260,8 +273,8 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
             <strong>
               {(((property.monthlyRent * 12) / (property.monthlyRent * 180)) * 100).toFixed(1)}%
             </strong>
-            . Cet actif affiche de bonnes performances thermiques (DPE {property.dpe.charAt(0)}). Les charges
-            de copropriété sont conformes aux moyennes du quartier.
+            . Cet actif affiche de bonnes performances thermiques (DPE {property.dpe.charAt(0)}).
+            Les charges de copropriété sont conformes aux moyennes du quartier.
           </p>
         </div>
       </div>
@@ -302,7 +315,11 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
           ) : (
             <>
               <div className="gallery-main-container">
-                <img src={mainPhoto} alt={`${property.name} - Vue principale`} className="gallery-main-img" />
+                <img
+                  src={mainPhoto}
+                  alt={`${property.name} - Vue principale`}
+                  className="gallery-main-img"
+                />
               </div>
               <div className="gallery-thumbnails-grid">
                 {photosList.map((photo, index) => (
@@ -333,10 +350,19 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
             </div>
 
             {localComparisons.length === 0 ? (
-              <div className="tab-pane-empty" style={{ border: '1px dashed var(--color-border)', borderRadius: 'var(--radius-lg)' }}>
+              <div
+                className="tab-pane-empty"
+                style={{
+                  border: '1px dashed var(--color-border)',
+                  borderRadius: 'var(--radius-lg)',
+                }}
+              >
                 <span className="empty-pane-icon">🖼️</span>
                 <h3>Aucun comparatif disponible</h3>
-                <p>Ajoutez des photos avant/après pour comparer l'état du bien avant et après les travaux.</p>
+                <p>
+                  Ajoutez des photos avant/après pour comparer l'état du bien avant et après les
+                  travaux.
+                </p>
                 <button
                   className="empty-state-btn"
                   onClick={() => setIsUploadOpen(true)}
@@ -386,7 +412,6 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
 
   // 3. Documents tab component
   const renderDocsTab = () => {
-
     const handleDragOver = (e: React.DragEvent) => {
       e.preventDefault();
       setIsDragOver(true);
@@ -415,11 +440,24 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
           onClick={() => fileInputRef.current?.click()}
           style={{ cursor: 'pointer' }}
         >
-          <span className="upload-zone-icon" style={{ fontSize: '32px', marginBottom: '8px' }}>📤</span>
-          <p className="upload-zone-text" style={{ fontSize: '13px', margin: '0 0 4px 0', fontWeight: 'var(--font-weight-semibold)' }}>
-            <strong>Glissez-déposez</strong> un document ici ou <strong>cliquez</strong> pour choisir
+          <span className="upload-zone-icon" style={{ fontSize: '32px', marginBottom: '8px' }}>
+            📤
+          </span>
+          <p
+            className="upload-zone-text"
+            style={{
+              fontSize: '13px',
+              margin: '0 0 4px 0',
+              fontWeight: 'var(--font-weight-semibold)',
+            }}
+          >
+            <strong>Glissez-déposez</strong> un document ici ou <strong>cliquez</strong> pour
+            choisir
           </p>
-          <span className="upload-zone-sub" style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+          <span
+            className="upload-zone-sub"
+            style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}
+          >
             Formats acceptés : PDF, PNG, JPG (Max 5 Mo)
           </span>
           <input
@@ -436,13 +474,54 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
         {uploadingFiles.length > 0 && (
           <div className="uploading-progress-list" style={{ marginTop: 'var(--spacing-md)' }}>
             {uploadingFiles.map((file) => (
-              <div key={file.id} className="uploading-progress-item" style={{ border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '10px 14px', backgroundColor: 'var(--color-bg-page)', marginBottom: 'var(--spacing-sm)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '12px' }}>
-                  <span style={{ fontWeight: 'var(--font-weight-semibold)', color: 'var(--color-text-primary)' }}>{file.name}</span>
-                  <span style={{ color: 'var(--color-text-muted)' }}>{file.progress}% ({file.size})</span>
+              <div
+                key={file.id}
+                className="uploading-progress-item"
+                style={{
+                  border: '1px solid var(--color-border)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '10px 14px',
+                  backgroundColor: 'var(--color-bg-page)',
+                  marginBottom: 'var(--spacing-sm)',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    marginBottom: '6px',
+                    fontSize: '12px',
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: 'var(--font-weight-semibold)',
+                      color: 'var(--color-text-primary)',
+                    }}
+                  >
+                    {file.name}
+                  </span>
+                  <span style={{ color: 'var(--color-text-muted)' }}>
+                    {file.progress}% ({file.size})
+                  </span>
                 </div>
-                <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--color-border)', borderRadius: '2px', overflow: 'hidden' }}>
-                  <div style={{ width: `${file.progress}%`, height: '100%', backgroundColor: 'var(--color-brand)', transition: 'width 0.15s ease-out' }} />
+                <div
+                  style={{
+                    width: '100%',
+                    height: '4px',
+                    backgroundColor: 'var(--color-border)',
+                    borderRadius: '2px',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${file.progress}%`,
+                      height: '100%',
+                      backgroundColor: 'var(--color-brand)',
+                      transition: 'width 0.15s ease-out',
+                    }}
+                  />
                 </div>
               </div>
             ))}
@@ -452,7 +531,14 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
         {/* Completed Documents List */}
         <div className="docs-list-wrapper" style={{ marginTop: 'var(--spacing-md)' }}>
           {localDocuments.length === 0 && uploadingFiles.length === 0 ? (
-            <div className="tab-pane-empty" style={{ border: '1px dashed var(--color-border)', borderRadius: 'var(--radius-lg)', padding: '30px' }}>
+            <div
+              className="tab-pane-empty"
+              style={{
+                border: '1px dashed var(--color-border)',
+                borderRadius: 'var(--radius-lg)',
+                padding: '30px',
+              }}
+            >
               <span className="empty-pane-icon">📄</span>
               <h3>Aucun document dans le coffre</h3>
               <p>Déposez des contrats, diagnostics ou quittances de loyer pour ce bien.</p>
@@ -477,7 +563,14 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
                       aria-label={`Prévisualiser le document ${doc.name}`}
                       title="Prévisualiser"
                       type="button"
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '6px', fontSize: '16px', borderRadius: 'var(--radius-sm)' }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        padding: '6px',
+                        fontSize: '16px',
+                        borderRadius: 'var(--radius-sm)',
+                      }}
                     >
                       👁️
                     </button>
@@ -487,7 +580,14 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
                       aria-label={`Télécharger le document ${doc.name}`}
                       title="Télécharger"
                       type="button"
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '6px', fontSize: '16px', borderRadius: 'var(--radius-sm)' }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        padding: '6px',
+                        fontSize: '16px',
+                        borderRadius: 'var(--radius-sm)',
+                      }}
                     >
                       📥
                     </button>
@@ -497,7 +597,14 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
                       aria-label={`Supprimer le document ${doc.name}`}
                       title="Supprimer"
                       type="button"
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '6px', fontSize: '16px', borderRadius: 'var(--radius-sm)' }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        padding: '6px',
+                        fontSize: '16px',
+                        borderRadius: 'var(--radius-sm)',
+                      }}
                     >
                       🗑️
                     </button>
@@ -519,7 +626,10 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
         <div className="tab-pane-content tab-pane-empty animate-fade-in-tab">
           <span className="empty-pane-icon">⏳</span>
           <h3>Aucun historique enregistré</h3>
-          <p>Les événements futurs (baux, travaux, incidents résolus) s'afficheront ici chronologiquement.</p>
+          <p>
+            Les événements futurs (baux, travaux, incidents résolus) s'afficheront ici
+            chronologiquement.
+          </p>
         </div>
       );
     }
@@ -585,16 +695,36 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
 
       {/* Tab Panels */}
       <div className="detail-tab-body">
-        <div role="tabpanel" id="panel-infos" aria-labelledby="tab-infos" hidden={activeTab !== 'infos'}>
+        <div
+          role="tabpanel"
+          id="panel-infos"
+          aria-labelledby="tab-infos"
+          hidden={activeTab !== 'infos'}
+        >
           {activeTab === 'infos' && renderInfosTab()}
         </div>
-        <div role="tabpanel" id="panel-photos" aria-labelledby="tab-photos" hidden={activeTab !== 'photos'}>
+        <div
+          role="tabpanel"
+          id="panel-photos"
+          aria-labelledby="tab-photos"
+          hidden={activeTab !== 'photos'}
+        >
           {activeTab === 'photos' && renderPhotosTab()}
         </div>
-        <div role="tabpanel" id="panel-docs" aria-labelledby="tab-docs" hidden={activeTab !== 'docs'}>
+        <div
+          role="tabpanel"
+          id="panel-docs"
+          aria-labelledby="tab-docs"
+          hidden={activeTab !== 'docs'}
+        >
           {activeTab === 'docs' && renderDocsTab()}
         </div>
-        <div role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden={activeTab !== 'history'}>
+        <div
+          role="tabpanel"
+          id="panel-history"
+          aria-labelledby="tab-history"
+          hidden={activeTab !== 'history'}
+        >
           {activeTab === 'history' && renderHistoryTab()}
         </div>
       </div>
@@ -614,15 +744,21 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
 
       {/* ── Slide-over / Modal for Slider ──────────────────────── */}
       {selectedComparison && (
-        <div className={`ba-slider-overlay ${isFullscreen ? 'ba-slider-overlay--fullscreen' : ''}`} role="dialog" aria-modal="true">
+        <div
+          className={`ba-slider-overlay ${isFullscreen ? 'ba-slider-overlay--fullscreen' : ''}`}
+          role="dialog"
+          aria-modal="true"
+        >
           <div className="ba-slider-modal-container">
             <div className="ba-slider-modal-header">
-              <h3>{selectedComparison.title} ({selectedComparison.category})</h3>
+              <h3>
+                {selectedComparison.title} ({selectedComparison.category})
+              </h3>
               <div style={{ display: 'flex', gap: 'var(--spacing-sm)' }}>
                 <button
                   className="ba-toggle-fullscreen-btn"
                   onClick={() => setIsFullscreen(!isFullscreen)}
-                  title={isFullscreen ? "Réduire" : "Plein écran"}
+                  title={isFullscreen ? 'Réduire' : 'Plein écran'}
                   type="button"
                 >
                   {isFullscreen ? '🗗 Réduire' : '⛶ Plein écran'}
@@ -640,7 +776,7 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
                 </button>
               </div>
             </div>
-            
+
             <div className="ba-slider-modal-body">
               <BeforeAfterSlider comparison={selectedComparison} />
             </div>
@@ -657,7 +793,12 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
 
       {/* ── Document Preview Modal ───────────────────────────────── */}
       {previewDoc && (
-        <div className="doc-preview-overlay" role="dialog" aria-modal="true" onClick={() => setPreviewDoc(null)}>
+        <div
+          className="doc-preview-overlay"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPreviewDoc(null)}
+        >
           <div className="doc-preview-modal" onClick={(e) => e.stopPropagation()}>
             <div className="doc-preview-header">
               <h3 className="doc-preview-title">{previewDoc.name}</h3>
@@ -667,7 +808,17 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
                   target="_blank"
                   rel="noopener noreferrer"
                   className="doc-preview-external-link"
-                  style={{ display: 'inline-flex', alignItems: 'center', fontSize: '12px', color: 'var(--color-brand)', textDecoration: 'none', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '4px 10px', backgroundColor: 'var(--color-bg-card)' }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    fontSize: '12px',
+                    color: 'var(--color-brand)',
+                    textDecoration: 'none',
+                    border: '1px solid var(--color-border)',
+                    borderRadius: 'var(--radius-md)',
+                    padding: '4px 10px',
+                    backgroundColor: 'var(--color-bg-card)',
+                  }}
                 >
                   Ouvrir dans un nouvel onglet ↗
                 </a>
@@ -676,7 +827,7 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
                 </button>
               </div>
             </div>
-            
+
             <div className="doc-preview-body">
               {previewDoc.type === 'pdf' ? (
                 <iframe
@@ -687,11 +838,25 @@ export default function PropertyDetail({ property, onClose, onEdit, onDelete }: 
                   style={{ border: 'none', borderRadius: 'var(--radius-md)' }}
                 />
               ) : (
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', width: '100%', overflow: 'auto' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    height: '100%',
+                    width: '100%',
+                    overflow: 'auto',
+                  }}
+                >
                   <img
                     src={previewDoc.url}
                     alt={previewDoc.name}
-                    style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: 'var(--radius-md)' }}
+                    style={{
+                      maxWidth: '100%',
+                      maxHeight: '100%',
+                      objectFit: 'contain',
+                      borderRadius: 'var(--radius-md)',
+                    }}
                   />
                 </div>
               )}
@@ -711,11 +876,7 @@ function BeforeAfterSlider({ comparison }: { comparison: ComparisonPhoto }) {
     <div className="ba-slider-widget">
       <div className="ba-slider-images-wrapper">
         {/* AFTER IMAGE (Background) */}
-        <img
-          src={comparison.afterUrl}
-          alt="Après travaux"
-          className="ba-img ba-img-after"
-        />
+        <img src={comparison.afterUrl} alt="Après travaux" className="ba-img ba-img-after" />
 
         {/* BEFORE IMAGE (Clipped) */}
         <img

@@ -1,5 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { fetchProperties, createProperty, updateProperty, deleteProperty } from '../../services/propertyService';
+import {
+  fetchProperties,
+  createProperty,
+  updateProperty,
+  deleteProperty,
+} from '../../services/propertyService';
 import type { Property, PropertyStatus } from '../../types/property';
 import PropertyForm from './PropertyForm';
 import PropertyDetail from './PropertyDetail';
@@ -182,7 +187,8 @@ export default function PropertyList({
       mapRef.current = L.map('property-map').setView([46.2276, 2.2137], 6);
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(mapRef.current);
     }
 
@@ -282,7 +288,7 @@ export default function PropertyList({
         setSelectedProperty(updatedProp);
       }
       setRefreshKey((prev) => prev + 1);
-    } catch (error) {
+    } catch {
       alert("Une erreur est survenue lors de l'enregistrement.");
     } finally {
       setLoading(false);
@@ -301,8 +307,8 @@ export default function PropertyList({
         setSelectedProperty(null);
         setViewMode('list');
         setRefreshKey((prev) => prev + 1);
-      } catch (error) {
-        alert("Une erreur est survenue lors de la suppression.");
+      } catch {
+        alert('Une erreur est survenue lors de la suppression.');
       } finally {
         setLoading(false);
       }
@@ -364,7 +370,9 @@ export default function PropertyList({
               </p>
             </div>
             <div>
-              <button className="new-property-btn" onClick={handleOpenCreateForm}>+ Ajouter un bien</button>
+              <button className="new-property-btn" onClick={handleOpenCreateForm}>
+                + Ajouter un bien
+              </button>
             </div>
           </div>
 
@@ -509,7 +517,11 @@ export default function PropertyList({
             <>
               <div className="property-cards-container">
                 {loading ? (
-                  <div className="property-cards-grid" aria-busy="true" aria-label="Chargement des biens">
+                  <div
+                    className="property-cards-grid"
+                    aria-busy="true"
+                    aria-label="Chargement des biens"
+                  >
                     {[1, 2, 3].map((i) => (
                       <SkeletonCard key={i} />
                     ))}
@@ -519,8 +531,8 @@ export default function PropertyList({
                     <span className="empty-state-icon">🏢</span>
                     <h3>Aucun bien trouvé</h3>
                     <p>
-                      Essayez de modifier vos filtres ou termes de recherche pour trouver ce que vous
-                      cherchez.
+                      Essayez de modifier vos filtres ou termes de recherche pour trouver ce que
+                      vous cherchez.
                     </p>
                     <button
                       className="empty-state-btn"
@@ -543,12 +555,12 @@ export default function PropertyList({
                           setViewMode('detail');
                         }}
                       >
-                        <div className="property-card-icon-wrapper">
-                          🏢
-                        </div>
+                        <div className="property-card-icon-wrapper">🏢</div>
                         <div className="property-card-body">
                           <div className="property-card-header">
-                            <span className={`property-badge ${getStatusBadgeClass(property.status)}`}>
+                            <span
+                              className={`property-badge ${getStatusBadgeClass(property.status)}`}
+                            >
                               {getStatusLabel(property.status)}
                             </span>
                             <span className="property-card-date">
@@ -559,10 +571,14 @@ export default function PropertyList({
                           <p className="property-card-address">{property.address}</p>
                           <div className="property-card-footer">
                             <div className="property-card-price">
-                              <span className="price-value">{formatCurrency(property.monthlyRent)}</span>
+                              <span className="price-value">
+                                {formatCurrency(property.monthlyRent)}
+                              </span>
                               <span className="price-unit">/ mois</span>
                             </div>
-                            <span className="property-card-arrow" aria-hidden="true">→</span>
+                            <span className="property-card-arrow" aria-hidden="true">
+                              →
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -576,7 +592,8 @@ export default function PropertyList({
                 <div className="property-pagination" aria-label="Pagination">
                   <span className="pagination-info">
                     Affichage de <strong>{Math.min((page - 1) * limit + 1, total)}</strong> à{' '}
-                    <strong>{Math.min(page * limit, total)}</strong> sur <strong>{total}</strong> biens
+                    <strong>{Math.min(page * limit, total)}</strong> sur <strong>{total}</strong>{' '}
+                    biens
                   </span>
                   <div className="pagination-buttons">
                     <button
@@ -616,7 +633,11 @@ export default function PropertyList({
           ) : (
             <div className="property-map-wrapper">
               {loading && properties.length === 0 ? (
-                <div className="property-map-loading" aria-busy="true" aria-label="Chargement de la carte">
+                <div
+                  className="property-map-loading"
+                  aria-busy="true"
+                  aria-label="Chargement de la carte"
+                >
                   <div className="map-spinner" />
                   <p>Chargement de la carte et des biens...</p>
                 </div>
@@ -625,7 +646,8 @@ export default function PropertyList({
                   <span className="empty-state-icon">🏢</span>
                   <h3>Aucun bien trouvé pour la carte</h3>
                   <p>
-                    Essayez de modifier vos filtres ou termes de recherche pour afficher les biens sur la carte.
+                    Essayez de modifier vos filtres ou termes de recherche pour afficher les biens
+                    sur la carte.
                   </p>
                   <button
                     className="empty-state-btn"

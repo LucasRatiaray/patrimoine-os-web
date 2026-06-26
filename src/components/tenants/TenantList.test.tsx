@@ -75,7 +75,7 @@ describe('TenantList Component', () => {
       const listPane = document.querySelector('.tenant-cards-list');
       expect(listPane?.textContent).toContain('Alice Martin');
       expect(listPane?.textContent).toContain('Jean Valjean');
-      
+
       // First tenant (Alice Martin) details should be selected and displayed in the profile
       expect(screen.getByRole('heading', { name: 'Alice Martin', level: 2 })).toBeDefined();
       expect(screen.getByText('✉️ alice.martin@email.com')).toBeDefined();
@@ -105,7 +105,7 @@ describe('TenantList Component', () => {
     });
 
     const searchInput = screen.getByPlaceholderText('Rechercher par locataire ou bien...');
-    
+
     // Type search text
     fireEvent.change(searchInput, { target: { value: 'Jean' } });
 

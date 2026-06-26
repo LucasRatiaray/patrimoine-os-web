@@ -23,14 +23,22 @@ interface UploadedFile {
 
 function getDpeKwh(letter: string): number {
   switch (letter) {
-    case 'A': return 45;
-    case 'B': return 80;
-    case 'C': return 120;
-    case 'D': return 185;
-    case 'E': return 240;
-    case 'F': return 350;
-    case 'G': return 490;
-    default: return 150;
+    case 'A':
+      return 45;
+    case 'B':
+      return 80;
+    case 'C':
+      return 120;
+    case 'D':
+      return 185;
+    case 'E':
+      return 240;
+    case 'F':
+      return 350;
+    case 'G':
+      return 490;
+    default:
+      return 150;
   }
 }
 
@@ -146,17 +154,20 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
       case 'monthlyRent':
         if (!value) return 'Le loyer est requis.';
         const rentNum = parseFloat(value);
-        if (isNaN(rentNum) || rentNum <= 0) return 'Le loyer doit être un nombre strictement positif.';
+        if (isNaN(rentNum) || rentNum <= 0)
+          return 'Le loyer doit être un nombre strictement positif.';
         return '';
       case 'charges':
         if (!value) return 'Les charges sont requises.';
         const chargesNum = parseFloat(value);
-        if (isNaN(chargesNum) || chargesNum < 0) return 'Les charges doivent être supérieures ou égales à 0.';
+        if (isNaN(chargesNum) || chargesNum < 0)
+          return 'Les charges doivent être supérieures ou égales à 0.';
         return '';
       case 'deposit':
         if (!value) return 'Le dépôt de garantie est requis.';
         const depositNum = parseFloat(value);
-        if (isNaN(depositNum) || depositNum < 0) return 'Le dépôt de garantie doit être supérieur ou égal à 0.';
+        if (isNaN(depositNum) || depositNum < 0)
+          return 'Le dépôt de garantie doit être supérieur ou égal à 0.';
         return '';
       case 'tenantName':
         if (currentStatus === 'occupé' && !value.trim()) {
@@ -299,7 +310,7 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
     const items: UploadedFile[] = Array.from(filesList).map((file) => {
       const isImage = file.type.startsWith('image/');
       const isPdf = file.type === 'application/pdf';
-      const fileUrl = (isImage || isPdf) ? URL.createObjectURL(file) : undefined;
+      const fileUrl = isImage || isPdf ? URL.createObjectURL(file) : undefined;
       return {
         id: `file-${Date.now()}-${Math.random()}`,
         name: file.name,
@@ -316,9 +327,7 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
       let progress = 0;
       const interval = setInterval(() => {
         progress += 20;
-        setUploadedFiles((prev) =>
-          prev.map((f) => (f.id === item.id ? { ...f, progress } : f)),
-        );
+        setUploadedFiles((prev) => prev.map((f) => (f.id === item.id ? { ...f, progress } : f)));
         if (progress >= 100) {
           clearInterval(interval);
         }
@@ -402,7 +411,17 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
             />
           </div>
           <div style={{ marginTop: 'var(--spacing-md)' }}>
-            <label className="ui-input-label" style={{ fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-semibold)', color: errors.description ? 'var(--color-danger)' : 'var(--color-text-secondary)', textTransform: 'uppercase', display: 'block', marginBottom: 'var(--spacing-xs)' }}>
+            <label
+              className="ui-input-label"
+              style={{
+                fontSize: 'var(--font-size-xs)',
+                fontWeight: 'var(--font-weight-semibold)',
+                color: errors.description ? 'var(--color-danger)' : 'var(--color-text-secondary)',
+                textTransform: 'uppercase',
+                display: 'block',
+                marginBottom: 'var(--spacing-xs)',
+              }}
+            >
               Description détaillée
             </label>
             <textarea
@@ -418,7 +437,15 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
               required
             />
             {errors.description && (
-              <span className="ui-input-error-msg" style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-danger)', marginTop: '2px', display: 'block' }}>
+              <span
+                className="ui-input-error-msg"
+                style={{
+                  fontSize: 'var(--font-size-xs)',
+                  color: 'var(--color-danger)',
+                  marginTop: '2px',
+                  display: 'block',
+                }}
+              >
                 ⚠️ {errors.description}
               </span>
             )}
@@ -473,16 +500,30 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
             />
           </div>
 
-          <div style={{ marginTop: 'var(--spacing-md)', display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 'var(--spacing-md)', alignItems: 'center' }}>
+          <div
+            style={{
+              marginTop: 'var(--spacing-md)',
+              display: 'grid',
+              gridTemplateColumns: '1fr 2fr',
+              gap: 'var(--spacing-md)',
+              alignItems: 'center',
+            }}
+          >
             <div>
-              <label className="ui-input-label" style={{ fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-semibold)', color: 'var(--color-text-secondary)', textTransform: 'uppercase', display: 'block', marginBottom: 'var(--spacing-xs)' }}>
+              <label
+                className="ui-input-label"
+                style={{
+                  fontSize: 'var(--font-size-xs)',
+                  fontWeight: 'var(--font-weight-semibold)',
+                  color: 'var(--color-text-secondary)',
+                  textTransform: 'uppercase',
+                  display: 'block',
+                  marginBottom: 'var(--spacing-xs)',
+                }}
+              >
                 Classe Énergétique (DPE)
               </label>
-              <select
-                className="form-select"
-                value={dpe}
-                onChange={(e) => setDpe(e.target.value)}
-              >
+              <select className="form-select" value={dpe} onChange={(e) => setDpe(e.target.value)}>
                 {['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((letter) => (
                   <option key={letter} value={letter}>
                     Classe {letter} ({getDpeKwh(letter)} kWh/m²)
@@ -491,12 +532,25 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
               </select>
             </div>
             <div>
-              <label className="ui-input-label" style={{ fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-semibold)', color: 'var(--color-text-secondary)', textTransform: 'uppercase', display: 'block', marginBottom: 'var(--spacing-xs)' }}>
+              <label
+                className="ui-input-label"
+                style={{
+                  fontSize: 'var(--font-size-xs)',
+                  fontWeight: 'var(--font-weight-semibold)',
+                  color: 'var(--color-text-secondary)',
+                  textTransform: 'uppercase',
+                  display: 'block',
+                  marginBottom: 'var(--spacing-xs)',
+                }}
+              >
                 Statut actuel
               </label>
               <div className="status-radio-group">
                 {(['libre', 'occupé', 'travaux'] as PropertyStatus[]).map((s) => (
-                  <label key={s} className={`status-radio-label ${status === s ? 'status-radio-label--active' : ''}`}>
+                  <label
+                    key={s}
+                    className={`status-radio-label ${status === s ? 'status-radio-label--active' : ''}`}
+                  >
                     <input
                       type="radio"
                       name="status"
@@ -588,7 +642,8 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
             />
             <span className="dropzone-icon">📤</span>
             <p className="dropzone-text">
-              <strong>Glissez-déposez</strong> des fichiers ici ou <strong>cliquez</strong> pour en sélectionner.
+              <strong>Glissez-déposez</strong> des fichiers ici ou <strong>cliquez</strong> pour en
+              sélectionner.
             </p>
             <span className="dropzone-sub">Images, PDF, contrats (Max 5Mo)</span>
           </div>
@@ -606,7 +661,10 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
                     </div>
                     {file.progress < 100 ? (
                       <div className="file-progress-track">
-                        <div className="file-progress-fill" style={{ width: `${file.progress}%` }} />
+                        <div
+                          className="file-progress-fill"
+                          style={{ width: `${file.progress}%` }}
+                        />
                       </div>
                     ) : (
                       <span className="file-status-success">✓ Chargé avec succès</span>

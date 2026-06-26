@@ -14,7 +14,8 @@ export let MOCK_PROPERTIES: Property[] = [
     addedDate: '2026-01-15T08:00:00.000Z',
     description:
       "Très bel appartement de 3 pièces situé au calme d'une cour intérieure dans le 11ème arrondissement. Séjour lumineux, deux chambres confortables, cuisine équipée et salle d'eau moderne.",
-    imageUrl: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=600&q=80',
+    imageUrl:
+      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=600&q=80',
     photos: [
       'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80',
       'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=800&q=80',
@@ -22,9 +23,19 @@ export let MOCK_PROPERTIES: Property[] = [
       'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80',
     ],
     documents: [
-      { id: 'doc-1-1', name: 'Diagnostic_DPE_Republic.pdf', size: '1.2 MB', addedDate: '2026-01-16' },
+      {
+        id: 'doc-1-1',
+        name: 'Diagnostic_DPE_Republic.pdf',
+        size: '1.2 MB',
+        addedDate: '2026-01-16',
+      },
       { id: 'doc-1-2', name: 'Reglement_Copropriete.pdf', size: '4.8 MB', addedDate: '2026-01-16' },
-      { id: 'doc-1-3', name: 'Plan_Appartement_Republic.pdf', size: '850 KB', addedDate: '2026-01-15' },
+      {
+        id: 'doc-1-3',
+        name: 'Plan_Appartement_Republic.pdf',
+        size: '850 KB',
+        addedDate: '2026-01-15',
+      },
     ],
     history: [
       {
@@ -32,21 +43,23 @@ export let MOCK_PROPERTIES: Property[] = [
         date: '2026-01-20',
         type: 'repair',
         title: 'Remplacement de la serrure',
-        description: 'Changement du barillet suite à clé cassée dans la serrure. Effectué par Serrurier Paris 11.',
+        description:
+          'Changement du barillet suite à clé cassée dans la serrure. Effectué par Serrurier Paris 11.',
       },
       {
         id: 'hist-1-2',
         date: '2026-01-15',
         type: 'tenant',
         title: 'Mise en location',
-        description: "Publication de l'annonce et début des visites pour l'appartement après rénovation.",
+        description:
+          "Publication de l'annonce et début des visites pour l'appartement après rénovation.",
       },
       {
         id: 'hist-1-3',
         date: '2025-12-10',
         type: 'repair',
         title: "Rénovation de la salle d'eau",
-        description: 'Remplacement de la douche, pose de faïence neuve et installation d\'une VMC.',
+        description: "Remplacement de la douche, pose de faïence neuve et installation d'une VMC.",
       },
     ],
     comparisons: [
@@ -54,16 +67,20 @@ export let MOCK_PROPERTIES: Property[] = [
         id: 'comp-1-1',
         title: "Rénovation de la salle d'eau",
         category: 'Salle de bain',
-        beforeUrl: 'https://images.unsplash.com/photo-1584622781564-1d987f7333c1?auto=format&fit=crop&w=800&q=80',
-        afterUrl: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80',
+        beforeUrl:
+          'https://images.unsplash.com/photo-1584622781564-1d987f7333c1?auto=format&fit=crop&w=800&q=80',
+        afterUrl:
+          'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80',
         date: '2025-12-10',
       },
       {
         id: 'comp-1-2',
         title: 'Modernisation de la cuisine',
         category: 'Cuisine',
-        beforeUrl: 'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=800&q=80',
-        afterUrl: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80',
+        beforeUrl:
+          'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=800&q=80',
+        afterUrl:
+          'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80',
         date: '2025-11-05',
       },
     ],
@@ -83,7 +100,8 @@ export let MOCK_PROPERTIES: Property[] = [
     tenantName: 'Alice Martin',
     leaseStart: '2025-09-15',
     leaseDuration: '1 an (renouvelable)',
-    imageUrl: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=600&q=80',
+    imageUrl:
+      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=600&q=80',
     photos: [
       'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80',
       'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80',
@@ -91,8 +109,18 @@ export let MOCK_PROPERTIES: Property[] = [
     ],
     documents: [
       { id: 'doc-2-1', name: 'Contrat_Bail_Martin.pdf', size: '2.1 MB', addedDate: '2025-09-15' },
-      { id: 'doc-2-2', name: 'Etat_des_lieux_Entree_Martin.pdf', size: '3.4 MB', addedDate: '2025-09-15' },
-      { id: 'doc-2-3', name: 'Attestation_Assurance_Martin.pdf', size: '420 KB', addedDate: '2025-09-15' },
+      {
+        id: 'doc-2-2',
+        name: 'Etat_des_lieux_Entree_Martin.pdf',
+        size: '3.4 MB',
+        addedDate: '2025-09-15',
+      },
+      {
+        id: 'doc-2-3',
+        name: 'Attestation_Assurance_Martin.pdf',
+        size: '420 KB',
+        addedDate: '2025-09-15',
+      },
     ],
     history: [
       {
@@ -100,7 +128,8 @@ export let MOCK_PROPERTIES: Property[] = [
         date: '2025-09-15',
         type: 'tenant',
         title: 'Entrée dans les lieux (Alice Martin)',
-        description: 'Signature du bail meublé de 1 an renouvelable et remise des clés après état des lieux.',
+        description:
+          'Signature du bail meublé de 1 an renouvelable et remise des clés après état des lieux.',
       },
       {
         id: 'hist-2-2',
@@ -122,8 +151,10 @@ export let MOCK_PROPERTIES: Property[] = [
         id: 'comp-2-1',
         title: 'Peinture salon & kitchenette',
         category: 'Salon',
-        beforeUrl: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80',
-        afterUrl: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80',
+        beforeUrl:
+          'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80',
+        afterUrl:
+          'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80',
         date: '2025-07-20',
       },
     ],
@@ -140,13 +171,19 @@ export let MOCK_PROPERTIES: Property[] = [
     addedDate: '2026-03-01T09:15:00.000Z',
     description:
       'Local commercial avec vitrine sur rue passante. Idéal pour profession libérale ou boutique haut de gamme. Rénovation de la façade et de la climatisation en cours.',
-    imageUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80',
+    imageUrl:
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80',
     photos: [
       'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
       'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=80',
     ],
     documents: [
-      { id: 'doc-3-1', name: 'Bail_Commercial_Montaigne.pdf', size: '3.1 MB', addedDate: '2026-03-01' },
+      {
+        id: 'doc-3-1',
+        name: 'Bail_Commercial_Montaigne.pdf',
+        size: '3.1 MB',
+        addedDate: '2026-03-01',
+      },
       { id: 'doc-3-2', name: 'Plan_Technique_Local.pdf', size: '1.8 MB', addedDate: '2026-03-01' },
     ],
     history: [
@@ -155,21 +192,24 @@ export let MOCK_PROPERTIES: Property[] = [
         date: '2026-03-10',
         type: 'repair',
         title: 'Ravalement de façade en cours',
-        description: 'Travaux votés en assemblée générale de copropriété pour la réfection de la façade.',
+        description:
+          'Travaux votés en assemblée générale de copropriété pour la réfection de la façade.',
       },
       {
         id: 'hist-3-2',
         date: '2026-03-01',
         type: 'incident',
         title: 'Panne de climatisation résolue',
-        description: "Remplacement du compresseur externe par l'entreprise ClimaFroid. Coût pris en charge par le bailleur.",
+        description:
+          "Remplacement du compresseur externe par l'entreprise ClimaFroid. Coût pris en charge par le bailleur.",
       },
       {
         id: 'hist-3-3',
         date: '2026-02-15',
         type: 'repair',
         title: 'Rénovation électrique',
-        description: 'Mise aux normes du tableau électrique général et installation de luminaires LED.',
+        description:
+          'Mise aux normes du tableau électrique général et installation de luminaires LED.',
       },
     ],
   },
@@ -308,17 +348,17 @@ export let MOCK_PROPERTIES: Property[] = [
 ];
 
 const COORDINATES_BY_CITY: Record<string, { lat: number; lng: number }> = {
-  'paris': { lat: 48.8566, lng: 2.3522 },
-  'lyon': { lat: 45.7640, lng: 4.8357 },
-  'marseille': { lat: 43.2965, lng: 5.3698 },
+  paris: { lat: 48.8566, lng: 2.3522 },
+  lyon: { lat: 45.764, lng: 4.8357 },
+  marseille: { lat: 43.2965, lng: 5.3698 },
   'aix-en-provence': { lat: 43.5297, lng: 5.4474 },
-  'nice': { lat: 43.7102, lng: 7.2620 },
-  'bordeaux': { lat: 44.8378, lng: -0.5792 },
-  'rennes': { lat: 48.1173, lng: -1.6778 },
-  'lille': { lat: 50.6292, lng: 3.0573 },
-  'strasbourg': { lat: 48.5734, lng: 7.7521 },
-  'montpellier': { lat: 43.6108, lng: 3.8767 },
-  'grenoble': { lat: 45.1885, lng: 5.7245 },
+  nice: { lat: 43.7102, lng: 7.262 },
+  bordeaux: { lat: 44.8378, lng: -0.5792 },
+  rennes: { lat: 48.1173, lng: -1.6778 },
+  lille: { lat: 50.6292, lng: 3.0573 },
+  strasbourg: { lat: 48.5734, lng: 7.7521 },
+  montpellier: { lat: 43.6108, lng: 3.8767 },
+  grenoble: { lat: 45.1885, lng: 5.7245 },
 };
 
 // Assign coordinates dynamically to mock properties
@@ -400,7 +440,9 @@ export async function fetchProperties(params: FetchPropertiesParams): Promise<Pa
   }
 }
 
-export async function createProperty(property: Omit<Property, 'id' | 'addedDate'>): Promise<Property> {
+export async function createProperty(
+  property: Omit<Property, 'id' | 'addedDate'>,
+): Promise<Property> {
   try {
     const response = await apiClient.post<Property>('/properties', property);
     return response.data;

@@ -22,9 +22,7 @@ const mockProperty: Property = {
     'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800',
     'https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800',
   ],
-  documents: [
-    { id: 'doc-1', name: 'Diagnostic_DPE.pdf', size: '1.2 MB', addedDate: '2026-01-16' },
-  ],
+  documents: [{ id: 'doc-1', name: 'Diagnostic_DPE.pdf', size: '1.2 MB', addedDate: '2026-01-16' }],
   history: [
     {
       id: 'hist-1',
@@ -52,7 +50,7 @@ describe('PropertyDetail Component', () => {
         onClose={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
-      />
+      />,
     );
 
     // Verify header and spec details
@@ -78,7 +76,7 @@ describe('PropertyDetail Component', () => {
         onClose={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
-      />
+      />,
     );
 
     // Click on "Photos" tab button
@@ -111,7 +109,7 @@ describe('PropertyDetail Component', () => {
         onClose={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
-      />
+      />,
     );
 
     // Click on "Coffre Fort" tab button
@@ -126,25 +124,31 @@ describe('PropertyDetail Component', () => {
     expect(screen.getByText(/Taille : 1.2 MB/i)).toBeDefined();
 
     // Trigger download mock
-    const downloadBtn = screen.getByRole('button', { name: /Télécharger le document Diagnostic_DPE.pdf/i });
+    const downloadBtn = screen.getByRole('button', {
+      name: /Télécharger le document Diagnostic_DPE.pdf/i,
+    });
     fireEvent.click(downloadBtn);
     expect(window.alert).toHaveBeenCalledWith(expect.stringContaining('Diagnostic_DPE.pdf'));
 
     // Trigger preview mock
-    const previewBtn = screen.getByRole('button', { name: /Prévisualiser le document Diagnostic_DPE.pdf/i });
+    const previewBtn = screen.getByRole('button', {
+      name: /Prévisualiser le document Diagnostic_DPE.pdf/i,
+    });
     fireEvent.click(previewBtn);
-    
+
     // Verify preview modal title and iframe source fallback is rendered
     expect(screen.getAllByText('Diagnostic_DPE.pdf').length).toBeGreaterThan(0);
     expect(screen.getByText(/Ouvrir dans un nouvel onglet/i)).toBeDefined();
-    
+
     // Close preview modal
     const closeBtn = screen.getByRole('button', { name: '✕' });
     fireEvent.click(closeBtn);
     expect(screen.queryByText(/Ouvrir dans un nouvel onglet/i)).toBeNull();
 
     // Trigger delete document
-    const deleteBtn = screen.getByRole('button', { name: /Supprimer le document Diagnostic_DPE.pdf/i });
+    const deleteBtn = screen.getByRole('button', {
+      name: /Supprimer le document Diagnostic_DPE.pdf/i,
+    });
     fireEvent.click(deleteBtn);
     expect(window.confirm).toHaveBeenCalledWith('Êtes-vous sûr de vouloir supprimer ce document ?');
 
@@ -160,7 +164,7 @@ describe('PropertyDetail Component', () => {
         onClose={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
-      />
+      />,
     );
 
     // Click on "Historique" tab button
@@ -180,7 +184,7 @@ describe('PropertyDetail Component', () => {
         onClose={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
-      />
+      />,
     );
 
     // Navigate to "Photos" tab first
@@ -221,7 +225,7 @@ describe('PropertyDetail Component', () => {
         onClose={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
-      />
+      />,
     );
 
     // Click Photos -> Comparatif
@@ -246,7 +250,9 @@ describe('PropertyDetail Component', () => {
     expect(screen.getByRole('button', { name: /Réduire/i })).toBeDefined();
 
     // Drag slider input range (simulate change)
-    const rangeInput = screen.getByRole('slider', { name: /Ajuster le comparatif/i }) as HTMLInputElement;
+    const rangeInput = screen.getByRole('slider', {
+      name: /Ajuster le comparatif/i,
+    }) as HTMLInputElement;
     expect(rangeInput.value).toBe('50');
     fireEvent.change(rangeInput, { target: { value: '80' } });
     expect(rangeInput.value).toBe('80');
@@ -267,7 +273,7 @@ describe('PropertyDetail Component', () => {
         onClose={vi.fn()}
         onEdit={handleEdit}
         onDelete={handleDelete}
-      />
+      />,
     );
 
     const editBtn = screen.getByRole('button', { name: /Modifier la fiche/i });

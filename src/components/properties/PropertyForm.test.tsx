@@ -27,14 +27,7 @@ describe('PropertyForm Component', () => {
   });
 
   it('renders all general inputs in creation mode by default', () => {
-    render(
-      <PropertyForm
-        isOpen={true}
-        onClose={vi.fn()}
-        onSave={vi.fn()}
-        property={null}
-      />
-    );
+    render(<PropertyForm isOpen={true} onClose={vi.fn()} onSave={vi.fn()} property={null} />);
 
     expect(screen.getByLabelText(/Nom du bien/i)).toBeDefined();
     expect(screen.getByLabelText(/Adresse postale/i)).toBeDefined();
@@ -48,17 +41,16 @@ describe('PropertyForm Component', () => {
 
   it('pre-fills form inputs in edit mode', () => {
     render(
-      <PropertyForm
-        isOpen={true}
-        onClose={vi.fn()}
-        onSave={vi.fn()}
-        property={mockProperty}
-      />
+      <PropertyForm isOpen={true} onClose={vi.fn()} onSave={vi.fn()} property={mockProperty} />,
     );
 
     expect(screen.getByLabelText(/Nom du bien/i).getAttribute('value')).toBe('Villa Bellevue');
-    expect(screen.getByLabelText(/Adresse postale/i).getAttribute('value')).toBe('12 Rue des Oliviers, Nice');
-    expect(screen.getByPlaceholderText(/Décrivez l'état général/i).innerHTML).toBe('Belle villa vue mer');
+    expect(screen.getByLabelText(/Adresse postale/i).getAttribute('value')).toBe(
+      '12 Rue des Oliviers, Nice',
+    );
+    expect(screen.getByPlaceholderText(/Décrivez l'état général/i).innerHTML).toBe(
+      'Belle villa vue mer',
+    );
     expect(screen.getByLabelText(/Loyer mensuel HC/i).getAttribute('value')).toBe('2500');
     expect(screen.getByLabelText(/Charges mensuelles/i).getAttribute('value')).toBe('200');
     expect(screen.getByLabelText(/Dépôt de garantie/i).getAttribute('value')).toBe('5000');
@@ -66,14 +58,7 @@ describe('PropertyForm Component', () => {
   });
 
   it('displays validation errors on submitting empty fields', async () => {
-    render(
-      <PropertyForm
-        isOpen={true}
-        onClose={vi.fn()}
-        onSave={vi.fn()}
-        property={null}
-      />
-    );
+    render(<PropertyForm isOpen={true} onClose={vi.fn()} onSave={vi.fn()} property={null} />);
 
     const submitBtn = screen.getByRole('button', { name: /Créer le bien/i });
     fireEvent.click(submitBtn);
@@ -87,14 +72,7 @@ describe('PropertyForm Component', () => {
   });
 
   it('displays validation errors for invalid numbers', async () => {
-    render(
-      <PropertyForm
-        isOpen={true}
-        onClose={vi.fn()}
-        onSave={vi.fn()}
-        property={null}
-      />
-    );
+    render(<PropertyForm isOpen={true} onClose={vi.fn()} onSave={vi.fn()} property={null} />);
 
     // Set invalid numbers
     const rentInput = screen.getByLabelText(/Loyer mensuel HC/i);
@@ -112,14 +90,7 @@ describe('PropertyForm Component', () => {
   });
 
   it('shows conditional lease details when status is changed to "occupé"', async () => {
-    render(
-      <PropertyForm
-        isOpen={true}
-        onClose={vi.fn()}
-        onSave={vi.fn()}
-        property={null}
-      />
-    );
+    render(<PropertyForm isOpen={true} onClose={vi.fn()} onSave={vi.fn()} property={null} />);
 
     // Initially, lease inputs are not visible
     expect(screen.queryByLabelText(/Nom du locataire/i)).toBeNull();
@@ -145,19 +116,18 @@ describe('PropertyForm Component', () => {
 
   it('calls onSave prop with correctly validated values', async () => {
     const handleSave = vi.fn();
-    render(
-      <PropertyForm
-        isOpen={true}
-        onClose={vi.fn()}
-        onSave={handleSave}
-        property={null}
-      />
-    );
+    render(<PropertyForm isOpen={true} onClose={vi.fn()} onSave={handleSave} property={null} />);
 
     // Fill valid values
-    fireEvent.change(screen.getByLabelText(/Nom du bien/i), { target: { value: 'Appartement F4' } });
-    fireEvent.change(screen.getByLabelText(/Adresse postale/i), { target: { value: '5 Avenue des Fleurs, Lyon' } });
-    fireEvent.change(screen.getByPlaceholderText(/Décrivez l'état général/i), { target: { value: 'Grand appartement lumineux' } });
+    fireEvent.change(screen.getByLabelText(/Nom du bien/i), {
+      target: { value: 'Appartement F4' },
+    });
+    fireEvent.change(screen.getByLabelText(/Adresse postale/i), {
+      target: { value: '5 Avenue des Fleurs, Lyon' },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/Décrivez l'état général/i), {
+      target: { value: 'Grand appartement lumineux' },
+    });
     fireEvent.change(screen.getByLabelText(/Loyer mensuel HC/i), { target: { value: '950' } });
     fireEvent.change(screen.getByLabelText(/Charges mensuelles/i), { target: { value: '75' } });
     fireEvent.change(screen.getByLabelText(/Dépôt de garantie/i), { target: { value: '950' } });
@@ -176,7 +146,7 @@ describe('PropertyForm Component', () => {
           charges: 75,
           deposit: 950,
           status: 'libre',
-        })
+        }),
       );
     });
   });

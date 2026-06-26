@@ -21,7 +21,11 @@ const CATEGORIES = [
   'Autre',
 ];
 
-export default function ComparisonUploadForm({ isOpen, onClose, onSave }: ComparisonUploadFormProps) {
+export default function ComparisonUploadForm({
+  isOpen,
+  onClose,
+  onSave,
+}: ComparisonUploadFormProps) {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Cuisine');
   const [customCategory, setCustomCategory] = useState('');
@@ -131,7 +135,19 @@ export default function ComparisonUploadForm({ isOpen, onClose, onSave }: Compar
         <div className="form-field-group" style={{ gridTemplateColumns: '1fr 1fr' }}>
           {/* Title */}
           <div className="form-group" style={{ gridColumn: 'span 2' }}>
-            <label htmlFor="comp-title" className="form-label" style={{ display: 'block', marginBottom: '8px', fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-semibold)', color: 'var(--color-text-secondary)' }}>Titre des travaux *</label>
+            <label
+              htmlFor="comp-title"
+              className="form-label"
+              style={{
+                display: 'block',
+                marginBottom: '8px',
+                fontSize: 'var(--font-size-xs)',
+                fontWeight: 'var(--font-weight-semibold)',
+                color: 'var(--color-text-secondary)',
+              }}
+            >
+              Titre des travaux *
+            </label>
             <input
               id="comp-title"
               type="text"
@@ -146,7 +162,19 @@ export default function ComparisonUploadForm({ isOpen, onClose, onSave }: Compar
 
           {/* Category Select */}
           <div className="form-group">
-            <label htmlFor="comp-category" className="form-label" style={{ display: 'block', marginBottom: '8px', fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-semibold)', color: 'var(--color-text-secondary)' }}>Catégorie *</label>
+            <label
+              htmlFor="comp-category"
+              className="form-label"
+              style={{
+                display: 'block',
+                marginBottom: '8px',
+                fontSize: 'var(--font-size-xs)',
+                fontWeight: 'var(--font-weight-semibold)',
+                color: 'var(--color-text-secondary)',
+              }}
+            >
+              Catégorie *
+            </label>
             <select
               id="comp-category"
               className="form-select"
@@ -155,14 +183,28 @@ export default function ComparisonUploadForm({ isOpen, onClose, onSave }: Compar
               onChange={(e) => setCategory(e.target.value)}
             >
               {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
               ))}
             </select>
           </div>
 
           {/* Date */}
           <div className="form-group">
-            <label htmlFor="comp-date" className="form-label" style={{ display: 'block', marginBottom: '8px', fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-semibold)', color: 'var(--color-text-secondary)' }}>Date de réalisation</label>
+            <label
+              htmlFor="comp-date"
+              className="form-label"
+              style={{
+                display: 'block',
+                marginBottom: '8px',
+                fontSize: 'var(--font-size-xs)',
+                fontWeight: 'var(--font-weight-semibold)',
+                color: 'var(--color-text-secondary)',
+              }}
+            >
+              Date de réalisation
+            </label>
             <input
               id="comp-date"
               type="date"
@@ -176,7 +218,19 @@ export default function ComparisonUploadForm({ isOpen, onClose, onSave }: Compar
           {/* Custom Category Input if 'Autre' selected */}
           {category === 'Autre' && (
             <div className="form-group" style={{ gridColumn: 'span 2' }}>
-              <label htmlFor="comp-custom-category" className="form-label" style={{ display: 'block', marginBottom: '8px', fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-semibold)', color: 'var(--color-text-secondary)' }}>Nom de la catégorie personnalisée *</label>
+              <label
+                htmlFor="comp-custom-category"
+                className="form-label"
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  fontSize: 'var(--font-size-xs)',
+                  fontWeight: 'var(--font-weight-semibold)',
+                  color: 'var(--color-text-secondary)',
+                }}
+              >
+                Nom de la catégorie personnalisée *
+              </label>
               <input
                 id="comp-custom-category"
                 type="text"
@@ -191,11 +245,29 @@ export default function ComparisonUploadForm({ isOpen, onClose, onSave }: Compar
           )}
 
           {/* Drop Zones Container */}
-          <div style={{ gridColumn: 'span 2', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--spacing-md)', marginTop: 'var(--spacing-sm)' }}>
-            
+          <div
+            style={{
+              gridColumn: 'span 2',
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 'var(--spacing-md)',
+              marginTop: 'var(--spacing-sm)',
+            }}
+          >
             {/* BEFORE ZONE */}
             <div className="form-group">
-              <label className="form-label" style={{ display: 'block', marginBottom: '8px', fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-semibold)', color: 'var(--color-text-secondary)' }}>Photo : Avant *</label>
+              <label
+                className="form-label"
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  fontSize: 'var(--font-size-xs)',
+                  fontWeight: 'var(--font-weight-semibold)',
+                  color: 'var(--color-text-secondary)',
+                }}
+              >
+                Photo : Avant *
+              </label>
               <div
                 className={`file-dropzone ${dragBeforeActive ? 'file-dropzone--dragging' : ''}`}
                 onDragEnter={(e) => handleDrag(e, 'before', true)}
@@ -207,7 +279,16 @@ export default function ComparisonUploadForm({ isOpen, onClose, onSave }: Compar
               >
                 {beforePreview ? (
                   <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-                    <img src={beforePreview} alt="Aperçu avant" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--radius-md)' }} />
+                    <img
+                      src={beforePreview}
+                      alt="Aperçu avant"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        borderRadius: 'var(--radius-md)',
+                      }}
+                    />
                     <button
                       type="button"
                       className="file-delete-btn"
@@ -215,7 +296,20 @@ export default function ComparisonUploadForm({ isOpen, onClose, onSave }: Compar
                         e.stopPropagation();
                         setBeforePreview(null);
                       }}
-                      style={{ position: 'absolute', top: '8px', right: '8px', background: 'var(--color-bg-card)', border: '1px solid var(--color-border)', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                      style={{
+                        position: 'absolute',
+                        top: '8px',
+                        right: '8px',
+                        background: 'var(--color-bg-card)',
+                        border: '1px solid var(--color-border)',
+                        borderRadius: '50%',
+                        width: '24px',
+                        height: '24px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
                       aria-label="Supprimer la photo"
                     >
                       ✕
@@ -241,7 +335,18 @@ export default function ComparisonUploadForm({ isOpen, onClose, onSave }: Compar
 
             {/* AFTER ZONE */}
             <div className="form-group">
-              <label className="form-label" style={{ display: 'block', marginBottom: '8px', fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-semibold)', color: 'var(--color-text-secondary)' }}>Photo : Après *</label>
+              <label
+                className="form-label"
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  fontSize: 'var(--font-size-xs)',
+                  fontWeight: 'var(--font-weight-semibold)',
+                  color: 'var(--color-text-secondary)',
+                }}
+              >
+                Photo : Après *
+              </label>
               <div
                 className={`file-dropzone ${dragAfterActive ? 'file-dropzone--dragging' : ''}`}
                 onDragEnter={(e) => handleDrag(e, 'after', true)}
@@ -253,7 +358,16 @@ export default function ComparisonUploadForm({ isOpen, onClose, onSave }: Compar
               >
                 {afterPreview ? (
                   <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-                    <img src={afterPreview} alt="Aperçu après" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--radius-md)' }} />
+                    <img
+                      src={afterPreview}
+                      alt="Aperçu après"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        borderRadius: 'var(--radius-md)',
+                      }}
+                    />
                     <button
                       type="button"
                       className="file-delete-btn"
@@ -261,7 +375,20 @@ export default function ComparisonUploadForm({ isOpen, onClose, onSave }: Compar
                         e.stopPropagation();
                         setAfterPreview(null);
                       }}
-                      style={{ position: 'absolute', top: '8px', right: '8px', background: 'var(--color-bg-card)', border: '1px solid var(--color-border)', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                      style={{
+                        position: 'absolute',
+                        top: '8px',
+                        right: '8px',
+                        background: 'var(--color-bg-card)',
+                        border: '1px solid var(--color-border)',
+                        borderRadius: '50%',
+                        width: '24px',
+                        height: '24px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
                       aria-label="Supprimer la photo"
                     >
                       ✕
@@ -284,7 +411,6 @@ export default function ComparisonUploadForm({ isOpen, onClose, onSave }: Compar
                 />
               </div>
             </div>
-
           </div>
         </div>
       </form>
