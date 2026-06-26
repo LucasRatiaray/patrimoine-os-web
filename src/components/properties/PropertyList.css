@@ -897,7 +897,11 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2xl);
   padding: var(--spacing-xl);
-  box-shadow: var(--color-shadow-lg, 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05));
+  box-shadow: var(
+    --color-shadow-lg,
+    0 10px 25px -5px rgba(0, 0, 0, 0.05),
+    0 8px 10px -6px rgba(0, 0, 0, 0.05)
+  );
   margin-top: var(--spacing-md);
   animation: fadeIn 0.4s ease-out;
 }
