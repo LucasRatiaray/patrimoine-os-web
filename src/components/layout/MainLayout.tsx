@@ -6,6 +6,8 @@ import './MainLayout.css';
 interface MainLayoutProps {
   activeTab:
     | 'dashboard'
+    | 'properties'
+    | 'tenants'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -15,6 +17,8 @@ interface MainLayoutProps {
   onTabChange: (
     tab:
       | 'dashboard'
+      | 'properties'
+      | 'tenants'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -45,6 +49,8 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
   const handleNavClick = (
     tab:
       | 'dashboard'
+      | 'properties'
+      | 'tenants'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -68,6 +74,10 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
     switch (activeTab) {
       case 'dashboard':
         return 'Tableau de Pilotage';
+      case 'properties':
+        return 'Biens Immobiliers';
+      case 'tenants':
+        return 'Locataires & Baux';
       case 'design-system':
         return 'Charte Graphique & Design Tokens';
       case 'register':
@@ -229,36 +239,47 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
               <nav className="sidebar-menu" style={{ marginTop: 'var(--spacing-md)' }}>
                 <span className="sidebar-menu-title">Gestion Locative</span>
 
-                <div
-                  className="sidebar-nav-item"
-                  style={{ opacity: 0.5, cursor: 'not-allowed' }}
-                  title="Bientôt disponible"
-                >
-                  <div className="sidebar-nav-item-content">
-                    <span className="sidebar-nav-item-icon">🏠</span>
-                    <span>Biens immobiliers</span>
-                  </div>
-                  <span
-                    className="sidebar-nav-item-badge"
-                    style={{
-                      backgroundColor: 'var(--color-info-bg)',
-                      color: 'var(--color-info)',
-                    }}
+                {user.role === 'OWNER' || user.role === 'ADMIN' ? (
+                  <button
+                    onClick={() => handleNavClick('properties')}
+                    className={`sidebar-nav-item ${activeTab === 'properties' ? 'sidebar-nav-item-active' : ''}`}
                   >
-                    Soon
-                  </span>
-                </div>
+                    <div className="sidebar-nav-item-content">
+                      <span className="sidebar-nav-item-icon">🏠</span>
+                      <span>Biens immobiliers</span>
+                    </div>
+                  </button>
+                ) : (
+                  <div
+                    className="sidebar-nav-item"
+                    style={{ opacity: 0.5, cursor: 'not-allowed' }}
+                    title="Bientôt disponible"
+                  >
+                    <div className="sidebar-nav-item-content">
+                      <span className="sidebar-nav-item-icon">🏠</span>
+                      <span>Biens immobiliers</span>
+                    </div>
+                    <span
+                      className="sidebar-nav-item-badge"
+                      style={{
+                        backgroundColor: 'var(--color-info-bg)',
+                        color: 'var(--color-info)',
+                      }}
+                    >
+                      Soon
+                    </span>
+                  </div>
+                )}
 
-                <div
-                  className="sidebar-nav-item"
-                  style={{ opacity: 0.5, cursor: 'not-allowed' }}
-                  title="Bientôt disponible"
+                <button
+                  onClick={() => handleNavClick('tenants')}
+                  className={`sidebar-nav-item ${activeTab === 'tenants' ? 'sidebar-nav-item-active' : ''}`}
                 >
                   <div className="sidebar-nav-item-content">
                     <span className="sidebar-nav-item-icon">👥</span>
                     <span>Locataires & Baux</span>
                   </div>
-                </div>
+                </button>
 
                 <div
                   className="sidebar-nav-item"

@@ -6,6 +6,9 @@ import RegisterSuccessPage from './components/auth/RegisterSuccessPage';
 import LoginPage from './components/auth/LoginPage';
 import ForgotPasswordPage from './components/auth/ForgotPasswordPage';
 import EmailVerificationPage from './components/auth/EmailVerificationPage';
+import OwnerDashboard from './components/dashboard/owner/OwnerDashboard';
+import PropertyList from './components/properties/PropertyList';
+import TenantList from './components/tenants/TenantList';
 import { useThemeStore } from './store/themeStore';
 import { useAuthStore } from './store/authStore';
 
@@ -15,6 +18,8 @@ export default function App() {
 
   const getInitialTab = ():
     | 'dashboard'
+    | 'properties'
+    | 'tenants'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -28,12 +33,16 @@ export default function App() {
     if (path === '/forgot-password') return 'forgot-password';
     if (path === '/verify-email') return 'verify-email';
     if (path === '/design-system') return 'design-system';
+    if (path === '/properties') return 'properties';
+    if (path === '/tenants') return 'tenants';
     if (path === '/login') return 'login';
     return 'dashboard';
   };
 
   const [activeTab, setActiveTab] = useState<
     | 'dashboard'
+    | 'properties'
+    | 'tenants'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -42,6 +51,12 @@ export default function App() {
     | 'verify-email'
   >(getInitialTab);
 
+  const [propertiesPresetFilter, setPropertiesPresetFilter] = useState<
+    'all' | 'libre' | 'occupé' | 'travaux'
+  >('all');
+
+  const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
@@ -49,7 +64,7 @@ export default function App() {
   // Protect pages / handle login & logout automatic redirects
   useEffect(() => {
     if (!user) {
-      if (activeTab === 'dashboard') {
+      if (activeTab === 'dashboard' || activeTab === 'properties' || activeTab === 'tenants') {
         setActiveTab('login');
         if (window.location.pathname !== '/login') {
           window.history.pushState(null, '', '/login');
@@ -84,6 +99,10 @@ export default function App() {
         setActiveTab('verify-email');
       } else if (path === '/design-system') {
         setActiveTab('design-system');
+      } else if (path === '/properties') {
+        setActiveTab('properties');
+      } else if (path === '/tenants') {
+        setActiveTab('tenants');
       } else if (path === '/login') {
         setActiveTab('login');
       } else {
@@ -98,6 +117,8 @@ export default function App() {
   const handleTabChange = (
     tab:
       | 'dashboard'
+      | 'properties'
+      | 'tenants'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -741,10 +762,32 @@ export default function App() {
           onNavigateToRegister={() => handleTabChange('register')}
           onNavigateToForgotPassword={() => handleTabChange('forgot-password')}
         />
+      ) : activeTab === 'properties' ? (
+        <PropertyList
+          presetStatus={propertiesPresetFilter}
+          onClearPresetStatus={() => setPropertiesPresetFilter('all')}
+          presetPropertyId={selectedPropertyId || undefined}
+          onClearPresetPropertyId={() => setSelectedPropertyId(null)}
+        />
+      ) : activeTab === 'tenants' ? (
+        <TenantList
+          onNavigateToProperty={(propertyId) => {
+            setSelectedPropertyId(propertyId);
+            handleTabChange('properties');
+          }}
+        />
       ) : user?.role === 'TENANT' ? (
         renderTenantDashboard()
       ) : user?.role === 'ADMIN' ? (
         renderAdminDashboard()
+      ) : user?.role === 'OWNER' ? (
+        <OwnerDashboard
+          user={user}
+          onNavigateToProperties={(preset) => {
+            setPropertiesPresetFilter(preset);
+            handleTabChange('properties');
+          }}
+        />
       ) : (
         <div className="dashboard-container">
           {/* Header of the screen */}

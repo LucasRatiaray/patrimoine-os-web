@@ -356,7 +356,11 @@
 
 .content-container {
   flex: 1;
-  padding: var(--spacing-xl) 0;
+  padding: var(--spacing-xl) var(--spacing-xl);
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
 /* 4. Overlay for mobile navigation drawer */
@@ -402,7 +406,7 @@
   }
 
   .content-container {
-    padding: var(--spacing-lg) 0;
+    padding: var(--spacing-lg) var(--spacing-md);
   }
 }
 
