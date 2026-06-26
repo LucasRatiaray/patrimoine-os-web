@@ -6,6 +6,8 @@ export interface TenantLease {
   charges: number;
   leaseStart: string;
   leaseDuration: string;
+  leaseEnd?: string;
+  securityDeposit?: number;
 }
 
 export interface PreviousLease {

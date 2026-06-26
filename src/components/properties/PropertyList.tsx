@@ -8,6 +8,7 @@ import {
 import type { Property, PropertyStatus } from '../../types/property';
 import PropertyForm from './PropertyForm';
 import PropertyDetail from './PropertyDetail';
+import LeaseForm from './LeaseForm';
 import L from 'leaflet';
 import './PropertyList.css';
 
@@ -57,6 +58,10 @@ export default function PropertyList({
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
   const [formProperty, setFormProperty] = useState<Property | null>(null);
+
+  // Lease Form states
+  const [isLeaseFormOpen, setIsLeaseFormOpen] = useState(false);
+  const [leaseFormPropertyId, setLeaseFormPropertyId] = useState<string | undefined>(undefined);
 
   // Selected property for detail view (drawer/panel)
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
@@ -293,6 +298,15 @@ export default function PropertyList({
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleOpenLeaseForm = (propertyId?: string) => {
+    setLeaseFormPropertyId(propertyId);
+    setIsLeaseFormOpen(true);
+  };
+
+  const handleLeaseSaved = () => {
+    setRefreshKey((prev) => prev + 1);
   };
 
   const handleDeleteProperty = async () => {
@@ -702,6 +716,7 @@ export default function PropertyList({
               }}
               onEdit={handleOpenEditForm}
               onDelete={handleDeleteProperty}
+              onRentOut={() => handleOpenLeaseForm(selectedProperty.id)}
             />
           )}
         </div>
@@ -711,6 +726,15 @@ export default function PropertyList({
         onClose={() => setIsFormOpen(false)}
         onSave={handleSaveProperty}
         property={formProperty}
+      />
+      <LeaseForm
+        isOpen={isLeaseFormOpen}
+        onClose={() => {
+          setIsLeaseFormOpen(false);
+          setLeaseFormPropertyId(undefined);
+        }}
+        onSave={handleLeaseSaved}
+        preselectedPropertyId={leaseFormPropertyId}
       />
     </div>
   );

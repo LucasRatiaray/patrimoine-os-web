@@ -8,6 +8,7 @@ interface MainLayoutProps {
     | 'dashboard'
     | 'properties'
     | 'tenants'
+    | 'rents'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -19,6 +20,7 @@ interface MainLayoutProps {
       | 'dashboard'
       | 'properties'
       | 'tenants'
+      | 'rents'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -51,6 +53,7 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
       | 'dashboard'
       | 'properties'
       | 'tenants'
+      | 'rents'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -78,6 +81,8 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
         return 'Biens Immobiliers';
       case 'tenants':
         return 'Locataires & Baux';
+      case 'rents':
+        return 'Suivi des Loyers';
       case 'design-system':
         return 'Charte Graphique & Design Tokens';
       case 'register':
@@ -280,6 +285,18 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
                     <span>Locataires & Baux</span>
                   </div>
                 </button>
+
+                {(user.role === 'OWNER' || user.role === 'ADMIN') && (
+                  <button
+                    onClick={() => handleNavClick('rents')}
+                    className={`sidebar-nav-item ${activeTab === 'rents' ? 'sidebar-nav-item-active' : ''}`}
+                  >
+                    <div className="sidebar-nav-item-content">
+                      <span className="sidebar-nav-item-icon">🪙</span>
+                      <span>Suivi des loyers</span>
+                    </div>
+                  </button>
+                )}
 
                 <div
                   className="sidebar-nav-item"

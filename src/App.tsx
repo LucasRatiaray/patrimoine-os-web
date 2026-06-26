@@ -9,6 +9,7 @@ import EmailVerificationPage from './components/auth/EmailVerificationPage';
 import OwnerDashboard from './components/dashboard/owner/OwnerDashboard';
 import PropertyList from './components/properties/PropertyList';
 import TenantList from './components/tenants/TenantList';
+import RentTracking from './components/rents/RentTracking';
 import { useThemeStore } from './store/themeStore';
 import { useAuthStore } from './store/authStore';
 
@@ -20,6 +21,7 @@ export default function App() {
     | 'dashboard'
     | 'properties'
     | 'tenants'
+    | 'rents'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -35,6 +37,7 @@ export default function App() {
     if (path === '/design-system') return 'design-system';
     if (path === '/properties') return 'properties';
     if (path === '/tenants') return 'tenants';
+    if (path === '/rents') return 'rents';
     if (path === '/login') return 'login';
     return 'dashboard';
   };
@@ -43,6 +46,7 @@ export default function App() {
     | 'dashboard'
     | 'properties'
     | 'tenants'
+    | 'rents'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -64,7 +68,12 @@ export default function App() {
   // Protect pages / handle login & logout automatic redirects
   useEffect(() => {
     if (!user) {
-      if (activeTab === 'dashboard' || activeTab === 'properties' || activeTab === 'tenants') {
+      if (
+        activeTab === 'dashboard' ||
+        activeTab === 'properties' ||
+        activeTab === 'tenants' ||
+        activeTab === 'rents'
+      ) {
         setActiveTab('login');
         if (window.location.pathname !== '/login') {
           window.history.pushState(null, '', '/login');
@@ -103,6 +112,8 @@ export default function App() {
         setActiveTab('properties');
       } else if (path === '/tenants') {
         setActiveTab('tenants');
+      } else if (path === '/rents') {
+        setActiveTab('rents');
       } else if (path === '/login') {
         setActiveTab('login');
       } else {
@@ -119,6 +130,7 @@ export default function App() {
       | 'dashboard'
       | 'properties'
       | 'tenants'
+      | 'rents'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -776,6 +788,8 @@ export default function App() {
             handleTabChange('properties');
           }}
         />
+      ) : activeTab === 'rents' ? (
+        <RentTracking />
       ) : user?.role === 'TENANT' ? (
         renderTenantDashboard()
       ) : user?.role === 'ADMIN' ? (
