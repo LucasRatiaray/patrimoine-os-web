@@ -14,6 +14,7 @@ interface MainLayoutProps {
     | 'receipts'
     | 'incidents'
     | 'chat'
+    | 'candidate'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -30,6 +31,7 @@ interface MainLayoutProps {
       | 'receipts'
       | 'incidents'
       | 'chat'
+      | 'candidate'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -75,6 +77,7 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
       | 'receipts'
       | 'incidents'
       | 'chat'
+      | 'candidate'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -112,6 +115,10 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
         return 'Incidents & Maintenance';
       case 'chat':
         return 'Messagerie Locative';
+      case 'candidate':
+        return user?.role === 'OWNER' || user?.role === 'ADMIN'
+          ? 'Candidatures Reçues'
+          : 'Dossier de Candidature';
       case 'design-system':
         return 'Charte Graphique & Design Tokens';
       case 'register':
@@ -312,6 +319,20 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
                   <div className="sidebar-nav-item-content">
                     <span className="sidebar-nav-item-icon">👥</span>
                     <span>Locataires & Baux</span>
+                  </div>
+                </button>
+
+                <button
+                  onClick={() => handleNavClick('candidate')}
+                  className={`sidebar-nav-item ${activeTab === 'candidate' ? 'sidebar-nav-item-active' : ''}`}
+                >
+                  <div className="sidebar-nav-item-content">
+                    <span className="sidebar-nav-item-icon">📂</span>
+                    <span>
+                      {user.role === 'OWNER' || user.role === 'ADMIN'
+                        ? 'Candidatures reçues'
+                        : 'Mon dossier candidat'}
+                    </span>
                   </div>
                 </button>
 
