@@ -10,6 +10,9 @@ export interface RentPayment {
   status: 'payé' | 'en retard' | 'impayé';
   period: string; // e.g., "Juin 2026"
   paymentDate?: string; // YYYY-MM-DD
+  paymentMethod?: string;
+  amountPaid?: number;
+  comment?: string;
 }
 
 export interface FetchRentsParams {

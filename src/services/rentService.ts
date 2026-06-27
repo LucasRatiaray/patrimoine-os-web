@@ -215,9 +215,18 @@ export async function fetchRents(params: FetchRentsParams = {}): Promise<RentPay
 export async function updateRentStatus(
   paymentId: string,
   status: 'payé' | 'en retard' | 'impayé',
+  paymentDetails?: {
+    amountPaid?: number;
+    paymentMethod?: string;
+    paymentDate?: string;
+    comment?: string;
+  },
 ): Promise<RentPayment> {
   try {
-    const response = await apiClient.put<RentPayment>(`/rents/${paymentId}/status`, { status });
+    const response = await apiClient.put<RentPayment>(`/rents/${paymentId}/status`, {
+      status,
+      ...paymentDetails,
+    });
     return response.data;
   } catch {
     // Fallback: mutate local database
@@ -228,9 +237,15 @@ export async function updateRentStatus(
 
     payment.status = status;
     if (status === 'payé') {
-      payment.paymentDate = new Date().toISOString().split('T')[0];
+      payment.paymentDate = paymentDetails?.paymentDate || new Date().toISOString().split('T')[0];
+      payment.paymentMethod = paymentDetails?.paymentMethod || 'Virement bancaire';
+      payment.amountPaid = paymentDetails?.amountPaid ?? payment.amount;
+      payment.comment = paymentDetails?.comment;
     } else {
       delete payment.paymentDate;
+      delete payment.paymentMethod;
+      delete payment.amountPaid;
+      delete payment.comment;
     }
 
     await new Promise((resolve) => setTimeout(resolve, 200));

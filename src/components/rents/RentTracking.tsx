@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
-import { fetchRents, updateRentStatus } from '../../services/rentService';
+import { fetchRents } from '../../services/rentService';
 import { MOCK_PROPERTIES } from '../../services/propertyService';
 import type { RentPayment } from '../../types/rent';
+import PaymentForm from './PaymentForm';
+import { generateQuittancePDF } from '../../services/pdfGenerator';
 import './RentTracking.css';
 
 export default function RentTracking() {
@@ -15,6 +17,10 @@ export default function RentTracking() {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // Payment Form states
+  const [isPaymentFormOpen, setIsPaymentFormOpen] = useState(false);
+  const [selectedPaymentForForm, setSelectedPaymentForForm] = useState<RentPayment | null>(null);
 
   // Unique lists for filter dropdowns
   const periods = ['Juin 2026', 'Mai 2026', 'Avril 2026'];
@@ -54,17 +60,25 @@ export default function RentTracking() {
     .filter((p) => p.status === 'impayé')
     .reduce((sum, p) => sum + p.amount, 0);
 
-  const handleEncaisser = async (paymentId: string) => {
-    try {
-      await updateRentStatus(paymentId, 'payé');
-      setRefreshKey((prev) => prev + 1);
-    } catch (err) {
-      alert("Une erreur est survenue lors de l'encaissement.");
+  const handleEncaisser = (payment: RentPayment) => {
+    setSelectedPaymentForForm(payment);
+    setIsPaymentFormOpen(true);
+  };
+
+  const handlePaymentSaved = () => {
+    setRefreshKey((prev) => prev + 1);
+    if (selectedPaymentForForm) {
+      const paidPayment: RentPayment = {
+        ...selectedPaymentForForm,
+        status: 'payé',
+        paymentDate: new Date().toISOString().split('T')[0],
+      };
+      generateQuittancePDF(paidPayment);
     }
   };
 
-  const handleDownloadReceipt = (tenantName: string, period: string) => {
-    alert(`Téléchargement de la quittance de loyer pour ${tenantName} - Période: ${period}.`);
+  const handleDownloadReceipt = (payment: RentPayment) => {
+    generateQuittancePDF(payment);
   };
 
   const getStatusBadgeClass = (status: 'payé' | 'en retard' | 'impayé') => {
@@ -277,7 +291,7 @@ export default function RentTracking() {
                         <button
                           type="button"
                           className="rent-btn-action rent-btn-action--receipt"
-                          onClick={() => handleDownloadReceipt(p.tenantName, p.period)}
+                          onClick={() => handleDownloadReceipt(p)}
                           title="Télécharger la quittance"
                         >
                           📄 Quittance
@@ -286,7 +300,7 @@ export default function RentTracking() {
                         <button
                           type="button"
                           className="rent-btn-action rent-btn-action--collect"
-                          onClick={() => handleEncaisser(p.id)}
+                          onClick={() => handleEncaisser(p)}
                           title="Encaisser le loyer"
                         >
                           💰 Encaisser
@@ -300,6 +314,16 @@ export default function RentTracking() {
           </table>
         )}
       </div>
+
+      <PaymentForm
+        isOpen={isPaymentFormOpen}
+        onClose={() => {
+          setIsPaymentFormOpen(false);
+          setSelectedPaymentForForm(null);
+        }}
+        onSave={handlePaymentSaved}
+        payment={selectedPaymentForForm}
+      />
     </div>
   );
 }

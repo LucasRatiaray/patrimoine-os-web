@@ -84,8 +84,8 @@ describe('RentTracking Component', () => {
     // Verify table rows
     expect(screen.getByText('Alice Martin')).toBeDefined();
     expect(screen.getByText('Jean Valjean')).toBeDefined();
-    expect(screen.getByText('Studio meublé')).toBeDefined();
-    expect(screen.getByText('Maison avec jardin')).toBeDefined();
+    expect(screen.getAllByText('Studio meublé').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Maison avec jardin').length).toBeGreaterThan(0);
   });
 
   it('triggers fetchRents with correct parameters when changing status filter', async () => {
@@ -165,7 +165,7 @@ describe('RentTracking Component', () => {
     });
   });
 
-  it('calls updateRentStatus and updates stats when clicking Encaisser button', async () => {
+  it('opens PaymentForm when clicking Encaisser button and submits payment', async () => {
     render(<RentTracking />);
 
     await waitFor(() => {
@@ -175,8 +175,22 @@ describe('RentTracking Component', () => {
     const collectBtn = screen.getByRole('button', { name: /Encaisser/i });
     fireEvent.click(collectBtn);
 
+    // Verify modal is open and has details
+    expect(screen.getByText('Enregistrer un paiement')).toBeDefined();
+
+    // Click submit in form modal
+    const submitBtn = screen.getByRole('button', { name: /Enregistrer le paiement/i });
+    fireEvent.click(submitBtn);
+
     await waitFor(() => {
-      expect(updateRentStatus).toHaveBeenCalledWith('rent-2', 'payé');
+      expect(updateRentStatus).toHaveBeenCalledWith(
+        'rent-2',
+        'payé',
+        expect.objectContaining({
+          amountPaid: 1530,
+          paymentMethod: 'Virement bancaire',
+        }),
+      );
       expect(fetchRents).toHaveBeenCalledTimes(2); // Initial + reload on status change
     });
   });
