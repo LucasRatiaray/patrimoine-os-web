@@ -9,6 +9,7 @@ interface MainLayoutProps {
     | 'properties'
     | 'tenants'
     | 'rents'
+    | 'advisor'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -21,6 +22,7 @@ interface MainLayoutProps {
       | 'properties'
       | 'tenants'
       | 'rents'
+      | 'advisor'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -54,6 +56,7 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
       | 'properties'
       | 'tenants'
       | 'rents'
+      | 'advisor'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -83,6 +86,8 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
         return 'Locataires & Baux';
       case 'rents':
         return 'Suivi des Loyers';
+      case 'advisor':
+        return 'Advisor & Rendements';
       case 'design-system':
         return 'Charte Graphique & Design Tokens';
       case 'register':
@@ -287,15 +292,26 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
                 </button>
 
                 {(user.role === 'OWNER' || user.role === 'ADMIN') && (
-                  <button
-                    onClick={() => handleNavClick('rents')}
-                    className={`sidebar-nav-item ${activeTab === 'rents' ? 'sidebar-nav-item-active' : ''}`}
-                  >
-                    <div className="sidebar-nav-item-content">
-                      <span className="sidebar-nav-item-icon">🪙</span>
-                      <span>Suivi des loyers</span>
-                    </div>
-                  </button>
+                  <>
+                    <button
+                      onClick={() => handleNavClick('rents')}
+                      className={`sidebar-nav-item ${activeTab === 'rents' ? 'sidebar-nav-item-active' : ''}`}
+                    >
+                      <div className="sidebar-nav-item-content">
+                        <span className="sidebar-nav-item-icon">🪙</span>
+                        <span>Suivi des loyers</span>
+                      </div>
+                    </button>
+                    <button
+                      onClick={() => handleNavClick('advisor')}
+                      className={`sidebar-nav-item ${activeTab === 'advisor' ? 'sidebar-nav-item-active' : ''}`}
+                    >
+                      <div className="sidebar-nav-item-content">
+                        <span className="sidebar-nav-item-icon">📊</span>
+                        <span>Advisor & Rendements</span>
+                      </div>
+                    </button>
+                  </>
                 )}
 
                 <div
