@@ -10,6 +10,9 @@ import OwnerDashboard from './components/dashboard/owner/OwnerDashboard';
 import PropertyList from './components/properties/PropertyList';
 import TenantList from './components/tenants/TenantList';
 import RentTracking from './components/rents/RentTracking';
+import AdvisorPage from './components/advisor/AdvisorPage';
+import TenantDashboard from './components/dashboard/tenant/TenantDashboard';
+import ReceiptsPortal from './components/dashboard/tenant/ReceiptsPortal';
 import { useThemeStore } from './store/themeStore';
 import { useAuthStore } from './store/authStore';
 
@@ -22,6 +25,8 @@ export default function App() {
     | 'properties'
     | 'tenants'
     | 'rents'
+    | 'advisor'
+    | 'receipts'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -38,6 +43,8 @@ export default function App() {
     if (path === '/properties') return 'properties';
     if (path === '/tenants') return 'tenants';
     if (path === '/rents') return 'rents';
+    if (path === '/advisor') return 'advisor';
+    if (path === '/receipts') return 'receipts';
     if (path === '/login') return 'login';
     return 'dashboard';
   };
@@ -47,6 +54,8 @@ export default function App() {
     | 'properties'
     | 'tenants'
     | 'rents'
+    | 'advisor'
+    | 'receipts'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -72,7 +81,9 @@ export default function App() {
         activeTab === 'dashboard' ||
         activeTab === 'properties' ||
         activeTab === 'tenants' ||
-        activeTab === 'rents'
+        activeTab === 'rents' ||
+        activeTab === 'advisor' ||
+        activeTab === 'receipts'
       ) {
         setActiveTab('login');
         if (window.location.pathname !== '/login') {
@@ -114,6 +125,10 @@ export default function App() {
         setActiveTab('tenants');
       } else if (path === '/rents') {
         setActiveTab('rents');
+      } else if (path === '/advisor') {
+        setActiveTab('advisor');
+      } else if (path === '/receipts') {
+        setActiveTab('receipts');
       } else if (path === '/login') {
         setActiveTab('login');
       } else {
@@ -131,6 +146,8 @@ export default function App() {
       | 'properties'
       | 'tenants'
       | 'rents'
+      | 'advisor'
+      | 'receipts'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -143,322 +160,6 @@ export default function App() {
     if (window.location.pathname !== newPath) {
       window.history.pushState(null, '', newPath);
     }
-  };
-
-  const renderTenantDashboard = () => {
-    return (
-      <div className="dashboard-container">
-        {/* Header of the screen */}
-        <div className="page-header">
-          <div>
-            <p className="page-header-subtitle" style={{ marginTop: 0 }}>
-              Consultez vos baux, vos quittances et déclarez des incidents en temps réel.
-            </p>
-          </div>
-          <div className="page-header-actions">
-            <button
-              style={{
-                backgroundColor: 'var(--color-brand)',
-                color: 'white',
-                border: 'none',
-                padding: 'var(--spacing-sm) var(--spacing-md)',
-                borderRadius: 'var(--radius-md)',
-                fontWeight: 'var(--font-weight-semibold)',
-                cursor: 'pointer',
-              }}
-            >
-              💳 Payer mon loyer
-            </button>
-            <button
-              style={{
-                backgroundColor: 'var(--color-bg-card)',
-                color: 'var(--color-text-primary)',
-                border: '1px solid var(--color-border)',
-                padding: 'var(--spacing-sm) var(--spacing-md)',
-                borderRadius: 'var(--radius-md)',
-                fontWeight: 'var(--font-weight-semibold)',
-                cursor: 'pointer',
-              }}
-            >
-              ✉️ Contacter le Bailleur
-            </button>
-          </div>
-        </div>
-
-        {/* Quick KPI Row */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 'var(--spacing-md)',
-            marginBottom: 'var(--spacing-xl)',
-          }}
-        >
-          {[
-            {
-              title: 'Loyer mensuel',
-              value: '€ 1 250',
-              change: 'Charges comprises',
-              color: 'var(--color-info)',
-              bg: 'var(--color-info-bg)',
-              icon: '🪙',
-            },
-            {
-              title: 'Prochain paiement',
-              value: '05 Juillet 2026',
-              change: 'Prélèvement automatique',
-              color: 'var(--color-success)',
-              bg: 'var(--color-success-bg)',
-              icon: '📅',
-            },
-            {
-              title: 'Documents disponibles',
-              value: '4 Quittances',
-              change: 'Mise à jour le 01 Juin',
-              color: 'var(--color-brand)',
-              bg: 'var(--color-brand-bg)',
-              icon: '📄',
-            },
-          ].map((kpi, idx) => (
-            <div
-              key={idx}
-              style={{
-                backgroundColor: 'var(--color-bg-card)',
-                border: '1px solid var(--color-border)',
-                borderRadius: 'var(--radius-xl)',
-                padding: 'var(--spacing-lg)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                boxShadow: 'var(--color-shadow)',
-                transition: 'background-color var(--transition-normal)',
-              }}
-            >
-              <div>
-                <span
-                  style={{
-                    fontSize: 'var(--font-size-sm)',
-                    color: 'var(--color-text-secondary)',
-                    fontWeight: 'var(--font-weight-medium)',
-                  }}
-                >
-                  {kpi.title}
-                </span>
-                <h2
-                  style={{
-                    margin: 'var(--spacing-xs) 0',
-                    fontSize: 'var(--font-size-3xl)',
-                    color: 'var(--color-text-primary)',
-                  }}
-                >
-                  {kpi.value}
-                </h2>
-                <span
-                  style={{
-                    fontSize: 'var(--font-size-xs)',
-                    color: kpi.color,
-                    fontWeight: 'var(--font-weight-semibold)',
-                  }}
-                >
-                  {kpi.change}
-                </span>
-              </div>
-              <div
-                style={{
-                  backgroundColor: kpi.bg,
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: 'var(--radius-lg)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '24px',
-                }}
-              >
-                {kpi.icon}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Layout Split */}
-        <div className="dashboard-split">
-          {/* Sidebar Services */}
-          <div
-            style={{
-              backgroundColor: 'var(--color-bg-card)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-xl)',
-              padding: 'var(--spacing-md)',
-              boxShadow: 'var(--color-shadow)',
-              alignSelf: 'start',
-              transition: 'background-color var(--transition-normal)',
-            }}
-          >
-            <h3
-              style={{
-                fontSize: 'var(--font-size-sm)',
-                color: 'var(--color-text-muted)',
-                textTransform: 'uppercase',
-                marginBottom: 'var(--spacing-md)',
-              }}
-            >
-              Mes Services
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)' }}>
-              {[
-                { label: 'Loyer & Quittances', active: true, badge: 'Payé' },
-                { label: 'Mon contrat de bail', active: false, badge: 'Actif' },
-                { label: 'Mes documents', active: false, badge: '4' },
-                { label: 'Déclarer un incident', active: false, badge: '0' },
-              ].map((item, index) => (
-                <button
-                  key={index}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: 'var(--spacing-sm)',
-                    border: 'none',
-                    borderRadius: 'var(--radius-md)',
-                    backgroundColor: item.active ? 'var(--color-brand-bg)' : 'transparent',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    color: item.active ? 'var(--color-brand)' : 'var(--color-text-primary)',
-                    transition: 'background-color var(--transition-fast)',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontWeight: 'var(--font-weight-medium)',
-                      fontSize: 'var(--font-size-sm)',
-                    }}
-                  >
-                    {item.label}
-                  </span>
-                  {item.badge && (
-                    <span
-                      style={{
-                        backgroundColor: item.active ? 'var(--color-brand)' : 'var(--color-border)',
-                        color: item.active ? 'white' : 'var(--color-text-secondary)',
-                        padding: '2px 8px',
-                        borderRadius: 'var(--radius-full)',
-                        fontSize: 'var(--font-size-xs)',
-                        fontWeight: 'var(--font-weight-bold)',
-                      }}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Active Lease Mockup Card */}
-          <div
-            style={{
-              backgroundColor: 'var(--color-bg-card)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-xl)',
-              padding: 'var(--spacing-xl)',
-              boxShadow: 'var(--color-shadow)',
-              transition: 'background-color var(--transition-normal)',
-            }}
-          >
-            <div className="property-header">
-              <div className="property-header-info">
-                <div className="property-title-row">
-                  <h2 style={{ margin: 0, fontSize: 'var(--font-size-2xl)' }}>
-                    Appartement 3 pièces – 72 m²
-                  </h2>
-                  <span
-                    style={{
-                      backgroundColor: 'var(--color-success-bg)',
-                      color: 'var(--color-success)',
-                      padding: '2px 8px',
-                      borderRadius: 'var(--radius-full)',
-                      fontSize: 'var(--font-size-xs)',
-                      fontWeight: 'var(--font-weight-bold)',
-                    }}
-                  >
-                    Bail en cours
-                  </span>
-                </div>
-                <span
-                  style={{
-                    color: 'var(--color-text-secondary)',
-                    fontSize: 'var(--font-size-sm)',
-                    marginTop: '4px',
-                  }}
-                >
-                  📍 24 Rue de la République, 75011 Paris
-                </span>
-              </div>
-            </div>
-
-            {/* Specs Grid */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                gap: 'var(--spacing-md)',
-                borderTop: '1px solid var(--color-border)',
-                borderBottom: '1px solid var(--color-border)',
-                padding: 'var(--spacing-md) 0',
-                marginBottom: 'var(--spacing-lg)',
-                marginTop: 'var(--spacing-md)',
-              }}
-            >
-              {[
-                { label: 'Date de début', value: '15 Mai 2024' },
-                { label: 'Durée du bail', value: '3 ans (renouvelable)' },
-                { label: 'Dépôt de garantie', value: '€ 1 250 (Payé)' },
-                { label: 'Propriétaire bailleur', value: 'Jean Dupont' },
-              ].map((spec, i) => (
-                <div key={i}>
-                  <span
-                    style={{
-                      fontSize: 'var(--font-size-xs)',
-                      color: 'var(--color-text-muted)',
-                      display: 'block',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {spec.label}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 'var(--font-size-lg)',
-                      fontWeight: 'var(--font-weight-semibold)',
-                      color: 'var(--color-text-primary)',
-                      display: 'block',
-                      marginTop: '4px',
-                    }}
-                  >
-                    {spec.value}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <h3 style={{ fontSize: 'var(--font-size-lg)', marginBottom: 'var(--spacing-sm)' }}>
-              Procédures & Maintenance
-            </h3>
-            <p
-              style={{
-                color: 'var(--color-text-secondary)',
-                marginBottom: 'var(--spacing-md)',
-              }}
-            >
-              Pour toute demande de réparation (électricité, plomberie ou menuiserie), veuillez
-              passer par l'onglet de déclaration d'incidents. Votre bailleur sera notifié
-              instantanément afin de mandater un technicien.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
   };
 
   const renderAdminDashboard = () => {
@@ -790,8 +491,12 @@ export default function App() {
         />
       ) : activeTab === 'rents' ? (
         <RentTracking />
+      ) : activeTab === 'advisor' ? (
+        <AdvisorPage />
+      ) : activeTab === 'receipts' ? (
+        <ReceiptsPortal user={user!} />
       ) : user?.role === 'TENANT' ? (
-        renderTenantDashboard()
+        <TenantDashboard user={user} />
       ) : user?.role === 'ADMIN' ? (
         renderAdminDashboard()
       ) : user?.role === 'OWNER' ? (

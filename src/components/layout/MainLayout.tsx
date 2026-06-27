@@ -10,6 +10,7 @@ interface MainLayoutProps {
     | 'tenants'
     | 'rents'
     | 'advisor'
+    | 'receipts'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -23,6 +24,7 @@ interface MainLayoutProps {
       | 'tenants'
       | 'rents'
       | 'advisor'
+      | 'receipts'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -57,6 +59,7 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
       | 'tenants'
       | 'rents'
       | 'advisor'
+      | 'receipts'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -88,6 +91,8 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
         return 'Suivi des Loyers';
       case 'advisor':
         return 'Advisor & Rendements';
+      case 'receipts':
+        return 'Quittances & Documents';
       case 'design-system':
         return 'Charte Graphique & Design Tokens';
       case 'register':
@@ -314,16 +319,15 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
                   </>
                 )}
 
-                <div
-                  className="sidebar-nav-item"
-                  style={{ opacity: 0.5, cursor: 'not-allowed' }}
-                  title="Bientôt disponible"
+                <button
+                  onClick={() => handleNavClick('receipts')}
+                  className={`sidebar-nav-item ${activeTab === 'receipts' ? 'sidebar-nav-item-active' : ''}`}
                 >
                   <div className="sidebar-nav-item-content">
                     <span className="sidebar-nav-item-icon">📄</span>
                     <span>Quittances & Docs</span>
                   </div>
-                </div>
+                </button>
               </nav>
             )}
           </div>
