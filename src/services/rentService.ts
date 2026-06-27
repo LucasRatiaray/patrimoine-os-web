@@ -1,7 +1,7 @@
 import { apiClient } from './apiClient';
 import type { RentPayment, FetchRentsParams, RentReminder } from '../types/rent';
 
-export let MOCK_RENTS: RentPayment[] = [
+export const MOCK_RENTS: RentPayment[] = [
   // Juin 2026
   {
     id: 'rent-juin-1',
@@ -254,7 +254,7 @@ export async function updateRentStatus(
 }
 
 // Reminders local database
-export let MOCK_REMINDERS: RentReminder[] = [
+export const MOCK_REMINDERS: RentReminder[] = [
   {
     id: 'reminder-1',
     rentId: 'rent-juin-2', // Alice Martin, en retard
@@ -290,7 +290,10 @@ export async function fetchReminders(rentId: string): Promise<RentReminder[]> {
 
 export async function createReminder(reminder: Omit<RentReminder, 'id'>): Promise<RentReminder> {
   try {
-    const response = await apiClient.post<RentReminder>(`/rents/${reminder.rentId}/reminders`, reminder);
+    const response = await apiClient.post<RentReminder>(
+      `/rents/${reminder.rentId}/reminders`,
+      reminder,
+    );
     return response.data;
   } catch {
     await new Promise((resolve) => setTimeout(resolve, 200));

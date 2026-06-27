@@ -142,7 +142,9 @@
   padding: var(--spacing-md);
   background-color: var(--color-bg-page);
   cursor: pointer;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .upload-box-dropzone:hover {
@@ -365,7 +367,6 @@
   padding: var(--spacing-xxl);
   color: var(--color-text-secondary);
 }
-
 
 /* =====================================================================
    OWNER / LANDLORD PORTAL VIEW STYLES

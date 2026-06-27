@@ -167,7 +167,19 @@ export default function LeaseForm({
 
     setErrors(validationErrors);
     setWarnings(validationWarnings);
-  }, [propertyId, tenantId, leaseType, monthlyRent, charges, deposit, leaseStart, leaseEnd, customDuration, properties, isOpen]);
+  }, [
+    propertyId,
+    tenantId,
+    leaseType,
+    monthlyRent,
+    charges,
+    deposit,
+    leaseStart,
+    leaseEnd,
+    customDuration,
+    properties,
+    isOpen,
+  ]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -233,7 +245,12 @@ export default function LeaseForm({
   );
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Créer un nouveau contrat de bail" footer={footer}>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Créer un nouveau contrat de bail"
+      footer={footer}
+    >
       {loading ? (
         <div className="lease-form-loading">
           <div className="lease-spinner" />
@@ -245,7 +262,9 @@ export default function LeaseForm({
 
           {/* Properties Selection */}
           <div className="lease-form-field">
-            <label className="lease-form-label" htmlFor="lease-property-select">Bien immobilier</label>
+            <label className="lease-form-label" htmlFor="lease-property-select">
+              Bien immobilier
+            </label>
             <select
               id="lease-property-select"
               className={`lease-form-select ${errors.propertyId ? 'lease-form-select--error' : ''}`}
@@ -256,7 +275,8 @@ export default function LeaseForm({
               <option value="">-- Sélectionner un bien --</option>
               {properties.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({p.address}) - [{p.status === 'libre' ? 'Libre' : p.status === 'occupé' ? 'Occupé' : 'Travaux'}]
+                  {p.name} ({p.address}) - [
+                  {p.status === 'libre' ? 'Libre' : p.status === 'occupé' ? 'Occupé' : 'Travaux'}]
                 </option>
               ))}
             </select>
@@ -265,7 +285,9 @@ export default function LeaseForm({
 
           {/* Tenants Selection */}
           <div className="lease-form-field">
-            <label className="lease-form-label" htmlFor="lease-tenant-select">Locataire</label>
+            <label className="lease-form-label" htmlFor="lease-tenant-select">
+              Locataire
+            </label>
             <select
               id="lease-tenant-select"
               className={`lease-form-select ${errors.tenantId ? 'lease-form-select--error' : ''}`}
@@ -285,7 +307,9 @@ export default function LeaseForm({
 
           {/* Lease Type Selection */}
           <div className="lease-form-field">
-            <label className="lease-form-label" htmlFor="lease-type-select">Type de bail</label>
+            <label className="lease-form-label" htmlFor="lease-type-select">
+              Type de bail
+            </label>
             <select
               id="lease-type-select"
               className="lease-form-select"

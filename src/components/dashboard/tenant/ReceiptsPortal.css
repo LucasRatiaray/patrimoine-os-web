@@ -249,9 +249,9 @@
   .receipts-table thead {
     display: none;
   }
-  .receipts-table, 
-  .receipts-table tbody, 
-  .receipts-table tr, 
+  .receipts-table,
+  .receipts-table tbody,
+  .receipts-table tr,
   .receipts-table td {
     display: block;
     width: 100%;

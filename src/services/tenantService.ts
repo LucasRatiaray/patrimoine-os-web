@@ -1,6 +1,6 @@
 import type { Tenant } from '../types/tenant';
 
-export let MOCK_TENANTS: Tenant[] = [
+export const MOCK_TENANTS: Tenant[] = [
   {
     id: 'tenant-1',
     firstName: 'Alice',

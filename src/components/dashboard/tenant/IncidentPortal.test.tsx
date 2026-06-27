@@ -58,7 +58,9 @@ describe('IncidentPortal Component', () => {
     const descTextarea = screen.getByLabelText(/Description détaillée/i) as HTMLTextAreaElement;
 
     fireEvent.change(titleInput, { target: { value: 'Inondation salle de bain' } });
-    fireEvent.change(descTextarea, { target: { value: 'Le robinet de la baignoire ne se ferme plus.' } });
+    fireEvent.change(descTextarea, {
+      target: { value: 'Le robinet de la baignoire ne se ferme plus.' },
+    });
 
     // Submit form
     const submitBtn = screen.getByRole('button', { name: /Envoyer le signalement/i });
@@ -85,7 +87,7 @@ describe('IncidentPortal Component', () => {
     fireEvent.click(incidentCard);
 
     // Verify details title and description are shown
-    expect(screen.getByText("Description du problème")).toBeDefined();
+    expect(screen.getByText('Description du problème')).toBeDefined();
     expect(screen.getByText(/Mettre à jour l'intervention/i)).toBeDefined();
 
     // Fill follow up update

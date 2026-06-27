@@ -114,7 +114,9 @@ describe('LeaseForm Component', () => {
     fireEvent.change(endDateInput, { target: { value: '2026-05-31' } }); // End date before start date
 
     await waitFor(() => {
-      expect(screen.getByText(/La date de fin doit être postérieure à la date de début/i)).toBeDefined();
+      expect(
+        screen.getByText(/La date de fin doit être postérieure à la date de début/i),
+      ).toBeDefined();
     });
   });
 
@@ -135,7 +137,9 @@ describe('LeaseForm Component', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Le dépôt de garantie légal maximum pour une location vide est de 1 mois de loyer/i),
+        screen.getByText(
+          /Le dépôt de garantie légal maximum pour une location vide est de 1 mois de loyer/i,
+        ),
       ).toBeDefined();
     });
 
@@ -145,7 +149,9 @@ describe('LeaseForm Component', () => {
     // Warning should update or still be there since 1500 > 1200
     await waitFor(() => {
       expect(
-        screen.getByText(/Le dépôt de garantie légal maximum pour une location meublée est de 2 mois de loyer/i),
+        screen.getByText(
+          /Le dépôt de garantie légal maximum pour une location meublée est de 2 mois de loyer/i,
+        ),
       ).toBeDefined();
     });
   });
@@ -158,7 +164,9 @@ describe('LeaseForm Component', () => {
     });
 
     // Select occupied property
-    fireEvent.change(screen.getByLabelText(/Bien immobilier/i), { target: { value: 'prop-occupied' } });
+    fireEvent.change(screen.getByLabelText(/Bien immobilier/i), {
+      target: { value: 'prop-occupied' },
+    });
 
     await waitFor(() => {
       expect(screen.getByText(/Ce bien est actuellement occupé/i)).toBeDefined();
@@ -181,7 +189,9 @@ describe('LeaseForm Component', () => {
     fireEvent.change(screen.getByLabelText(/Loyer hors charges/i), { target: { value: '600' } });
     fireEvent.change(screen.getByLabelText(/Charges mensuelles/i), { target: { value: '50' } });
     fireEvent.change(screen.getByLabelText(/Dépôt de garantie/i), { target: { value: '600' } });
-    fireEvent.change(screen.getByLabelText(/Date de début du bail/i), { target: { value: '2026-06-26' } });
+    fireEvent.change(screen.getByLabelText(/Date de début du bail/i), {
+      target: { value: '2026-06-26' },
+    });
 
     const submitBtn = screen.getByRole('button', { name: /Créer le bail/i });
     expect(submitBtn.hasAttribute('disabled')).toBe(false);

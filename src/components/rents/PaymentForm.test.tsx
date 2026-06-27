@@ -79,7 +79,9 @@ describe('PaymentForm Component', () => {
 
     // Modify values slightly
     fireEvent.change(screen.getByLabelText(/Montant reçu/i), { target: { value: '1530' } });
-    fireEvent.change(screen.getByLabelText(/Commentaire/i), { target: { value: 'Payé en totalité' } });
+    fireEvent.change(screen.getByLabelText(/Commentaire/i), {
+      target: { value: 'Payé en totalité' },
+    });
     fireEvent.change(screen.getByLabelText(/Mode de règlement/i), {
       target: { value: 'Virement bancaire' },
     });

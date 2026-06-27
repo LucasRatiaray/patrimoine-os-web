@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { MOCK_PROPERTIES } from '../../services/propertyService';
-import type { Property } from '../../types/property';
 import './AdvisorPage.css';
 
 interface FinancialPreset {
@@ -96,7 +95,8 @@ export default function AdvisorPage() {
 
   // Anomaly checking
   const rentPerSqm = surface > 0 ? monthlyRent / surface : 0;
-  const priceDiffPercent = marketRefRate > 0 ? ((rentPerSqm - marketRefRate) / marketRefRate) * 100 : 0;
+  const priceDiffPercent =
+    marketRefRate > 0 ? ((rentPerSqm - marketRefRate) / marketRefRate) * 100 : 0;
 
   let anomalyStatus: 'conforme' | 'sous_evalue' | 'sur_evalue' = 'conforme';
   let anomalyClass = 'anomaly-card--normal';
@@ -121,19 +121,12 @@ export default function AdvisorPage() {
   // Circular donut coordinates
   const radius = 50;
   const circumference = 2 * Math.PI * radius;
-  
+
   // Percentages of components in the cashflow breakdown
-  const totalExpenses = annualCharges + propertyTax + incomeTaxPaid;
   const netNetPercent = Math.max(0, (netNetCash / annualRent) * 100);
   const chargesPercent = (annualCharges / annualRent) * 100;
   const propTaxPercent = (propertyTax / annualRent) * 100;
   const incomeTaxPercent = (incomeTaxPaid / annualRent) * 100;
-
-  // Stroke Dash calculations
-  const netNetOffset = circumference - (netNetPercent / 100) * circumference;
-  const chargesOffset = circumference - (chargesPercent / 100) * circumference;
-  const propTaxOffset = circumference - (propTaxPercent / 100) * circumference;
-  const incomeTaxOffset = circumference - (incomeTaxPercent / 100) * circumference;
 
   return (
     <div className="advisor-container">
@@ -141,7 +134,8 @@ export default function AdvisorPage() {
       <div className="advisor-header-section">
         <h1 className="advisor-main-title">Patrimoine Advisor</h1>
         <p className="advisor-main-subtitle">
-          Analysez en temps réel les rendements de vos biens, simulez les charges et identifiez les loyers hors marché.
+          Analysez en temps réel les rendements de vos biens, simulez les charges et identifiez les
+          loyers hors marché.
         </p>
       </div>
 
@@ -153,7 +147,9 @@ export default function AdvisorPage() {
 
           {/* Selector */}
           <div className="advisor-input-field">
-            <label className="advisor-field-label" htmlFor="advisor-property-select">Sélectionner un Bien</label>
+            <label className="advisor-field-label" htmlFor="advisor-property-select">
+              Sélectionner un Bien
+            </label>
             <select
               id="advisor-property-select"
               className="advisor-select"
@@ -173,7 +169,9 @@ export default function AdvisorPage() {
           {/* Purchase Price slider */}
           <div className="advisor-slider-field">
             <div className="advisor-slider-header">
-              <label htmlFor="price-slider" className="advisor-slider-label">Prix d'acquisition (€)</label>
+              <label htmlFor="price-slider" className="advisor-slider-label">
+                Prix d'acquisition (€)
+              </label>
               <span className="advisor-slider-value">{purchasePrice.toLocaleString()} €</span>
             </div>
             <input
@@ -191,7 +189,9 @@ export default function AdvisorPage() {
           {/* Annual Charges slider */}
           <div className="advisor-slider-field">
             <div className="advisor-slider-header">
-              <label htmlFor="charges-slider" className="advisor-slider-label">Charges de copropriété & Entretien annuel (€)</label>
+              <label htmlFor="charges-slider" className="advisor-slider-label">
+                Charges de copropriété & Entretien annuel (€)
+              </label>
               <span className="advisor-slider-value">{annualCharges.toLocaleString()} €</span>
             </div>
             <input
@@ -209,7 +209,9 @@ export default function AdvisorPage() {
           {/* Property Tax slider */}
           <div className="advisor-slider-field">
             <div className="advisor-slider-header">
-              <label htmlFor="tax-slider" className="advisor-slider-label">Taxe Foncière annuelle (€)</label>
+              <label htmlFor="tax-slider" className="advisor-slider-label">
+                Taxe Foncière annuelle (€)
+              </label>
               <span className="advisor-slider-value">{propertyTax.toLocaleString()} €</span>
             </div>
             <input
@@ -227,7 +229,9 @@ export default function AdvisorPage() {
           {/* Tax Rate slider */}
           <div className="advisor-slider-field">
             <div className="advisor-slider-header">
-              <label htmlFor="rate-slider" className="advisor-slider-label">Tranche d'imposition globale (IR + PS) (%)</label>
+              <label htmlFor="rate-slider" className="advisor-slider-label">
+                Tranche d'imposition globale (IR + PS) (%)
+              </label>
               <span className="advisor-slider-value">{taxRate} %</span>
             </div>
             <input
@@ -247,7 +251,9 @@ export default function AdvisorPage() {
           {/* Surface & Market reference input fields */}
           <div className="advisor-inputs-row">
             <div className="advisor-input-field">
-              <label className="advisor-field-label" htmlFor="surface-input">Surface (m²)</label>
+              <label className="advisor-field-label" htmlFor="surface-input">
+                Surface (m²)
+              </label>
               <input
                 id="surface-input"
                 type="number"
@@ -258,7 +264,9 @@ export default function AdvisorPage() {
               />
             </div>
             <div className="advisor-input-field">
-              <label className="advisor-field-label" htmlFor="market-ref-input">Marché Local (€/m²)</label>
+              <label className="advisor-field-label" htmlFor="market-ref-input">
+                Marché Local (€/m²)
+              </label>
               <input
                 id="market-ref-input"
                 type="number"
@@ -273,7 +281,6 @@ export default function AdvisorPage() {
 
         {/* Right Column: Display yields metrics & Charts */}
         <div className="advisor-report-panel">
-          
           {/* Yields KPIs Cards */}
           <div className="advisor-yields-grid">
             <div className="advisor-yield-card advisor-yield-card--gross">
@@ -315,7 +322,8 @@ export default function AdvisorPage() {
                 <div className="anomaly-metric-item">
                   <span className="anomaly-metric-label">Écart</span>
                   <span className={`anomaly-deviation anomaly-deviation--${anomalyStatus}`}>
-                    {priceDiffPercent >= 0 ? '+' : ''}{Math.round(priceDiffPercent)}%
+                    {priceDiffPercent >= 0 ? '+' : ''}
+                    {Math.round(priceDiffPercent)}%
                   </span>
                 </div>
               </div>
@@ -324,7 +332,6 @@ export default function AdvisorPage() {
 
           {/* Charts section */}
           <div className="advisor-charts-grid">
-            
             {/* SVG Yield comparison chart */}
             <div className="advisor-chart-card">
               <h4 className="chart-card-title">Comparatif des Rendements</h4>
@@ -346,7 +353,14 @@ export default function AdvisorPage() {
                     rx="2"
                     className="chart-bar"
                   />
-                  <text x="60" y={95 - Math.min(80, grossYield * 10)} fontSize="6" fontWeight="bold" textAnchor="middle" fill="#4b5563">
+                  <text
+                    x="60"
+                    y={95 - Math.min(80, grossYield * 10)}
+                    fontSize="6"
+                    fontWeight="bold"
+                    textAnchor="middle"
+                    fill="#4b5563"
+                  >
                     {grossYield.toFixed(1)}%
                   </text>
 
@@ -360,7 +374,14 @@ export default function AdvisorPage() {
                     rx="2"
                     className="chart-bar"
                   />
-                  <text x="105" y={95 - Math.min(80, netYield * 10)} fontSize="6" fontWeight="bold" textAnchor="middle" fill="#4b5563">
+                  <text
+                    x="105"
+                    y={95 - Math.min(80, netYield * 10)}
+                    fontSize="6"
+                    fontWeight="bold"
+                    textAnchor="middle"
+                    fill="#4b5563"
+                  >
                     {netYield.toFixed(1)}%
                   </text>
 
@@ -374,14 +395,27 @@ export default function AdvisorPage() {
                     rx="2"
                     className="chart-bar"
                   />
-                  <text x="150" y={95 - Math.min(80, netNetYield * 10)} fontSize="6" fontWeight="bold" textAnchor="middle" fill="#4b5563">
+                  <text
+                    x="150"
+                    y={95 - Math.min(80, netNetYield * 10)}
+                    fontSize="6"
+                    fontWeight="bold"
+                    textAnchor="middle"
+                    fill="#4b5563"
+                  >
                     {netNetYield.toFixed(1)}%
                   </text>
 
                   {/* Axis labels */}
-                  <text x="60" y="112" fontSize="5" textAnchor="middle" fill="#9ca3af">Brut</text>
-                  <text x="105" y="112" fontSize="5" textAnchor="middle" fill="#9ca3af">Net</text>
-                  <text x="150" y="112" fontSize="5" textAnchor="middle" fill="#9ca3af">Net-Net</text>
+                  <text x="60" y="112" fontSize="5" textAnchor="middle" fill="#9ca3af">
+                    Brut
+                  </text>
+                  <text x="105" y="112" fontSize="5" textAnchor="middle" fill="#9ca3af">
+                    Net
+                  </text>
+                  <text x="150" y="112" fontSize="5" textAnchor="middle" fill="#9ca3af">
+                    Net-Net
+                  </text>
                 </svg>
               </div>
             </div>
@@ -391,8 +425,15 @@ export default function AdvisorPage() {
               <h4 className="chart-card-title">Répartition du Cashflow Annuel</h4>
               <div className="chart-wrapper donut-chart-wrapper">
                 <svg viewBox="0 0 160 160" className="cashflow-svg-chart">
-                  <circle cx="80" cy="80" r={radius} fill="transparent" stroke="#e5e7eb" strokeWidth="15" />
-                  
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r={radius}
+                    fill="transparent"
+                    stroke="#e5e7eb"
+                    strokeWidth="15"
+                  />
+
                   {/* Red/Amber/Blue slices using dashoffset. We can just overlap layers or draw simple segments */}
                   {/* For rendering simplicity and exactness, we can render a beautiful structured donut with segments */}
                   {/* Slice 1: Charges (chargesPercent) */}
@@ -446,12 +487,26 @@ export default function AdvisorPage() {
                     strokeDashoffset={circumference - (netNetPercent / 100) * circumference}
                     transform={`rotate(${-90 + ((chargesPercent + propTaxPercent + incomeTaxPercent) / 100) * 360} 80 80)`}
                   />
-                  
+
                   {/* Text inside donut */}
-                  <text x="80" y="78" fontSize="8" fontWeight="bold" textAnchor="middle" fill="#9ca3af">
+                  <text
+                    x="80"
+                    y="78"
+                    fontSize="8"
+                    fontWeight="bold"
+                    textAnchor="middle"
+                    fill="#9ca3af"
+                  >
                     Net annuel
                   </text>
-                  <text x="80" y="93" fontSize="11" fontWeight="bold" textAnchor="middle" fill="#111827">
+                  <text
+                    x="80"
+                    y="93"
+                    fontSize="11"
+                    fontWeight="bold"
+                    textAnchor="middle"
+                    fill="#111827"
+                  >
                     {Math.round(netNetCash).toLocaleString()} €
                   </text>
                 </svg>
@@ -460,8 +515,12 @@ export default function AdvisorPage() {
                 <div className="donut-legend">
                   <div className="legend-item">
                     <span className="legend-dot legend-dot--net"></span>
-                    <span className="legend-label">Revenu Net-Net ({Math.round(netNetPercent)}%) :</span>
-                    <span className="legend-amount">{Math.round(netNetCash).toLocaleString()} €</span>
+                    <span className="legend-label">
+                      Revenu Net-Net ({Math.round(netNetPercent)}%) :
+                    </span>
+                    <span className="legend-amount">
+                      {Math.round(netNetCash).toLocaleString()} €
+                    </span>
                   </div>
                   <div className="legend-item">
                     <span className="legend-dot legend-dot--charges"></span>
@@ -470,20 +529,24 @@ export default function AdvisorPage() {
                   </div>
                   <div className="legend-item">
                     <span className="legend-dot legend-dot--tax"></span>
-                    <span className="legend-label">Taxe Foncière ({Math.round(propTaxPercent)}%) :</span>
+                    <span className="legend-label">
+                      Taxe Foncière ({Math.round(propTaxPercent)}%) :
+                    </span>
                     <span className="legend-amount">{propertyTax.toLocaleString()} €</span>
                   </div>
                   <div className="legend-item">
                     <span className="legend-dot legend-dot--income-tax"></span>
-                    <span className="legend-label">Impôt IR ({Math.round(incomeTaxPercent)}%) :</span>
-                    <span className="legend-amount">{Math.round(incomeTaxPaid).toLocaleString()} €</span>
+                    <span className="legend-label">
+                      Impôt IR ({Math.round(incomeTaxPercent)}%) :
+                    </span>
+                    <span className="legend-amount">
+                      {Math.round(incomeTaxPaid).toLocaleString()} €
+                    </span>
                   </div>
                 </div>
               </div>
             </div>
-
           </div>
-
         </div>
       </div>
     </div>

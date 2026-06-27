@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import AdvisorPage from './AdvisorPage';
 
@@ -12,9 +12,7 @@ describe('AdvisorPage Component', () => {
     render(<AdvisorPage />);
 
     expect(screen.getByText('Patrimoine Advisor')).toBeDefined();
-    expect(
-      screen.getByText(/Analysez en temps réel les rendements de vos biens/i),
-    ).toBeDefined();
+    expect(screen.getByText(/Analysez en temps réel les rendements de vos biens/i)).toBeDefined();
 
     // Verify select exists
     const selectEl = screen.getByLabelText(/Sélectionner un Bien/i) as HTMLSelectElement;
@@ -56,7 +54,7 @@ describe('AdvisorPage Component', () => {
 
     // Select input values
     const purchasePriceSlider = screen.getByLabelText(/acquisition/i) as HTMLInputElement;
-    
+
     // Change purchase price to 200,000 €
     fireEvent.change(purchasePriceSlider, { target: { value: '200000' } });
 

@@ -1,8 +1,18 @@
 import { useState, useEffect, useRef } from 'react';
 import type { User } from '../../../types/api';
-import type { Incident, IncidentStatus, IncidentCategory, IncidentUrgency, IncidentAttachment } from '../../../types/incident';
+import type {
+  Incident,
+  IncidentStatus,
+  IncidentCategory,
+  IncidentUrgency,
+  IncidentAttachment,
+} from '../../../types/incident';
 import { MOCK_TENANTS } from '../../../services/tenantService';
-import { fetchIncidents, createIncident, updateIncidentStatus } from '../../../services/incidentService';
+import {
+  fetchIncidents,
+  createIncident,
+  updateIncidentStatus,
+} from '../../../services/incidentService';
 import './IncidentPortal.css';
 
 interface IncidentPortalProps {
@@ -12,7 +22,7 @@ interface IncidentPortalProps {
 export default function IncidentPortal({ user }: IncidentPortalProps) {
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [activeSubTab, setActiveSubTab] = useState<'report' | 'followup'>(
-    user.role === 'TENANT' ? 'report' : 'followup'
+    user.role === 'TENANT' ? 'report' : 'followup',
   );
 
   // Form states
@@ -44,7 +54,9 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
     const data = await fetchIncidents();
     if (user.role === 'TENANT') {
       // Filter for active tenant
-      const tenant = MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) || MOCK_TENANTS[0];
+      const tenant =
+        MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) ||
+        MOCK_TENANTS[0];
       if (tenant) {
         setIncidents(data.filter((inc) => inc.tenantId === tenant.id));
       } else {
@@ -66,12 +78,12 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
       // Simulate url via local object URL
       const mockUrl = URL.createObjectURL(file);
       const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
-      
+
       newAttachments.push({
         id: `att-new-${Date.now()}-${i}`,
         name: file.name,
         url: mockUrl,
-        size: `${sizeMB} MB`
+        size: `${sizeMB} MB`,
       });
     }
 
@@ -92,11 +104,15 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
     if (!title.trim() || !description.trim()) return;
 
     setSubmitting(true);
-    const tenant = MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) || MOCK_TENANTS[0];
+    const tenant =
+      MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) ||
+      MOCK_TENANTS[0];
 
     const incidentPayload = {
       tenantId: tenant?.id || 'tenant-unknown',
-      tenantName: tenant ? `${tenant.firstName} ${tenant.lastName}` : `${user.firstName} ${user.lastName}`,
+      tenantName: tenant
+        ? `${tenant.firstName} ${tenant.lastName}`
+        : `${user.firstName} ${user.lastName}`,
       propertyId: tenant?.activeLease?.propertyId || 'prop-unknown',
       propertyName: tenant?.activeLease?.propertyName || 'Logement Indéfini',
       title,
@@ -104,13 +120,13 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
       urgency,
       description,
       status: 'nouveau' as IncidentStatus,
-      attachments
+      attachments,
     };
 
     await createIncident(incidentPayload);
     setSubmitting(false);
     setSuccessMsg('Votre incident a bien été enregistré. Votre bailleur a été notifié.');
-    
+
     // Clear inputs
     setTitle('');
     setDescription('');
@@ -172,7 +188,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   };
 
@@ -198,7 +214,8 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
         <div>
           <h1 className="incident-portal-title">Gestion des Incidents & Interventions</h1>
           <p className="incident-portal-subtitle">
-            Signalez une panne ou un dysfonctionnement dans votre logement et suivez la résolution de l'intervention.
+            Signalez une panne ou un dysfonctionnement dans votre logement et suivez la résolution
+            de l'intervention.
           </p>
         </div>
       </div>
@@ -234,12 +251,14 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
         <div className="incident-form-card">
           <h3 className="incident-card-title">Nouveau Signalement</h3>
           {successMsg && <div className="incident-success-banner">{successMsg}</div>}
-          
+
           <form onSubmit={handleSubmitIncident} className="incident-form">
             <div className="incident-form-row">
               {/* Category selector */}
               <div className="incident-input-group">
-                <label className="incident-label" htmlFor="incident-category">Domaine / Catégorie</label>
+                <label className="incident-label" htmlFor="incident-category">
+                  Domaine / Catégorie
+                </label>
                 <select
                   id="incident-category"
                   className="incident-select"
@@ -247,7 +266,9 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                   onChange={(e) => setCategory(e.target.value as IncidentCategory)}
                 >
                   <option value="plomberie">🚰 Plomberie (Fuite, robinet, canalisation)</option>
-                  <option value="électricité">⚡ Électricité (Prise, court-circuit, éclairage)</option>
+                  <option value="électricité">
+                    ⚡ Électricité (Prise, court-circuit, éclairage)
+                  </option>
                   <option value="chauffage">🔥 Chauffage / Chauffe-eau</option>
                   <option value="serrurerie">🔑 Serrurerie / Porte d'entrée</option>
                   <option value="autre">⚙️ Autre dysfonctionnement</option>
@@ -258,31 +279,33 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
               <div className="incident-input-group">
                 <label className="incident-label">Niveau d'Urgence</label>
                 <div className="urgency-selector">
-                  {(['faible', 'moyenne', 'haute', 'critique'] as IncidentUrgency[]).map((level) => (
-                    <label
-                      key={level}
-                      className={`urgency-option urgency-option--${level} ${urgency === level ? 'urgency-option--selected' : ''}`}
-                    >
-                      <input
-                        type="radio"
-                        name="urgency-radio"
-                        value={level}
-                        checked={urgency === level}
-                        onChange={() => setUrgency(level)}
-                        className="urgency-radio-input"
-                      />
-                      <span className="urgency-text">
-                        {level.toUpperCase()}
-                      </span>
-                    </label>
-                  ))}
+                  {(['faible', 'moyenne', 'haute', 'critique'] as IncidentUrgency[]).map(
+                    (level) => (
+                      <label
+                        key={level}
+                        className={`urgency-option urgency-option--${level} ${urgency === level ? 'urgency-option--selected' : ''}`}
+                      >
+                        <input
+                          type="radio"
+                          name="urgency-radio"
+                          value={level}
+                          checked={urgency === level}
+                          onChange={() => setUrgency(level)}
+                          className="urgency-radio-input"
+                        />
+                        <span className="urgency-text">{level.toUpperCase()}</span>
+                      </label>
+                    ),
+                  )}
                 </div>
               </div>
             </div>
 
             {/* Title */}
             <div className="incident-input-group">
-              <label className="incident-label" htmlFor="incident-title">Objet du signalement</label>
+              <label className="incident-label" htmlFor="incident-title">
+                Objet du signalement
+              </label>
               <input
                 id="incident-title"
                 type="text"
@@ -296,7 +319,9 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
 
             {/* Description */}
             <div className="incident-input-group">
-              <label className="incident-label" htmlFor="incident-desc">Description détaillée</label>
+              <label className="incident-label" htmlFor="incident-desc">
+                Description détaillée
+              </label>
               <textarea
                 id="incident-desc"
                 className="incident-textarea"
@@ -351,11 +376,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
 
             {/* Form actions */}
             <div className="incident-form-actions">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="incident-submit-btn"
-              >
+              <button type="submit" disabled={submitting} className="incident-submit-btn">
                 {submitting ? 'Enregistrement...' : '🚀 Envoyer le signalement'}
               </button>
             </div>
@@ -366,11 +387,12 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
       {/* 2. INCIDENTS LIST VIEW (Both Tenant follow up and Owner review dashboard) */}
       {activeSubTab === 'followup' && (
         <div className="incident-dashboard-layout">
-          
           {/* Incidents Sidebar List */}
           <div className="incident-list-panel">
             <h3 className="incident-panel-title">
-              {user.role === 'TENANT' ? 'Mes demandes d\'intervention' : 'Demandes d\'interventions locataires'}
+              {user.role === 'TENANT'
+                ? "Mes demandes d'intervention"
+                : "Demandes d'interventions locataires"}
             </h3>
 
             {/* Filters (Owner/Admin only) */}
@@ -383,7 +405,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
-                
+
                 <div className="owner-filters-row">
                   <select
                     className="owner-filter-select"
@@ -426,13 +448,11 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                     }}
                   >
                     <div className="card-item-header">
-                      <span className="card-item-category">
-                        {inc.category.toUpperCase()}
-                      </span>
+                      <span className="card-item-category">{inc.category.toUpperCase()}</span>
                       {getStatusBadge(inc.status)}
                     </div>
                     <h4 className="card-item-title">{inc.title}</h4>
-                    
+
                     {user.role !== 'TENANT' && (
                       <div className="card-item-tenant">
                         👤 {inc.tenantName} - {inc.propertyName}
@@ -459,7 +479,8 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                     <h2 className="details-title">{selectedIncident.title}</h2>
                     <p className="details-subtitle">
                       Signalé le {formatDate(selectedIncident.createdAt)} par{' '}
-                      <strong>{selectedIncident.tenantName}</strong> ({selectedIncident.propertyName})
+                      <strong>{selectedIncident.tenantName}</strong> (
+                      {selectedIncident.propertyName})
                     </p>
                   </div>
                   <div className="details-header-badges">
@@ -502,7 +523,9 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                       <div key={evt.id} className="timeline-step">
                         <div className="step-marker">
                           <span className="step-dot"></span>
-                          {idx < selectedIncident.timeline.length - 1 && <span className="step-line"></span>}
+                          {idx < selectedIncident.timeline.length - 1 && (
+                            <span className="step-line"></span>
+                          )}
                         </div>
                         <div className="step-content">
                           <div className="step-meta">
@@ -510,7 +533,9 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                             <span className="step-updater">Mis à jour par {evt.updatedBy}</span>
                           </div>
                           <p className="step-comment">{evt.comment}</p>
-                          <span className="step-status">Statut : <strong>{evt.status.toUpperCase()}</strong></span>
+                          <span className="step-status">
+                            Statut : <strong>{evt.status.toUpperCase()}</strong>
+                          </span>
                         </div>
                       </div>
                     ))}
@@ -521,11 +546,13 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                 {user.role !== 'TENANT' && (
                   <div className="owner-status-console">
                     <h4 className="section-title">Mettre à jour l'intervention</h4>
-                    
+
                     <form onSubmit={handleUpdateStatus} className="status-update-form">
                       <div className="form-row">
                         <div className="input-group">
-                          <label htmlFor="new-status-select" className="console-label">Nouveau Statut</label>
+                          <label htmlFor="new-status-select" className="console-label">
+                            Nouveau Statut
+                          </label>
                           <select
                             id="new-status-select"
                             className="console-select"
@@ -541,7 +568,9 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                       </div>
 
                       <div className="input-group">
-                        <label htmlFor="console-comment" className="console-label">Commentaire / Informations complémentaires</label>
+                        <label htmlFor="console-comment" className="console-label">
+                          Commentaire / Informations complémentaires
+                        </label>
                         <textarea
                           id="console-comment"
                           className="console-textarea"
@@ -564,11 +593,13 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
               <div className="details-panel-empty">
                 <span className="empty-details-icon">📋</span>
                 <h3>Détails du dossier</h3>
-                <p>Sélectionnez un incident dans la liste de gauche pour consulter l'historique et les interventions.</p>
+                <p>
+                  Sélectionnez un incident dans la liste de gauche pour consulter l'historique et
+                  les interventions.
+                </p>
               </div>
             )}
           </div>
-
         </div>
       )}
     </div>

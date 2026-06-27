@@ -19,9 +19,9 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
   useEffect(() => {
     if (user.role === 'TENANT') {
       // Load rents only for this tenant
-      const currentTenant = MOCK_TENANTS.find(
-        (t) => t.email.toLowerCase() === user.email.toLowerCase()
-      ) || MOCK_TENANTS[0];
+      const currentTenant =
+        MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) ||
+        MOCK_TENANTS[0];
 
       if (currentTenant) {
         const tenantRents = MOCK_RENTS.filter((r) => r.tenantId === currentTenant.id);
@@ -88,7 +88,9 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
   });
 
   if (loading) {
-    return <div className="receipts-portal-loading">Chargement de l'historique des quittances...</div>;
+    return (
+      <div className="receipts-portal-loading">Chargement de l'historique des quittances...</div>
+    );
   }
 
   return (
@@ -98,8 +100,8 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
         <h1 className="receipts-portal-title">Quittances & Historique des Paiements</h1>
         <p className="receipts-portal-subtitle">
           {user.role === 'TENANT'
-            ? 'Accédez à toutes vos quittances de loyer émises et suivez l\'état de vos règlements.'
-            : 'Consultez et téléchargez les quittances de loyer de l\'ensemble de vos locataires.'}
+            ? "Accédez à toutes vos quittances de loyer émises et suivez l'état de vos règlements."
+            : "Consultez et téléchargez les quittances de loyer de l'ensemble de vos locataires."}
         </p>
       </div>
 
@@ -109,7 +111,11 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
           <span className="search-icon">🔍</span>
           <input
             type="text"
-            placeholder={user.role === 'TENANT' ? "Rechercher par période ou logement..." : "Rechercher par locataire, bien, période..."}
+            placeholder={
+              user.role === 'TENANT'
+                ? 'Rechercher par période ou logement...'
+                : 'Rechercher par locataire, bien, période...'
+            }
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             id="receipt-search"
@@ -117,7 +123,9 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
         </div>
 
         <div className="receipts-filter-group">
-          <label htmlFor="receipt-status-filter" className="filter-label">Statut</label>
+          <label htmlFor="receipt-status-filter" className="filter-label">
+            Statut
+          </label>
           <select
             id="receipt-status-filter"
             className="receipts-select"
@@ -157,14 +165,22 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
               <tbody>
                 {filteredRents.map((r) => (
                   <tr key={r.id}>
-                    {user.role !== 'TENANT' && <td className="receipt-cell-bold" data-label="Locataire">{r.tenantName}</td>}
+                    {user.role !== 'TENANT' && (
+                      <td className="receipt-cell-bold" data-label="Locataire">
+                        {r.tenantName}
+                      </td>
+                    )}
                     <td data-label="Bien immobilier">
                       <div className="receipt-property-name">{r.propertyName}</div>
                       <div className="receipt-property-address">{r.propertyAddress}</div>
                     </td>
-                    <td className="receipt-cell-bold" data-label="Période">{r.period}</td>
+                    <td className="receipt-cell-bold" data-label="Période">
+                      {r.period}
+                    </td>
                     <td data-label="Échéance">{formatDate(r.dueDate)}</td>
-                    <td className="receipt-cell-bold" data-label="Montant">{formatCurrency(r.amount)}</td>
+                    <td className="receipt-cell-bold" data-label="Montant">
+                      {formatCurrency(r.amount)}
+                    </td>
                     <td data-label="Statut">
                       <span className={`receipt-badge ${getStatusBadgeClass(r.status)}`}>
                         {getStatusLabel(r.status)}

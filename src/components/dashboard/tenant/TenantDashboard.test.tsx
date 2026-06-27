@@ -91,7 +91,7 @@ describe('TenantDashboard Component', () => {
     // Click "Quittance PDF" download button on first paid row
     const downloadBtns = screen.getAllByRole('button', { name: /Quittance PDF/i });
     expect(downloadBtns.length).toBeGreaterThan(0);
-    
+
     fireEvent.click(downloadBtns[0]);
     expect(generateQuittancePDF).toHaveBeenCalled();
   });

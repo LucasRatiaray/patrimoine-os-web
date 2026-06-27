@@ -70,7 +70,7 @@ describe('CandidatePortal Component', () => {
     // Fill occupation and income
     const occupationInput = screen.getByPlaceholderText(/Ex: CDI Ingénieur/i) as HTMLInputElement;
     const incomeInput = screen.getByPlaceholderText(/Ex: 2500/i) as HTMLInputElement;
-    
+
     fireEvent.change(occupationInput, { target: { value: 'Chef de projet' } });
     fireEvent.change(incomeInput, { target: { value: '3200' } });
 

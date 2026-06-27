@@ -433,7 +433,10 @@
 }
 
 .chart-bar {
-  transition: height 0.5s ease-out, y 0.5s ease-out, fill 0.3s;
+  transition:
+    height 0.5s ease-out,
+    y 0.5s ease-out,
+    fill 0.3s;
 }
 
 .chart-bar:hover {

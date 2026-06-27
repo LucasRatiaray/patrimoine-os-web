@@ -87,10 +87,8 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
     try {
       await updateReminderStatus(id, newStatus);
       // Local state update for immediate feedback
-      setReminders((prev) =>
-        prev.map((r) => (r.id === id ? { ...r, status: newStatus } : r))
-      );
-    } catch (err) {
+      setReminders((prev) => prev.map((r) => (r.id === id ? { ...r, status: newStatus } : r)));
+    } catch {
       alert('Impossible de mettre à jour le statut de la relance.');
     }
   };
@@ -103,7 +101,6 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
   const getTypeLabel = (t: 'simple' | 'mise_en_demeure') => {
     return t === 'simple' ? 'Relance simple' : 'Mise en demeure';
   };
-
 
   const formatDate = (dateStr: string) => {
     const parts = dateStr.split('-');
@@ -127,7 +124,8 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
       <div className="reminders-modal-content">
         {payment && (
           <div className="reminders-payment-info">
-            <strong>Bien :</strong> {payment.propertyName} | <strong>Période :</strong> {payment.period} | <strong>Montant dû :</strong> {payment.amount} €
+            <strong>Bien :</strong> {payment.propertyName} | <strong>Période :</strong>{' '}
+            {payment.period} | <strong>Montant dû :</strong> {payment.amount} €
           </div>
         )}
 
@@ -138,7 +136,9 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
 
           <div className="reminder-form-grid">
             <div className="reminder-form-field">
-              <label htmlFor="reminder-type-select" className="reminder-field-label">Type</label>
+              <label htmlFor="reminder-type-select" className="reminder-field-label">
+                Type
+              </label>
               <select
                 id="reminder-type-select"
                 value={type}
@@ -161,7 +161,9 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
             </div>
 
             <div className="reminder-form-field">
-              <label htmlFor="reminder-status-select" className="reminder-field-label">Statut</label>
+              <label htmlFor="reminder-status-select" className="reminder-field-label">
+                Statut
+              </label>
               <select
                 id="reminder-status-select"
                 value={status}
@@ -205,13 +207,13 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
 
                     <div className="reminder-timeline-actions">
                       <div className="reminder-status-updater">
-                        <label htmlFor={`status-select-${r.id}`} className="visually-hidden">Mettre à jour le statut</label>
+                        <label htmlFor={`status-select-${r.id}`} className="visually-hidden">
+                          Mettre à jour le statut
+                        </label>
                         <select
                           id={`status-select-${r.id}`}
                           value={r.status}
-                          onChange={(e) =>
-                            handleUpdateReminderStatus(r.id, e.target.value as any)
-                          }
+                          onChange={(e) => handleUpdateReminderStatus(r.id, e.target.value as any)}
                           className={`reminder-status-select reminder-status-select--${r.status}`}
                         >
                           <option value="envoyé">Envoyé</option>

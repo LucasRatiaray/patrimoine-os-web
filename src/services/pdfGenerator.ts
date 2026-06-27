@@ -73,7 +73,7 @@ export function generateQuittancePDF(payment: RentPayment) {
   // Table rows
   doc.setFontSize(10);
   doc.setFont('Helvetica', 'normal');
-  
+
   // Row 1: Loyer HC
   doc.text('Loyer principal hors charges', 22, 118);
   doc.text(`${rentHC.toFixed(2)}`, 188, 118, { align: 'right' });
@@ -93,21 +93,24 @@ export function generateQuittancePDF(payment: RentPayment) {
   // Legal declaration text block
   doc.setFont('Helvetica', 'normal');
   doc.setFontSize(10);
-  
+
   const textX = 20;
   let textY = 160;
   const maxWidth = 170;
 
-  const declarationText = 
-    `Je soussigné Jean Dupont, propriétaire du logement désigné ci-dessus, déclare avoir reçu de la part du locataire la somme mentionnée de ${payment.amount.toFixed(2)} € (dont ${charges.toFixed(2)} € de provisions pour charges) au titre du loyer et des charges pour la période du loyer de ${payment.period}.\n\nCette quittance annule tous reçus antérieurs et ne peut servir de titre de paiement que pour la période indiquée ci-dessus.`;
+  const declarationText = `Je soussigné Jean Dupont, propriétaire du logement désigné ci-dessus, déclare avoir reçu de la part du locataire la somme mentionnée de ${payment.amount.toFixed(2)} € (dont ${charges.toFixed(2)} € de provisions pour charges) au titre du loyer et des charges pour la période du loyer de ${payment.period}.\n\nCette quittance annule tous reçus antérieurs et ne peut servir de titre de paiement que pour la période indiquée ci-dessus.`;
 
   const splitText = doc.splitTextToSize(declarationText, maxWidth);
   doc.text(splitText, textX, textY);
 
   // Signature area
   textY += 35;
-  doc.text(`Fait à Paris, le ${payment.paymentDate ? formatDateString(payment.paymentDate) : formatDateString(new Date().toISOString().split('T')[0])}`, 20, textY);
-  
+  doc.text(
+    `Fait à Paris, le ${payment.paymentDate ? formatDateString(payment.paymentDate) : formatDateString(new Date().toISOString().split('T')[0])}`,
+    20,
+    textY,
+  );
+
   doc.setFont('Helvetica', 'bold');
   doc.text('Signature du Bailleur :', 140, textY);
 
@@ -181,12 +184,12 @@ export function generateMiseEnDemeurePDF(payment: RentPayment, dateStr: string) 
   // Metadata
   doc.setFontSize(10);
   doc.setFont('Helvetica', 'bold');
-  doc.text('MODE D\'ENVOI :', 20, 93);
+  doc.text("MODE D'ENVOI :", 20, 93);
   doc.setFont('Helvetica', 'normal');
   doc.text('Lettre recommandée avec avis de réception (LRAR)', 60, 93);
 
   doc.setFont('Helvetica', 'bold');
-  doc.text('DATE D\'ENVOI :', 20, 99);
+  doc.text("DATE D'ENVOI :", 20, 99);
   doc.setFont('Helvetica', 'normal');
   doc.text(formatDateString(dateStr), 60, 99);
 
@@ -202,8 +205,8 @@ export function generateMiseEnDemeurePDF(payment: RentPayment, dateStr: string) 
 
   doc.setFont('Helvetica', 'normal');
   doc.setFontSize(10);
-  
-  const mainText = 
+
+  const mainText =
     `Madame, Monsieur,\n\n` +
     `Sauf erreur ou omission de notre part, je constate qu'à ce jour, le loyer et les charges pour le logement situé au ${payment.propertyAddress}, afférents à la période de ${payment.period}, n'ont pas été réglés.\n\n` +
     `Le montant total de votre dette de loyer s'élève actuellement à la somme de ${payment.amount.toFixed(2)} €.\n\n` +
@@ -215,7 +218,7 @@ export function generateMiseEnDemeurePDF(payment: RentPayment, dateStr: string) 
   doc.text(splitText, 25, 127);
 
   // Signature Block
-  let textY = 220;
+  const textY = 220;
   doc.text('Fait à Paris,', 20, textY);
   doc.setFont('Helvetica', 'bold');
   doc.text('Signature du Bailleur :', 140, textY);
@@ -227,4 +230,3 @@ export function generateMiseEnDemeurePDF(payment: RentPayment, dateStr: string) 
   const fileName = `Mise_en_demeure_${payment.tenantName.replace(/\s+/g, '_')}_${payment.period.replace(/\s+/g, '_')}.pdf`;
   doc.save(fileName);
 }
-

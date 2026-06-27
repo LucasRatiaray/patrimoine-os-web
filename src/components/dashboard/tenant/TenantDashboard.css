@@ -364,9 +364,9 @@
   .tenant-table thead {
     display: none;
   }
-  .tenant-table, 
-  .tenant-table tbody, 
-  .tenant-table tr, 
+  .tenant-table,
+  .tenant-table tbody,
+  .tenant-table tr,
   .tenant-table td {
     display: block;
     width: 100%;
@@ -402,4 +402,3 @@
     letter-spacing: 0.05em;
   }
 }
-

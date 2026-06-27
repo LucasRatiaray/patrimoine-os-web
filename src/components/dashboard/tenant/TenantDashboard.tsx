@@ -61,7 +61,7 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
 
   // Check critical legal notifications
   const hasMiseEnDemeure = reminders.some(
-    (rem) => rem.type === 'mise_en_demeure' && rem.status !== 'payé'
+    (rem) => rem.type === 'mise_en_demeure' && rem.status !== 'payé',
   );
 
   const handleDownloadReceipt = (rent: RentPayment) => {
@@ -109,7 +109,8 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
         <div>
           <h1 className="tenant-dashboard-title">Mon Espace Locataire</h1>
           <p className="tenant-dashboard-subtitle">
-            Consultez votre contrat de bail, téléchargez vos quittances de loyer et suivez vos règlements.
+            Consultez votre contrat de bail, téléchargez vos quittances de loyer et suivez vos
+            règlements.
           </p>
         </div>
       </div>
@@ -122,7 +123,9 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
             <div className="alert-content">
               <h4 className="alert-title">Mise en demeure de payer reçue</h4>
               <p className="alert-text">
-                Un courrier officiel de mise en demeure a été émis pour le règlement de vos impayés. Veuillez régulariser la situation dans les plus brefs délais afin d'éviter toute procédure contentieuse.
+                Un courrier officiel de mise en demeure a été émis pour le règlement de vos impayés.
+                Veuillez régulariser la situation dans les plus brefs délais afin d'éviter toute
+                procédure contentieuse.
               </p>
             </div>
           </div>
@@ -132,7 +135,9 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
             <div className="alert-content">
               <h4 className="alert-title">Loyer en attente de règlement</h4>
               <p className="alert-text">
-                Votre loyer pour la période de <strong>{unpaidRent.period}</strong> ({formatCurrency(unpaidRent.amount)}) est en retard de paiement. Date d'échéance : {formatDate(unpaidRent.dueDate)}.
+                Votre loyer pour la période de <strong>{unpaidRent.period}</strong> (
+                {formatCurrency(unpaidRent.amount)}) est en retard de paiement. Date d'échéance :{' '}
+                {formatDate(unpaidRent.dueDate)}.
               </p>
             </div>
           </div>
@@ -154,8 +159,12 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
         <div className="tenant-kpi-card">
           <div className="tenant-kpi-info">
             <span className="tenant-kpi-label">Loyer mensuel HC</span>
-            <span className="tenant-kpi-value">{formatCurrency(tenant.activeLease?.monthlyRent || 0)}</span>
-            <span className="tenant-kpi-detail">Charges : +{formatCurrency(tenant.activeLease?.charges || 0)}/mois</span>
+            <span className="tenant-kpi-value">
+              {formatCurrency(tenant.activeLease?.monthlyRent || 0)}
+            </span>
+            <span className="tenant-kpi-detail">
+              Charges : +{formatCurrency(tenant.activeLease?.charges || 0)}/mois
+            </span>
           </div>
           <div className="tenant-kpi-icon">🪙</div>
         </div>
@@ -163,20 +172,33 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
         <div className="tenant-kpi-card">
           <div className="tenant-kpi-info">
             <span className="tenant-kpi-label">Statut du Bail</span>
-            <span className="tenant-kpi-value" style={{ color: 'var(--color-success)', fontSize: 'var(--font-size-xl)', marginTop: '8px' }}>
+            <span
+              className="tenant-kpi-value"
+              style={{
+                color: 'var(--color-success)',
+                fontSize: 'var(--font-size-xl)',
+                marginTop: '8px',
+              }}
+            >
               Actif (en cours)
             </span>
-            <span className="tenant-kpi-detail">Débuté le {tenant.activeLease ? formatDate(tenant.activeLease.leaseStart) : ''}</span>
+            <span className="tenant-kpi-detail">
+              Débuté le {tenant.activeLease ? formatDate(tenant.activeLease.leaseStart) : ''}
+            </span>
           </div>
           <div className="tenant-kpi-icon">📄</div>
         </div>
 
         {nextRent && (
-          <div className={`tenant-kpi-card ${nextRent.status !== 'payé' ? 'tenant-kpi-card--highlight' : ''}`}>
+          <div
+            className={`tenant-kpi-card ${nextRent.status !== 'payé' ? 'tenant-kpi-card--highlight' : ''}`}
+          >
             <div className="tenant-kpi-info">
               <span className="tenant-kpi-label">Dernier / Prochain Loyer ({nextRent.period})</span>
               <span className="tenant-kpi-value">{formatCurrency(nextRent.amount)}</span>
-              <span className={`tenant-status-indicator tenant-status-indicator--${nextRent.status}`}>
+              <span
+                className={`tenant-status-indicator tenant-status-indicator--${nextRent.status}`}
+              >
                 {getStatusLabel(nextRent.status)} (Échéance : {formatDate(nextRent.dueDate)})
               </span>
             </div>
@@ -187,7 +209,6 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
 
       {/* Main details Split grid */}
       <div className="tenant-main-split">
-        
         {/* Left Side: History of Rents & receipts */}
         <div className="tenant-history-panel">
           <h3 className="tenant-panel-title">Historique des Loyers & Quittances</h3>
@@ -209,7 +230,9 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
                 <tbody>
                   {rents.map((r) => (
                     <tr key={r.id}>
-                      <td className="tenant-cell-bold" data-label="Période">{r.period}</td>
+                      <td className="tenant-cell-bold" data-label="Période">
+                        {r.period}
+                      </td>
                       <td data-label="Échéance">{formatDate(r.dueDate)}</td>
                       <td data-label="Montant">{formatCurrency(r.amount)}</td>
                       <td data-label="Statut">
@@ -243,7 +266,7 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
         {tenant.activeLease && (
           <div className="tenant-lease-panel">
             <h3 className="tenant-panel-title">Détails de mon Logement</h3>
-            
+
             <div className="tenant-lease-card">
               <div className="lease-card-header">
                 <span className="lease-home-icon">🏠</span>
@@ -264,17 +287,20 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
                 </div>
                 <div className="lease-spec-item">
                   <span className="spec-label">Dépôt de garantie</span>
-                  <span className="spec-value">{formatCurrency(tenant.activeLease.monthlyRent)} (Payé)</span>
+                  <span className="spec-value">
+                    {formatCurrency(tenant.activeLease.monthlyRent)} (Payé)
+                  </span>
                 </div>
                 <div className="lease-spec-item">
                   <span className="spec-label">Entretien & Dépannage</span>
-                  <span className="spec-value">Contactez le propriétaire pour tout incident technique.</span>
+                  <span className="spec-value">
+                    Contactez le propriétaire pour tout incident technique.
+                  </span>
                 </div>
               </div>
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

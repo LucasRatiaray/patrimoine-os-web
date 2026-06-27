@@ -12,7 +12,9 @@ export default function RentTracking() {
   const [loading, setLoading] = useState(true);
 
   // Filters state
-  const [selectedStatus, setSelectedStatus] = useState<'all' | 'payé' | 'en retard' | 'impayé'>('all');
+  const [selectedStatus, setSelectedStatus] = useState<'all' | 'payé' | 'en retard' | 'impayé'>(
+    'all',
+  );
   const [selectedPropertyId, setSelectedPropertyId] = useState('');
   const [selectedPeriod, setSelectedPeriod] = useState('');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -25,7 +27,8 @@ export default function RentTracking() {
 
   // Reminders states
   const [isRemindersModalOpen, setIsRemindersModalOpen] = useState(false);
-  const [selectedPaymentForReminders, setSelectedPaymentForReminders] = useState<RentPayment | null>(null);
+  const [selectedPaymentForReminders, setSelectedPaymentForReminders] =
+    useState<RentPayment | null>(null);
 
   // Unique lists for filter dropdowns
   const periods = ['Juin 2026', 'Mai 2026', 'Avril 2026'];
@@ -186,7 +189,9 @@ export default function RentTracking() {
       <div className="rent-filter-section">
         <div className="rent-filter-group">
           <div className="rent-filter-item">
-            <label className="rent-filter-label" htmlFor="rent-status-filter">Statut</label>
+            <label className="rent-filter-label" htmlFor="rent-status-filter">
+              Statut
+            </label>
             <select
               id="rent-status-filter"
               className="rent-filter-select"
@@ -201,7 +206,9 @@ export default function RentTracking() {
           </div>
 
           <div className="rent-filter-item">
-            <label className="rent-filter-label" htmlFor="rent-property-filter">Bien immobilier</label>
+            <label className="rent-filter-label" htmlFor="rent-property-filter">
+              Bien immobilier
+            </label>
             <select
               id="rent-property-filter"
               className="rent-filter-select"
@@ -218,7 +225,9 @@ export default function RentTracking() {
           </div>
 
           <div className="rent-filter-item">
-            <label className="rent-filter-label" htmlFor="rent-period-filter">Période</label>
+            <label className="rent-filter-label" htmlFor="rent-period-filter">
+              Période
+            </label>
             <select
               id="rent-period-filter"
               className="rent-filter-select"
@@ -236,11 +245,7 @@ export default function RentTracking() {
         </div>
 
         {(selectedStatus !== 'all' || selectedPropertyId || selectedPeriod) && (
-          <button
-            type="button"
-            className="rent-clear-filters-btn"
-            onClick={handleResetFilters}
-          >
+          <button type="button" className="rent-clear-filters-btn" onClick={handleResetFilters}>
             Réinitialiser
           </button>
         )}
@@ -279,7 +284,10 @@ export default function RentTracking() {
                 <tr key={p.id}>
                   <td className="rent-cell-tenant">
                     <div className="tenant-avatar-small">
-                      {p.tenantName.split(' ').map((n) => n[0]).join('')}
+                      {p.tenantName
+                        .split(' ')
+                        .map((n) => n[0])
+                        .join('')}
                     </div>
                     <span>{p.tenantName}</span>
                   </td>

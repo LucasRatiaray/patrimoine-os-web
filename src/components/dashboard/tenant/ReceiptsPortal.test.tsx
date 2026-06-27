@@ -81,7 +81,7 @@ describe('ReceiptsPortal Component', () => {
     render(<ReceiptsPortal user={mockOwnerUser} />);
 
     expect(screen.getByText(/Consultez et téléchargez les quittances/i)).toBeDefined();
-    
+
     // Check that column header "Locataire" is present
     expect(screen.getAllByText('Locataire').length).toBeGreaterThan(0);
 

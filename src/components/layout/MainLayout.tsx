@@ -386,7 +386,10 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
                     <span>Messagerie</span>
                   </div>
                   {unreadChatCount > 0 && (
-                    <span className="sidebar-nav-item-badge" style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}>
+                    <span
+                      className="sidebar-nav-item-badge"
+                      style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}
+                    >
                       {unreadChatCount}
                     </span>
                   )}

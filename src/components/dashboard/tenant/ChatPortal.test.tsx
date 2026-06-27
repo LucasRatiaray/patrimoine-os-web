@@ -47,8 +47,14 @@ describe('ChatPortal Component', () => {
     expect(screen.getByText('Messages')).toBeDefined();
 
     // Wait for active conversation messages to load
-    expect((await screen.findAllByText((_, node) => (node?.textContent || '').includes('installée'))).length).toBeGreaterThan(0);
-    expect((await screen.findAllByText((_, node) => (node?.textContent || '').includes('compteurs'))).length).toBeGreaterThan(0);
+    expect(
+      (await screen.findAllByText((_, node) => (node?.textContent || '').includes('installée')))
+        .length,
+    ).toBeGreaterThan(0);
+    expect(
+      (await screen.findAllByText((_, node) => (node?.textContent || '').includes('compteurs')))
+        .length,
+    ).toBeGreaterThan(0);
 
     // Renders active conversation header elements
     expect(screen.getAllByText(/Jean Dupont/i).length).toBeGreaterThan(0);
@@ -63,12 +69,14 @@ describe('ChatPortal Component', () => {
     render(<ChatPortal user={mockTenantUser} />);
 
     // Locate message input after conversation loads
-    const input = await screen.findByPlaceholderText(/Écrivez votre message.../i) as HTMLInputElement;
+    const input = (await screen.findByPlaceholderText(
+      /Écrivez votre message.../i,
+    )) as HTMLInputElement;
     expect(input).toBeDefined();
 
     // Fill message content
     fireEvent.change(input, { target: { value: 'Test message sending' } });
-    
+
     // Submit message form
     const sendForm = input.closest('form');
     expect(sendForm).toBeDefined();
@@ -80,7 +88,9 @@ describe('ChatPortal Component', () => {
 
     // Verify both messages are in the DOM
     expect(screen.getAllByText('Test message sending').length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Bonjour, j'ai bien pris note de votre message/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/Bonjour, j'ai bien pris note de votre message/i).length,
+    ).toBeGreaterThan(0);
 
     vi.useRealTimers();
   });
@@ -92,19 +102,21 @@ describe('ChatPortal Component', () => {
     await screen.findByText('Jean Valjean');
 
     // Search bar is displayed for owners
-    const searchInput = screen.getByPlaceholderText(/Rechercher une conversation.../i) as HTMLInputElement;
+    const searchInput = screen.getByPlaceholderText(
+      /Rechercher une conversation.../i,
+    ) as HTMLInputElement;
     expect(searchInput).toBeDefined();
 
     // Renders all mock conversations in sidebar container
     const listContainer = container.querySelector('.chat-conversations-list');
     expect(listContainer).toBeDefined();
-    
+
     expect(listContainer?.textContent).toContain('Alice Martin');
     expect(listContainer?.textContent).toContain('Jean Valjean');
 
     // Filter list
     fireEvent.change(searchInput, { target: { value: 'Valjean' } });
-    
+
     expect(listContainer?.textContent).toContain('Jean Valjean');
     expect(listContainer?.textContent).not.toContain('Alice Martin');
   });

@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import type { User } from '../../../types/api';
-import type { CandidateApplication, CandidateDocument, CandidateStatus } from '../../../types/candidate';
-import { fetchApplications, submitApplication, updateApplicationStatus } from '../../../services/candidateService';
+import type {
+  CandidateApplication,
+  CandidateDocument,
+  CandidateStatus,
+} from '../../../types/candidate';
+import {
+  fetchApplications,
+  submitApplication,
+  updateApplicationStatus,
+} from '../../../services/candidateService';
 import { MOCK_PROPERTIES } from '../../../services/propertyService';
 import './CandidatePortal.css';
 
@@ -18,9 +26,11 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
   const [occupation, setOccupation] = useState('');
   const [monthlyIncome, setMonthlyIncome] = useState<number | ''>('');
   const [comment, setComment] = useState('');
-  
+
   // File upload simulation states
-  const [uploadedFiles, setUploadedFiles] = useState<Record<string, { name: string; size: string }>>({});
+  const [uploadedFiles, setUploadedFiles] = useState<
+    Record<string, { name: string; size: string }>
+  >({});
   const [formError, setFormError] = useState('');
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
@@ -41,7 +51,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
   };
 
   // Filter properties with status "libre" for the candidate dropdown
-  const availableProperties = MOCK_PROPERTIES.filter(p => p.status === 'libre');
+  const availableProperties = MOCK_PROPERTIES.filter((p) => p.status === 'libre');
 
   // Handle mock file selection
   const handleFileChange = (category: string, e: React.ChangeEvent<HTMLInputElement>) => {
@@ -52,19 +62,19 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
       const sizeKB = (file.size / 1024).toFixed(0);
       const displaySize = parseFloat(sizeMB) > 0.1 ? `${sizeMB} MB` : `${sizeKB} KB`;
 
-      setUploadedFiles(prev => ({
+      setUploadedFiles((prev) => ({
         ...prev,
         [category]: {
           name: file.name,
-          size: displaySize
-        }
+          size: displaySize,
+        },
       }));
     }
   };
 
   // Remove uploaded file
   const handleRemoveFile = (category: string) => {
-    setUploadedFiles(prev => {
+    setUploadedFiles((prev) => {
       const copy = { ...prev };
       delete copy[category];
       return copy;
@@ -97,17 +107,19 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
       return;
     }
 
-    const selectedProp = MOCK_PROPERTIES.find(p => p.id === selectedPropertyId);
+    const selectedProp = MOCK_PROPERTIES.find((p) => p.id === selectedPropertyId);
     if (!selectedProp) return;
 
     // Build documents array
-    const docs: CandidateDocument[] = Object.entries(uploadedFiles).map(([cat, fileInfo], index) => ({
-      id: `doc-cand-new-${index}-${Date.now()}`,
-      category: cat as 'identity' | 'residence' | 'professional' | 'tax',
-      name: fileInfo.name,
-      size: fileInfo.size,
-      uploadedAt: new Date().toISOString()
-    }));
+    const docs: CandidateDocument[] = Object.entries(uploadedFiles).map(
+      ([cat, fileInfo], index) => ({
+        id: `doc-cand-new-${index}-${Date.now()}`,
+        category: cat as 'identity' | 'residence' | 'professional' | 'tax',
+        name: fileInfo.name,
+        size: fileInfo.size,
+        uploadedAt: new Date().toISOString(),
+      }),
+    );
 
     const appData = {
       tenantId: user.id,
@@ -118,19 +130,19 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
       monthlyIncome: Number(monthlyIncome),
       occupation,
       comment: comment.trim() || undefined,
-      documents: docs
+      documents: docs,
     };
 
     await submitApplication(appData);
     setSubmitSuccess(true);
-    
+
     // Reset form fields
     setSelectedPropertyId('');
     setOccupation('');
     setMonthlyIncome('');
     setComment('');
     setUploadedFiles({});
-    
+
     // Refresh application list
     await loadConversationsAndApplications();
   };
@@ -145,7 +157,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
     if (updated) {
       // If approved, virtually set the property status to busy/occupé
       if (status === 'accepted') {
-        const prop = MOCK_PROPERTIES.find(p => p.id === updated.propertyId);
+        const prop = MOCK_PROPERTIES.find((p) => p.id === updated.propertyId);
         if (prop) {
           prop.status = 'occupé';
         }
@@ -156,27 +168,38 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
 
   const getStatusLabel = (status: CandidateStatus) => {
     switch (status) {
-      case 'pending': return 'En attente';
-      case 'accepted': return 'Accepté';
-      case 'rejected': return 'Refusé';
+      case 'pending':
+        return 'En attente';
+      case 'accepted':
+        return 'Accepté';
+      case 'rejected':
+        return 'Refusé';
     }
   };
 
   const getStatusClass = (status: CandidateStatus) => {
     switch (status) {
-      case 'pending': return 'cand-status--pending';
-      case 'accepted': return 'cand-status--accepted';
-      case 'rejected': return 'cand-status--rejected';
+      case 'pending':
+        return 'cand-status--pending';
+      case 'accepted':
+        return 'cand-status--accepted';
+      case 'rejected':
+        return 'cand-status--rejected';
     }
   };
 
   const getDocCategoryLabel = (category: string) => {
     switch (category) {
-      case 'identity': return "Pièce d'identité";
-      case 'residence': return 'Justificatif de domicile';
-      case 'professional': return 'Contrat de travail';
-      case 'tax': return 'Avis d\'imposition';
-      default: return category;
+      case 'identity':
+        return "Pièce d'identité";
+      case 'residence':
+        return 'Justificatif de domicile';
+      case 'professional':
+        return 'Contrat de travail';
+      case 'tax':
+        return "Avis d'imposition";
+      default:
+        return category;
     }
   };
 
@@ -186,31 +209,37 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
 
   // --- RENDER OWNER VIEW ---
   if (user.role === 'OWNER' || user.role === 'ADMIN') {
-    const filteredApps = applications.filter(app => {
-      const matchesSearch = 
+    const filteredApps = applications.filter((app) => {
+      const matchesSearch =
         app.tenantName.toLowerCase().includes(ownerSearch.toLowerCase()) ||
         app.propertyName.toLowerCase().includes(ownerSearch.toLowerCase());
-      
+
       const matchesStatus = statusFilter === 'all' || app.status === statusFilter;
       return matchesSearch && matchesStatus;
     });
 
-    const selectedApp = applications.find(a => a.id === selectedAppId);
+    const selectedApp = applications.find((a) => a.id === selectedAppId);
 
     return (
       <div className="candidate-owner-container">
         <div className="candidate-owner-header">
           <div className="owner-header-title-block">
             <h2>Gestion des candidatures</h2>
-            <p className="owner-header-subtitle">Consultez, analysez les justificatifs et validez les dossiers de location.</p>
+            <p className="owner-header-subtitle">
+              Consultez, analysez les justificatifs et validez les dossiers de location.
+            </p>
           </div>
           <div className="owner-stats-summary">
             <div className="owner-stat-card">
-              <span className="owner-stat-val">{applications.filter(a => a.status === 'pending').length}</span>
+              <span className="owner-stat-val">
+                {applications.filter((a) => a.status === 'pending').length}
+              </span>
               <span className="owner-stat-lbl">En attente</span>
             </div>
             <div className="owner-stat-card">
-              <span className="owner-stat-val">{applications.filter(a => a.status === 'accepted').length}</span>
+              <span className="owner-stat-val">
+                {applications.filter((a) => a.status === 'accepted').length}
+              </span>
               <span className="owner-stat-lbl">Acceptés</span>
             </div>
           </div>
@@ -229,29 +258,29 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
             />
           </div>
           <div className="filter-status-wrapper">
-            <button 
+            <button
               className={`status-filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
               onClick={() => setStatusFilter('all')}
             >
               Tous ({applications.length})
             </button>
-            <button 
+            <button
               className={`status-filter-btn ${statusFilter === 'pending' ? 'active' : ''}`}
               onClick={() => setStatusFilter('pending')}
             >
-              En attente ({applications.filter(a => a.status === 'pending').length})
+              En attente ({applications.filter((a) => a.status === 'pending').length})
             </button>
-            <button 
+            <button
               className={`status-filter-btn ${statusFilter === 'accepted' ? 'active' : ''}`}
               onClick={() => setStatusFilter('accepted')}
             >
-              Acceptés ({applications.filter(a => a.status === 'accepted').length})
+              Acceptés ({applications.filter((a) => a.status === 'accepted').length})
             </button>
-            <button 
+            <button
               className={`status-filter-btn ${statusFilter === 'rejected' ? 'active' : ''}`}
               onClick={() => setStatusFilter('rejected')}
             >
-              Refusés ({applications.filter(a => a.status === 'rejected').length})
+              Refusés ({applications.filter((a) => a.status === 'rejected').length})
             </button>
           </div>
         </div>
@@ -265,15 +294,15 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                 <p>Aucun dossier de candidature ne correspond à vos critères.</p>
               </div>
             ) : (
-              filteredApps.map(app => {
+              filteredApps.map((app) => {
                 // Find property rent for calculation
-                const prop = MOCK_PROPERTIES.find(p => p.id === app.propertyId);
-                const rentTotal = prop ? (prop.monthlyRent + prop.charges) : 0;
+                const prop = MOCK_PROPERTIES.find((p) => p.id === app.propertyId);
+                const rentTotal = prop ? prop.monthlyRent + prop.charges : 0;
                 const isSolvable = app.monthlyIncome >= rentTotal * 3;
 
                 return (
-                  <div 
-                    key={app.id} 
+                  <div
+                    key={app.id}
                     className={`candidate-app-card ${selectedAppId === app.id ? 'selected' : ''}`}
                     onClick={() => setSelectedAppId(app.id)}
                   >
@@ -297,7 +326,9 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                         <span className="metric-lbl">Revenus</span>
                       </div>
                       <div className="metric-item">
-                        <span className={`solvability-indicator ${isSolvable ? 'good' : 'warning'}`}>
+                        <span
+                          className={`solvability-indicator ${isSolvable ? 'good' : 'warning'}`}
+                        >
                           {isSolvable ? '>= 3x Loyer' : '< 3x Loyer'}
                         </span>
                         <span className="metric-lbl">Solvabilité</span>
@@ -314,17 +345,19 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
               <div className="details-card">
                 <div className="details-header">
                   <h3>Détails de la candidature</h3>
-                  <button className="close-details-btn" onClick={() => setSelectedAppId(null)}>×</button>
+                  <button className="close-details-btn" onClick={() => setSelectedAppId(null)}>
+                    ×
+                  </button>
                 </div>
 
                 <div className="details-section user-identity">
-                  <div className="details-avatar">
-                    {selectedApp.tenantName[0]}
-                  </div>
+                  <div className="details-avatar">{selectedApp.tenantName[0]}</div>
                   <div>
                     <h4>{selectedApp.tenantName}</h4>
                     <p className="details-email">✉️ {selectedApp.tenantEmail}</p>
-                    <p className="details-date">Déposé le : {new Date(selectedApp.submittedAt).toLocaleDateString('fr-FR')}</p>
+                    <p className="details-date">
+                      Déposé le : {new Date(selectedApp.submittedAt).toLocaleDateString('fr-FR')}
+                    </p>
                   </div>
                 </div>
 
@@ -357,16 +390,20 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                 <div className="details-section candidate-documents-list">
                   <h5>Pièces justificatives ({selectedApp.documents.length})</h5>
                   <div className="docs-download-grid">
-                    {selectedApp.documents.map(doc => (
+                    {selectedApp.documents.map((doc) => (
                       <div key={doc.id} className="doc-download-item">
                         <div className="doc-item-info">
                           <span className="doc-icon-style">📄</span>
                           <div className="doc-item-texts">
-                            <span className="doc-title-style" title={doc.name}>{doc.name}</span>
-                            <span className="doc-meta-style">{getDocCategoryLabel(doc.category)} • {doc.size}</span>
+                            <span className="doc-title-style" title={doc.name}>
+                              {doc.name}
+                            </span>
+                            <span className="doc-meta-style">
+                              {getDocCategoryLabel(doc.category)} • {doc.size}
+                            </span>
                           </div>
                         </div>
-                        <button 
+                        <button
                           className="doc-preview-download-btn"
                           title="Télécharger la pièce"
                           onClick={() => alert(`Téléchargement de ${doc.name} simulé avec succès.`)}
@@ -380,13 +417,13 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
 
                 {selectedApp.status === 'pending' && (
                   <div className="details-action-buttons">
-                    <button 
+                    <button
                       className="btn-action-accept"
                       onClick={() => handleUpdateStatus(selectedApp.id, 'accepted')}
                     >
                       ✓ Accepter le dossier
                     </button>
-                    <button 
+                    <button
                       className="btn-action-reject"
                       onClick={() => handleUpdateStatus(selectedApp.id, 'rejected')}
                     >
@@ -397,7 +434,8 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                 {selectedApp.status !== 'pending' && (
                   <div className="details-action-completed">
                     <span className={`status-summary-text ${getStatusClass(selectedApp.status)}`}>
-                      Dossier traité : candidature {selectedApp.status === 'accepted' ? 'acceptée' : 'refusée'}.
+                      Dossier traité : candidature{' '}
+                      {selectedApp.status === 'accepted' ? 'acceptée' : 'refusée'}.
                     </span>
                   </div>
                 )}
@@ -405,7 +443,10 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
             ) : (
               <div className="details-empty-box">
                 <span className="empty-icon-details">📂</span>
-                <p>Sélectionnez un dossier dans la liste de gauche pour en visualiser les détails, vérifier la solvabilité et télécharger les pièces justificatives.</p>
+                <p>
+                  Sélectionnez un dossier dans la liste de gauche pour en visualiser les détails,
+                  vérifier la solvabilité et télécharger les pièces justificatives.
+                </p>
               </div>
             )}
           </div>
@@ -415,28 +456,29 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
   }
 
   // --- RENDER TENANT / CANDIDATE VIEW ---
-  const myApplications = applications.filter(app => app.tenantEmail.toLowerCase() === user.email.toLowerCase());
+  const myApplications = applications.filter(
+    (app) => app.tenantEmail.toLowerCase() === user.email.toLowerCase(),
+  );
 
   return (
     <div className="candidate-portal-container-style">
       <div className="candidate-portal-grid-layout">
-        
         {/* Left Column: Form */}
         <div className="candidate-form-card">
           <h3 className="portal-section-title">Soumettre un dossier de location</h3>
-          <p className="portal-section-desc">Constituez votre dossier de location en renseignant vos revenus et en chargeant les justificatifs exigés.</p>
-          
+          <p className="portal-section-desc">
+            Constituez votre dossier de location en renseignant vos revenus et en chargeant les
+            justificatifs exigés.
+          </p>
+
           {submitSuccess && (
             <div className="candidate-banner-success">
-              ✓ Votre dossier a été soumis avec succès au propriétaire ! Vous pouvez suivre son statut en temps réel.
+              ✓ Votre dossier a été soumis avec succès au propriétaire ! Vous pouvez suivre son
+              statut en temps réel.
             </div>
           )}
 
-          {formError && (
-            <div className="candidate-banner-error">
-              ⚠️ {formError}
-            </div>
-          )}
+          {formError && <div className="candidate-banner-error">⚠️ {formError}</div>}
 
           <form onSubmit={handleFormSubmit} className="portal-candidate-form">
             <div className="form-group-item">
@@ -448,7 +490,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                 onChange={(e) => setSelectedPropertyId(e.target.value)}
               >
                 <option value="">-- Sélectionnez un appartement/maison libre --</option>
-                {availableProperties.map(p => (
+                {availableProperties.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name} — {p.monthlyRent + p.charges} €/mois cc ({p.address})
                   </option>
@@ -477,7 +519,9 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                   placeholder="Ex: 2500"
                   className="form-input-element"
                   value={monthlyIncome}
-                  onChange={(e) => setMonthlyIncome(e.target.value === '' ? '' : Number(e.target.value))}
+                  onChange={(e) =>
+                    setMonthlyIncome(e.target.value === '' ? '' : Number(e.target.value))
+                  }
                 />
               </div>
             </div>
@@ -495,10 +539,11 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
             </div>
 
             <div className="form-attachments-section">
-              <h4 className="attachments-title">Pièces justificatives obligatoires (PDF, JPG, PNG)</h4>
-              
+              <h4 className="attachments-title">
+                Pièces justificatives obligatoires (PDF, JPG, PNG)
+              </h4>
+
               <div className="attachments-upload-grid">
-                
                 {/* 1. Identity Document */}
                 <div className="upload-box-wrapper">
                   <span className="upload-box-label">Pièce d'identité *</span>
@@ -507,14 +552,20 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                       <span className="file-name-span" title={uploadedFiles['identity'].name}>
                         {uploadedFiles['identity'].name}
                       </span>
-                      <button type="button" className="btn-remove-attachment" onClick={() => handleRemoveFile('identity')}>×</button>
+                      <button
+                        type="button"
+                        className="btn-remove-attachment"
+                        onClick={() => handleRemoveFile('identity')}
+                      >
+                        ×
+                      </button>
                     </div>
                   ) : (
                     <label className="upload-box-dropzone">
                       <span className="dropzone-plus">+</span>
                       <span className="dropzone-text">Charger pièce</span>
-                      <input 
-                        type="file" 
+                      <input
+                        type="file"
                         accept=".pdf,.jpg,.jpeg,.png"
                         className="file-hidden-input"
                         onChange={(e) => handleFileChange('identity', e)}
@@ -531,14 +582,20 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                       <span className="file-name-span" title={uploadedFiles['residence'].name}>
                         {uploadedFiles['residence'].name}
                       </span>
-                      <button type="button" className="btn-remove-attachment" onClick={() => handleRemoveFile('residence')}>×</button>
+                      <button
+                        type="button"
+                        className="btn-remove-attachment"
+                        onClick={() => handleRemoveFile('residence')}
+                      >
+                        ×
+                      </button>
                     </div>
                   ) : (
                     <label className="upload-box-dropzone">
                       <span className="dropzone-plus">+</span>
                       <span className="dropzone-text">Charger justificatif</span>
-                      <input 
-                        type="file" 
+                      <input
+                        type="file"
                         accept=".pdf,.jpg,.jpeg,.png"
                         className="file-hidden-input"
                         onChange={(e) => handleFileChange('residence', e)}
@@ -555,14 +612,20 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                       <span className="file-name-span" title={uploadedFiles['professional'].name}>
                         {uploadedFiles['professional'].name}
                       </span>
-                      <button type="button" className="btn-remove-attachment" onClick={() => handleRemoveFile('professional')}>×</button>
+                      <button
+                        type="button"
+                        className="btn-remove-attachment"
+                        onClick={() => handleRemoveFile('professional')}
+                      >
+                        ×
+                      </button>
                     </div>
                   ) : (
                     <label className="upload-box-dropzone">
                       <span className="dropzone-plus">+</span>
                       <span className="dropzone-text">Attestation / Contrat</span>
-                      <input 
-                        type="file" 
+                      <input
+                        type="file"
                         accept=".pdf,.jpg,.jpeg,.png"
                         className="file-hidden-input"
                         onChange={(e) => handleFileChange('professional', e)}
@@ -579,14 +642,20 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                       <span className="file-name-span" title={uploadedFiles['tax'].name}>
                         {uploadedFiles['tax'].name}
                       </span>
-                      <button type="button" className="btn-remove-attachment" onClick={() => handleRemoveFile('tax')}>×</button>
+                      <button
+                        type="button"
+                        className="btn-remove-attachment"
+                        onClick={() => handleRemoveFile('tax')}
+                      >
+                        ×
+                      </button>
                     </div>
                   ) : (
                     <label className="upload-box-dropzone">
                       <span className="dropzone-plus">+</span>
                       <span className="dropzone-text">Avis d'imposition</span>
-                      <input 
-                        type="file" 
+                      <input
+                        type="file"
                         accept=".pdf,.jpg,.jpeg,.png"
                         className="file-hidden-input"
                         onChange={(e) => handleFileChange('tax', e)}
@@ -594,7 +663,6 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                     </label>
                   )}
                 </div>
-
               </div>
             </div>
 
@@ -607,7 +675,9 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
         {/* Right Column: Tracking list */}
         <div className="candidate-tracking-pane">
           <h3 className="portal-section-title">Suivi de mes candidatures</h3>
-          <p className="portal-section-desc">Retrouvez ci-dessous le statut de vos dossiers déposés auprès des bailleurs.</p>
+          <p className="portal-section-desc">
+            Retrouvez ci-dessous le statut de vos dossiers déposés auprès des bailleurs.
+          </p>
 
           {myApplications.length === 0 ? (
             <div className="empty-tracking-box">
@@ -616,7 +686,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
             </div>
           ) : (
             <div className="tracking-cards-stack">
-              {myApplications.map(app => (
+              {myApplications.map((app) => (
                 <div key={app.id} className="tracking-status-card">
                   <div className="tracking-card-header">
                     <h4>{app.propertyName}</h4>
@@ -636,14 +706,16 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                     </div>
                     <div className="grid-cell">
                       <span className="cell-lbl">Date de soumission</span>
-                      <span className="cell-val">{new Date(app.submittedAt).toLocaleDateString('fr-FR')}</span>
+                      <span className="cell-val">
+                        {new Date(app.submittedAt).toLocaleDateString('fr-FR')}
+                      </span>
                     </div>
                   </div>
 
                   <div className="tracking-card-docs">
                     <span className="docs-section-title">Pièces soumises :</span>
                     <div className="docs-badge-row">
-                      {app.documents.map(doc => (
+                      {app.documents.map((doc) => (
                         <span key={doc.id} className="doc-mini-badge" title={doc.name}>
                           📄 {getDocCategoryLabel(doc.category)}
                         </span>
@@ -655,7 +727,6 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
             </div>
           )}
         </div>
-
       </div>
     </div>
   );

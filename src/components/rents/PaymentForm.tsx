@@ -154,7 +154,9 @@ export default function PaymentForm({ isOpen, onClose, onSave, payment }: Paymen
 
           {/* Payment Method Select */}
           <div className="payment-form-field">
-            <label className="payment-form-label" htmlFor="payment-method-select">Mode de règlement</label>
+            <label className="payment-form-label" htmlFor="payment-method-select">
+              Mode de règlement
+            </label>
             <select
               id="payment-method-select"
               className="payment-form-select"
@@ -171,7 +173,9 @@ export default function PaymentForm({ isOpen, onClose, onSave, payment }: Paymen
 
           {/* Comments Textarea */}
           <div className="payment-form-field">
-            <label className="payment-form-label" htmlFor="payment-comment-input">Commentaire / Notes (optionnel)</label>
+            <label className="payment-form-label" htmlFor="payment-comment-input">
+              Commentaire / Notes (optionnel)
+            </label>
             <textarea
               id="payment-comment-input"
               className="payment-form-textarea"

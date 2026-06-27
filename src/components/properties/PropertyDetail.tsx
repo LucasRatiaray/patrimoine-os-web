@@ -271,13 +271,10 @@ export default function PropertyDetail({
           <h3 className="detail-section-title">Contrat de Location</h3>
           <div className="rent-out-prompt-card">
             <p className="rent-out-prompt-text">
-              Ce bien immobilier est actuellement vacant. Vous pouvez enregistrer un nouveau contrat de bail pour y affecter un locataire.
+              Ce bien immobilier est actuellement vacant. Vous pouvez enregistrer un nouveau contrat
+              de bail pour y affecter un locataire.
             </p>
-            <button
-              type="button"
-              className="btn-rent-out-property"
-              onClick={onRentOut}
-            >
+            <button type="button" className="btn-rent-out-property" onClick={onRentOut}>
               🔑 Mettre en location (Créer un bail)
             </button>
           </div>
