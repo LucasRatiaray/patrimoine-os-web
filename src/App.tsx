@@ -14,6 +14,7 @@ import AdvisorPage from './components/advisor/AdvisorPage';
 import TenantDashboard from './components/dashboard/tenant/TenantDashboard';
 import ReceiptsPortal from './components/dashboard/tenant/ReceiptsPortal';
 import IncidentPortal from './components/dashboard/tenant/IncidentPortal';
+import ChatPortal from './components/dashboard/tenant/ChatPortal';
 import { useThemeStore } from './store/themeStore';
 import { useAuthStore } from './store/authStore';
 
@@ -29,6 +30,7 @@ export default function App() {
     | 'advisor'
     | 'receipts'
     | 'incidents'
+    | 'chat'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -48,6 +50,7 @@ export default function App() {
     if (path === '/advisor') return 'advisor';
     if (path === '/receipts') return 'receipts';
     if (path === '/incidents') return 'incidents';
+    if (path === '/chat') return 'chat';
     if (path === '/login') return 'login';
     return 'dashboard';
   };
@@ -60,6 +63,7 @@ export default function App() {
     | 'advisor'
     | 'receipts'
     | 'incidents'
+    | 'chat'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -88,7 +92,8 @@ export default function App() {
         activeTab === 'rents' ||
         activeTab === 'advisor' ||
         activeTab === 'receipts' ||
-        activeTab === 'incidents'
+        activeTab === 'incidents' ||
+        activeTab === 'chat'
       ) {
         setActiveTab('login');
         if (window.location.pathname !== '/login') {
@@ -136,6 +141,8 @@ export default function App() {
         setActiveTab('receipts');
       } else if (path === '/incidents') {
         setActiveTab('incidents');
+      } else if (path === '/chat') {
+        setActiveTab('chat');
       } else if (path === '/login') {
         setActiveTab('login');
       } else {
@@ -156,6 +163,7 @@ export default function App() {
       | 'advisor'
       | 'receipts'
       | 'incidents'
+      | 'chat'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -505,6 +513,8 @@ export default function App() {
         <ReceiptsPortal user={user!} />
       ) : activeTab === 'incidents' ? (
         <IncidentPortal user={user!} />
+      ) : activeTab === 'chat' ? (
+        <ChatPortal user={user!} />
       ) : user?.role === 'TENANT' ? (
         <TenantDashboard user={user} />
       ) : user?.role === 'ADMIN' ? (

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useThemeStore } from '../../store/themeStore';
 import { useAuthStore } from '../../store/authStore';
+import { getUnreadConversationsCount } from '../../services/chatService';
 import './MainLayout.css';
 
 interface MainLayoutProps {
@@ -12,6 +13,7 @@ interface MainLayoutProps {
     | 'advisor'
     | 'receipts'
     | 'incidents'
+    | 'chat'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -27,6 +29,7 @@ interface MainLayoutProps {
       | 'advisor'
       | 'receipts'
       | 'incidents'
+      | 'chat'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -41,6 +44,14 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
   const { theme, toggleTheme } = useThemeStore();
   const { user, logout } = useAuthStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [unreadChatCount, setUnreadChatCount] = useState(0);
+
+  useEffect(() => {
+    if (user) {
+      const role = user.role === 'TENANT' ? 'TENANT' : 'OWNER';
+      setUnreadChatCount(getUnreadConversationsCount(role));
+    }
+  }, [user, activeTab]);
 
   // Close sidebar drawer when window resizing above mobile/tablet breakpoint
   useEffect(() => {
@@ -63,6 +74,7 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
       | 'advisor'
       | 'receipts'
       | 'incidents'
+      | 'chat'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -98,6 +110,8 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
         return 'Quittances & Documents';
       case 'incidents':
         return 'Incidents & Maintenance';
+      case 'chat':
+        return 'Messagerie Locative';
       case 'design-system':
         return 'Charte Graphique & Design Tokens';
       case 'register':
@@ -341,6 +355,20 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
                     <span className="sidebar-nav-item-icon">🛠️</span>
                     <span>Incidents & Travaux</span>
                   </div>
+                </button>
+                <button
+                  onClick={() => handleNavClick('chat')}
+                  className={`sidebar-nav-item ${activeTab === 'chat' ? 'sidebar-nav-item-active' : ''}`}
+                >
+                  <div className="sidebar-nav-item-content">
+                    <span className="sidebar-nav-item-icon">💬</span>
+                    <span>Messagerie</span>
+                  </div>
+                  {unreadChatCount > 0 && (
+                    <span className="sidebar-nav-item-badge" style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}>
+                      {unreadChatCount}
+                    </span>
+                  )}
                 </button>
               </nav>
             )}
