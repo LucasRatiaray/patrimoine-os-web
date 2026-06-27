@@ -1,0 +1,607 @@
+import { useState, useEffect, useRef } from 'react';
+import type { User } from '../../../types/api';
+import type {
+  Incident,
+  IncidentStatus,
+  IncidentCategory,
+  IncidentUrgency,
+  IncidentAttachment,
+} from '../../../types/incident';
+import { MOCK_TENANTS } from '../../../services/tenantService';
+import {
+  fetchIncidents,
+  createIncident,
+  updateIncidentStatus,
+} from '../../../services/incidentService';
+import './IncidentPortal.css';
+
+interface IncidentPortalProps {
+  user: User;
+}
+
+export default function IncidentPortal({ user }: IncidentPortalProps) {
+  const [incidents, setIncidents] = useState<Incident[]>([]);
+  const [activeSubTab, setActiveSubTab] = useState<'report' | 'followup'>(
+    user.role === 'TENANT' ? 'report' : 'followup',
+  );
+
+  // Form states
+  const [category, setCategory] = useState<IncidentCategory>('plomberie');
+  const [urgency, setUrgency] = useState<IncidentUrgency>('moyenne');
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [attachments, setAttachments] = useState<IncidentAttachment[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
+
+  // Search/Filters (Owner view)
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<IncidentStatus | 'all'>('all');
+  const [urgencyFilter, setUrgencyFilter] = useState<IncidentUrgency | 'all'>('all');
+
+  // Active / Selected incident details modal (Owner / Tenant follow up details)
+  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
+  const [statusComment, setStatusComment] = useState('');
+  const [newStatus, setNewStatus] = useState<IncidentStatus>('en_cours');
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    loadIncidents();
+  }, [user]);
+
+  const loadIncidents = async () => {
+    const data = await fetchIncidents();
+    if (user.role === 'TENANT') {
+      // Filter for active tenant
+      const tenant =
+        MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) ||
+        MOCK_TENANTS[0];
+      if (tenant) {
+        setIncidents(data.filter((inc) => inc.tenantId === tenant.id));
+      } else {
+        setIncidents([]);
+      }
+    } else {
+      setIncidents(data);
+    }
+  };
+
+  // Handle mock photos upload
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    const newAttachments: IncidentAttachment[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      // Simulate url via local object URL
+      const mockUrl = URL.createObjectURL(file);
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+
+      newAttachments.push({
+        id: `att-new-${Date.now()}-${i}`,
+        name: file.name,
+        url: mockUrl,
+        size: `${sizeMB} MB`,
+      });
+    }
+
+    setAttachments((prev) => [...prev, ...newAttachments]);
+  };
+
+  const handleRemoveAttachment = (id: string) => {
+    setAttachments((prev) => prev.filter((att) => att.id !== id));
+  };
+
+  const triggerFileInput = () => {
+    fileInputRef.current?.click();
+  };
+
+  // Submit new incident (Tenant)
+  const handleSubmitIncident = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !description.trim()) return;
+
+    setSubmitting(true);
+    const tenant =
+      MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) ||
+      MOCK_TENANTS[0];
+
+    const incidentPayload = {
+      tenantId: tenant?.id || 'tenant-unknown',
+      tenantName: tenant
+        ? `${tenant.firstName} ${tenant.lastName}`
+        : `${user.firstName} ${user.lastName}`,
+      propertyId: tenant?.activeLease?.propertyId || 'prop-unknown',
+      propertyName: tenant?.activeLease?.propertyName || 'Logement Indéfini',
+      title,
+      category,
+      urgency,
+      description,
+      status: 'nouveau' as IncidentStatus,
+      attachments,
+    };
+
+    await createIncident(incidentPayload);
+    setSubmitting(false);
+    setSuccessMsg('Votre incident a bien été enregistré. Votre bailleur a été notifié.');
+
+    // Clear inputs
+    setTitle('');
+    setDescription('');
+    setCategory('plomberie');
+    setUrgency('moyenne');
+    setAttachments([]);
+
+    loadIncidents();
+
+    setTimeout(() => {
+      setSuccessMsg('');
+      setActiveSubTab('followup');
+    }, 3000);
+  };
+
+  // Submit timeline update (Owner / Admin)
+  const handleUpdateStatus = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedIncidentId || !statusComment.trim()) return;
+
+    const updatedBy = `${user.firstName} ${user.lastName}`;
+    await updateIncidentStatus(selectedIncidentId, newStatus, statusComment, updatedBy);
+
+    setStatusComment('');
+    loadIncidents();
+  };
+
+  const getStatusBadge = (status: IncidentStatus) => {
+    switch (status) {
+      case 'nouveau':
+        return <span className="incident-badge badge--new">Nouveau</span>;
+      case 'en_cours':
+        return <span className="incident-badge badge--pending">En cours</span>;
+      case 'résolu':
+        return <span className="incident-badge badge--resolved">Résolu</span>;
+      case 'annulé':
+        return <span className="incident-badge badge--cancelled">Annulé</span>;
+    }
+  };
+
+  const getUrgencyBadge = (urgencyLevel: IncidentUrgency) => {
+    switch (urgencyLevel) {
+      case 'faible':
+        return <span className="incident-badge urgency--low">Faible</span>;
+      case 'moyenne':
+        return <span className="incident-badge urgency--medium">Moyenne</span>;
+      case 'haute':
+        return <span className="incident-badge urgency--high">Haute</span>;
+      case 'critique':
+        return <span className="incident-badge urgency--critical">Critique</span>;
+    }
+  };
+
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return dateStr;
+    return date.toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  const selectedIncident = incidents.find((inc) => inc.id === selectedIncidentId);
+
+  // Filter incidents (mainly for owners, but applies search to tenants too)
+  const filteredIncidents = incidents.filter((inc) => {
+    const matchesSearch =
+      inc.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      inc.tenantName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      inc.propertyName.toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesStatus = statusFilter === 'all' || inc.status === statusFilter;
+    const matchesUrgency = urgencyFilter === 'all' || inc.urgency === urgencyFilter;
+
+    return matchesSearch && matchesStatus && matchesUrgency;
+  });
+
+  return (
+    <div className="incident-portal-container">
+      {/* Page Header */}
+      <div className="incident-portal-header">
+        <div>
+          <h1 className="incident-portal-title">Gestion des Incidents & Interventions</h1>
+          <p className="incident-portal-subtitle">
+            Signalez une panne ou un dysfonctionnement dans votre logement et suivez la résolution
+            de l'intervention.
+          </p>
+        </div>
+      </div>
+
+      {/* Sub-tab navigation (Tenant only, Owner goes straight to list) */}
+      {user.role === 'TENANT' && (
+        <div className="incident-tabs">
+          <button
+            type="button"
+            className={`incident-tab-btn ${activeSubTab === 'report' ? 'incident-tab-btn--active' : ''}`}
+            onClick={() => {
+              setActiveSubTab('report');
+              setSelectedIncidentId(null);
+            }}
+          >
+            🛠️ Signaler un dysfonctionnement
+          </button>
+          <button
+            type="button"
+            className={`incident-tab-btn ${activeSubTab === 'followup' ? 'incident-tab-btn--active' : ''}`}
+            onClick={() => {
+              setActiveSubTab('followup');
+              setSelectedIncidentId(null);
+            }}
+          >
+            📋 Suivi de mes demandes ({incidents.length})
+          </button>
+        </div>
+      )}
+
+      {/* 1. REPORT INCIDENT FORM VIEW (Tenant) */}
+      {user.role === 'TENANT' && activeSubTab === 'report' && (
+        <div className="incident-form-card">
+          <h3 className="incident-card-title">Nouveau Signalement</h3>
+          {successMsg && <div className="incident-success-banner">{successMsg}</div>}
+
+          <form onSubmit={handleSubmitIncident} className="incident-form">
+            <div className="incident-form-row">
+              {/* Category selector */}
+              <div className="incident-input-group">
+                <label className="incident-label" htmlFor="incident-category">
+                  Domaine / Catégorie
+                </label>
+                <select
+                  id="incident-category"
+                  className="incident-select"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value as IncidentCategory)}
+                >
+                  <option value="plomberie">🚰 Plomberie (Fuite, robinet, canalisation)</option>
+                  <option value="électricité">
+                    ⚡ Électricité (Prise, court-circuit, éclairage)
+                  </option>
+                  <option value="chauffage">🔥 Chauffage / Chauffe-eau</option>
+                  <option value="serrurerie">🔑 Serrurerie / Porte d'entrée</option>
+                  <option value="autre">⚙️ Autre dysfonctionnement</option>
+                </select>
+              </div>
+
+              {/* Urgency selector */}
+              <div className="incident-input-group">
+                <label className="incident-label">Niveau d'Urgence</label>
+                <div className="urgency-selector">
+                  {(['faible', 'moyenne', 'haute', 'critique'] as IncidentUrgency[]).map(
+                    (level) => (
+                      <label
+                        key={level}
+                        className={`urgency-option urgency-option--${level} ${urgency === level ? 'urgency-option--selected' : ''}`}
+                      >
+                        <input
+                          type="radio"
+                          name="urgency-radio"
+                          value={level}
+                          checked={urgency === level}
+                          onChange={() => setUrgency(level)}
+                          className="urgency-radio-input"
+                        />
+                        <span className="urgency-text">{level.toUpperCase()}</span>
+                      </label>
+                    ),
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Title */}
+            <div className="incident-input-group">
+              <label className="incident-label" htmlFor="incident-title">
+                Objet du signalement
+              </label>
+              <input
+                id="incident-title"
+                type="text"
+                className="incident-text-input"
+                placeholder="Ex: Fuite d'eau importante sous la baignoire, radiateur bruyant..."
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+              />
+            </div>
+
+            {/* Description */}
+            <div className="incident-input-group">
+              <label className="incident-label" htmlFor="incident-desc">
+                Description détaillée
+              </label>
+              <textarea
+                id="incident-desc"
+                className="incident-textarea"
+                placeholder="Décrivez précisément le problème (quand s'est-il produit, impacts éventuels, etc.). Plus de détails facilitent l'intervention de l'artisan."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={5}
+                required
+              />
+            </div>
+
+            {/* Photos Upload attachments */}
+            <div className="incident-input-group">
+              <label className="incident-label">Photos jointes</label>
+              <div className="upload-dropzone" onClick={triggerFileInput}>
+                <span className="upload-icon">📷</span>
+                <p className="upload-text">Cliquez pour ajouter des photos de l'incident</p>
+                <span className="upload-subtext">Formats acceptés : JPG, PNG (Max 5MB)</span>
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  ref={fileInputRef}
+                  onChange={handlePhotoUpload}
+                  style={{ display: 'none' }}
+                />
+              </div>
+
+              {/* Attachments preview grid */}
+              {attachments.length > 0 && (
+                <div className="attachments-preview-grid">
+                  {attachments.map((att) => (
+                    <div key={att.id} className="attachment-preview-card">
+                      <img src={att.url} alt={att.name} className="attachment-preview-img" />
+                      <div className="attachment-preview-info">
+                        <span className="attachment-preview-name">{att.name}</span>
+                        <span className="attachment-preview-size">{att.size}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="attachment-remove-btn"
+                        onClick={() => handleRemoveAttachment(att.id)}
+                        title="Supprimer la photo"
+                      >
+                        ❌
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Form actions */}
+            <div className="incident-form-actions">
+              <button type="submit" disabled={submitting} className="incident-submit-btn">
+                {submitting ? 'Enregistrement...' : '🚀 Envoyer le signalement'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* 2. INCIDENTS LIST VIEW (Both Tenant follow up and Owner review dashboard) */}
+      {activeSubTab === 'followup' && (
+        <div className="incident-dashboard-layout">
+          {/* Incidents Sidebar List */}
+          <div className="incident-list-panel">
+            <h3 className="incident-panel-title">
+              {user.role === 'TENANT'
+                ? "Mes demandes d'intervention"
+                : "Demandes d'interventions locataires"}
+            </h3>
+
+            {/* Filters (Owner/Admin only) */}
+            {user.role !== 'TENANT' && (
+              <div className="owner-filters-box">
+                <input
+                  type="text"
+                  placeholder="Rechercher par locataire, bien, titre..."
+                  className="owner-search-input"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+
+                <div className="owner-filters-row">
+                  <select
+                    className="owner-filter-select"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as any)}
+                  >
+                    <option value="all">Tous les statuts</option>
+                    <option value="nouveau">Nouveau</option>
+                    <option value="en_cours">En cours</option>
+                    <option value="résolu">Résolu</option>
+                    <option value="annulé">Annulé</option>
+                  </select>
+
+                  <select
+                    className="owner-filter-select"
+                    value={urgencyFilter}
+                    onChange={(e) => setUrgencyFilter(e.target.value as any)}
+                  >
+                    <option value="all">Toutes urgences</option>
+                    <option value="faible">Faible</option>
+                    <option value="moyenne">Moyenne</option>
+                    <option value="haute">Haute</option>
+                    <option value="critique">Critique</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {filteredIncidents.length === 0 ? (
+              <div className="incidents-empty-state">Aucun incident répertorié.</div>
+            ) : (
+              <div className="incidents-cards-list">
+                {filteredIncidents.map((inc) => (
+                  <div
+                    key={inc.id}
+                    className={`incident-card-item ${selectedIncidentId === inc.id ? 'incident-card-item--selected' : ''}`}
+                    onClick={() => {
+                      setSelectedIncidentId(inc.id);
+                      setNewStatus(inc.status);
+                    }}
+                  >
+                    <div className="card-item-header">
+                      <span className="card-item-category">{inc.category.toUpperCase()}</span>
+                      {getStatusBadge(inc.status)}
+                    </div>
+                    <h4 className="card-item-title">{inc.title}</h4>
+
+                    {user.role !== 'TENANT' && (
+                      <div className="card-item-tenant">
+                        👤 {inc.tenantName} - {inc.propertyName}
+                      </div>
+                    )}
+
+                    <div className="card-item-footer">
+                      {getUrgencyBadge(inc.urgency)}
+                      <span className="card-item-date">{formatDate(inc.createdAt)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Incident Details Display Panel (Right Column) */}
+          <div className="incident-details-panel">
+            {selectedIncident ? (
+              <div className="incident-details-box">
+                <div className="details-header">
+                  <div>
+                    {getStatusBadge(selectedIncident.status)}
+                    <h2 className="details-title">{selectedIncident.title}</h2>
+                    <p className="details-subtitle">
+                      Signalé le {formatDate(selectedIncident.createdAt)} par{' '}
+                      <strong>{selectedIncident.tenantName}</strong> (
+                      {selectedIncident.propertyName})
+                    </p>
+                  </div>
+                  <div className="details-header-badges">
+                    {getUrgencyBadge(selectedIncident.urgency)}
+                    <span className="category-tag">{selectedIncident.category}</span>
+                  </div>
+                </div>
+
+                <div className="details-section">
+                  <h4 className="section-title">Description du problème</h4>
+                  <p className="details-description">{selectedIncident.description}</p>
+                </div>
+
+                {/* Attachments preview */}
+                {selectedIncident.attachments.length > 0 && (
+                  <div className="details-section">
+                    <h4 className="section-title">Photos de l'incident</h4>
+                    <div className="details-attachments-row">
+                      {selectedIncident.attachments.map((att) => (
+                        <a
+                          key={att.id}
+                          href={att.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="details-attachment-thumb"
+                        >
+                          <img src={att.url} alt={att.name} />
+                          <span className="thumb-size">{att.size}</span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Interventions stepper timeline updates */}
+                <div className="details-section">
+                  <h4 className="section-title">Historique des interventions</h4>
+                  <div className="timeline-stepper">
+                    {selectedIncident.timeline.map((evt, idx) => (
+                      <div key={evt.id} className="timeline-step">
+                        <div className="step-marker">
+                          <span className="step-dot"></span>
+                          {idx < selectedIncident.timeline.length - 1 && (
+                            <span className="step-line"></span>
+                          )}
+                        </div>
+                        <div className="step-content">
+                          <div className="step-meta">
+                            <span className="step-date">{evt.date}</span>
+                            <span className="step-updater">Mis à jour par {evt.updatedBy}</span>
+                          </div>
+                          <p className="step-comment">{evt.comment}</p>
+                          <span className="step-status">
+                            Statut : <strong>{evt.status.toUpperCase()}</strong>
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Status modifier console (Owner / Admin) */}
+                {user.role !== 'TENANT' && (
+                  <div className="owner-status-console">
+                    <h4 className="section-title">Mettre à jour l'intervention</h4>
+
+                    <form onSubmit={handleUpdateStatus} className="status-update-form">
+                      <div className="form-row">
+                        <div className="input-group">
+                          <label htmlFor="new-status-select" className="console-label">
+                            Nouveau Statut
+                          </label>
+                          <select
+                            id="new-status-select"
+                            className="console-select"
+                            value={newStatus}
+                            onChange={(e) => setNewStatus(e.target.value as IncidentStatus)}
+                          >
+                            <option value="nouveau">Nouveau</option>
+                            <option value="en_cours">En cours (Intervention programmée)</option>
+                            <option value="résolu">Résolu (Problème réparé)</option>
+                            <option value="annulé">Annulé</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="input-group">
+                        <label htmlFor="console-comment" className="console-label">
+                          Commentaire / Informations complémentaires
+                        </label>
+                        <textarea
+                          id="console-comment"
+                          className="console-textarea"
+                          placeholder="Ex: Artisan mandaté pour passage le 30/06 à 10h. Devis validé..."
+                          value={statusComment}
+                          onChange={(e) => setStatusComment(e.target.value)}
+                          rows={3}
+                          required
+                        />
+                      </div>
+
+                      <button type="submit" className="console-submit-btn">
+                        📝 Enregistrer la mise à jour
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="details-panel-empty">
+                <span className="empty-details-icon">📋</span>
+                <h3>Détails du dossier</h3>
+                <p>
+                  Sélectionnez un incident dans la liste de gauche pour consulter l'historique et
+                  les interventions.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

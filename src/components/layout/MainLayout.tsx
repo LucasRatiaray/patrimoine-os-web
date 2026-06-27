@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useThemeStore } from '../../store/themeStore';
 import { useAuthStore } from '../../store/authStore';
+import { getUnreadConversationsCount } from '../../services/chatService';
 import './MainLayout.css';
 
 interface MainLayoutProps {
@@ -8,6 +9,12 @@ interface MainLayoutProps {
     | 'dashboard'
     | 'properties'
     | 'tenants'
+    | 'rents'
+    | 'advisor'
+    | 'receipts'
+    | 'incidents'
+    | 'chat'
+    | 'candidate'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -19,6 +26,12 @@ interface MainLayoutProps {
       | 'dashboard'
       | 'properties'
       | 'tenants'
+      | 'rents'
+      | 'advisor'
+      | 'receipts'
+      | 'incidents'
+      | 'chat'
+      | 'candidate'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -33,6 +46,14 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
   const { theme, toggleTheme } = useThemeStore();
   const { user, logout } = useAuthStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [unreadChatCount, setUnreadChatCount] = useState(0);
+
+  useEffect(() => {
+    if (user) {
+      const role = user.role === 'TENANT' ? 'TENANT' : 'OWNER';
+      setUnreadChatCount(getUnreadConversationsCount(role));
+    }
+  }, [user, activeTab]);
 
   // Close sidebar drawer when window resizing above mobile/tablet breakpoint
   useEffect(() => {
@@ -51,6 +72,12 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
       | 'dashboard'
       | 'properties'
       | 'tenants'
+      | 'rents'
+      | 'advisor'
+      | 'receipts'
+      | 'incidents'
+      | 'chat'
+      | 'candidate'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -78,6 +105,20 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
         return 'Biens Immobiliers';
       case 'tenants':
         return 'Locataires & Baux';
+      case 'rents':
+        return 'Suivi des Loyers';
+      case 'advisor':
+        return 'Advisor & Rendements';
+      case 'receipts':
+        return 'Quittances & Documents';
+      case 'incidents':
+        return 'Incidents & Maintenance';
+      case 'chat':
+        return 'Messagerie Locative';
+      case 'candidate':
+        return user?.role === 'OWNER' || user?.role === 'ADMIN'
+          ? 'Candidatures Reçues'
+          : 'Dossier de Candidature';
       case 'design-system':
         return 'Charte Graphique & Design Tokens';
       case 'register':
@@ -281,16 +322,78 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
                   </div>
                 </button>
 
-                <div
-                  className="sidebar-nav-item"
-                  style={{ opacity: 0.5, cursor: 'not-allowed' }}
-                  title="Bientôt disponible"
+                <button
+                  onClick={() => handleNavClick('candidate')}
+                  className={`sidebar-nav-item ${activeTab === 'candidate' ? 'sidebar-nav-item-active' : ''}`}
+                >
+                  <div className="sidebar-nav-item-content">
+                    <span className="sidebar-nav-item-icon">📂</span>
+                    <span>
+                      {user.role === 'OWNER' || user.role === 'ADMIN'
+                        ? 'Candidatures reçues'
+                        : 'Mon dossier candidat'}
+                    </span>
+                  </div>
+                </button>
+
+                {(user.role === 'OWNER' || user.role === 'ADMIN') && (
+                  <>
+                    <button
+                      onClick={() => handleNavClick('rents')}
+                      className={`sidebar-nav-item ${activeTab === 'rents' ? 'sidebar-nav-item-active' : ''}`}
+                    >
+                      <div className="sidebar-nav-item-content">
+                        <span className="sidebar-nav-item-icon">🪙</span>
+                        <span>Suivi des loyers</span>
+                      </div>
+                    </button>
+                    <button
+                      onClick={() => handleNavClick('advisor')}
+                      className={`sidebar-nav-item ${activeTab === 'advisor' ? 'sidebar-nav-item-active' : ''}`}
+                    >
+                      <div className="sidebar-nav-item-content">
+                        <span className="sidebar-nav-item-icon">📊</span>
+                        <span>Advisor & Rendements</span>
+                      </div>
+                    </button>
+                  </>
+                )}
+
+                <button
+                  onClick={() => handleNavClick('receipts')}
+                  className={`sidebar-nav-item ${activeTab === 'receipts' ? 'sidebar-nav-item-active' : ''}`}
                 >
                   <div className="sidebar-nav-item-content">
                     <span className="sidebar-nav-item-icon">📄</span>
                     <span>Quittances & Docs</span>
                   </div>
-                </div>
+                </button>
+                <button
+                  onClick={() => handleNavClick('incidents')}
+                  className={`sidebar-nav-item ${activeTab === 'incidents' ? 'sidebar-nav-item-active' : ''}`}
+                >
+                  <div className="sidebar-nav-item-content">
+                    <span className="sidebar-nav-item-icon">🛠️</span>
+                    <span>Incidents & Travaux</span>
+                  </div>
+                </button>
+                <button
+                  onClick={() => handleNavClick('chat')}
+                  className={`sidebar-nav-item ${activeTab === 'chat' ? 'sidebar-nav-item-active' : ''}`}
+                >
+                  <div className="sidebar-nav-item-content">
+                    <span className="sidebar-nav-item-icon">💬</span>
+                    <span>Messagerie</span>
+                  </div>
+                  {unreadChatCount > 0 && (
+                    <span
+                      className="sidebar-nav-item-badge"
+                      style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}
+                    >
+                      {unreadChatCount}
+                    </span>
+                  )}
+                </button>
               </nav>
             )}
           </div>

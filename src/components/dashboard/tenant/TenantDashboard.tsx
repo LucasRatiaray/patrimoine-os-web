@@ -1,0 +1,307 @@
+import { useState, useEffect } from 'react';
+import type { User } from '../../../types/api';
+import type { RentPayment, RentReminder } from '../../../types/rent';
+import type { Tenant } from '../../../types/tenant';
+import { MOCK_TENANTS } from '../../../services/tenantService';
+import { MOCK_RENTS } from '../../../services/rentService';
+import { MOCK_REMINDERS } from '../../../services/rentService';
+import { generateQuittancePDF } from '../../../services/pdfGenerator';
+import './TenantDashboard.css';
+
+interface TenantDashboardProps {
+  user: User;
+}
+
+export default function TenantDashboard({ user }: TenantDashboardProps) {
+  const [tenant, setTenant] = useState<Tenant | null>(null);
+  const [rents, setRents] = useState<RentPayment[]>([]);
+  const [reminders, setReminders] = useState<RentReminder[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Find the tenant matching user's email
+    // Fallback to Alice Martin if not found
+    const currentTenant =
+      MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) ||
+      MOCK_TENANTS[0];
+
+    setTenant(currentTenant);
+
+    if (currentTenant) {
+      // Load rents for this tenant
+      const tenantRents = MOCK_RENTS.filter((r) => r.tenantId === currentTenant.id);
+      // Sort desc by due date
+      tenantRents.sort((a, b) => b.dueDate.localeCompare(a.dueDate));
+      setRents(tenantRents);
+
+      // Load reminders associated with this tenant's rents
+      const rentIds = tenantRents.map((r) => r.id);
+      const tenantReminders = MOCK_REMINDERS.filter((rem) => rentIds.includes(rem.rentId));
+      setReminders(tenantReminders);
+    }
+    setLoading(false);
+  }, [user]);
+
+  if (loading) {
+    return <div className="tenant-dashboard-loading">Chargement de votre espace locataire...</div>;
+  }
+
+  if (!tenant) {
+    return (
+      <div className="tenant-dashboard-empty">
+        <h3>Espace Locataire non configuré</h3>
+        <p>Aucun dossier de location n'est associé à cette adresse e-mail ({user.email}).</p>
+      </div>
+    );
+  }
+
+  // Next payment / Alert calculations
+  const unpaidRent = rents.find((r) => r.status === 'en retard' || r.status === 'impayé');
+  const nextRent = unpaidRent || rents[0]; // fallback to latest rent
+
+  // Check critical legal notifications
+  const hasMiseEnDemeure = reminders.some(
+    (rem) => rem.type === 'mise_en_demeure' && rem.status !== 'payé',
+  );
+
+  const handleDownloadReceipt = (rent: RentPayment) => {
+    generateQuittancePDF(rent);
+  };
+
+  const getStatusBadgeClass = (status: 'payé' | 'en retard' | 'impayé') => {
+    switch (status) {
+      case 'payé':
+        return 'tenant-badge--success';
+      case 'en retard':
+        return 'tenant-badge--warning';
+      case 'impayé':
+        return 'tenant-badge--danger';
+    }
+  };
+
+  const getStatusLabel = (status: 'payé' | 'en retard' | 'impayé') => {
+    switch (status) {
+      case 'payé':
+        return 'Payé';
+      case 'en retard':
+        return 'En retard';
+      case 'impayé':
+        return 'Impayé';
+    }
+  };
+
+  const formatDate = (dateStr: string) => {
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    return dateStr;
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(amount);
+  };
+
+  return (
+    <div className="tenant-dashboard-container">
+      {/* Page Header */}
+      <div className="tenant-dashboard-header">
+        <div>
+          <h1 className="tenant-dashboard-title">Mon Espace Locataire</h1>
+          <p className="tenant-dashboard-subtitle">
+            Consultez votre contrat de bail, téléchargez vos quittances de loyer et suivez vos
+            règlements.
+          </p>
+        </div>
+      </div>
+
+      {/* Alerts Banner widget */}
+      <div className="tenant-alerts-section">
+        {hasMiseEnDemeure ? (
+          <div className="tenant-alert-banner tenant-alert-banner--danger">
+            <span className="alert-icon">🚨</span>
+            <div className="alert-content">
+              <h4 className="alert-title">Mise en demeure de payer reçue</h4>
+              <p className="alert-text">
+                Un courrier officiel de mise en demeure a été émis pour le règlement de vos impayés.
+                Veuillez régulariser la situation dans les plus brefs délais afin d'éviter toute
+                procédure contentieuse.
+              </p>
+            </div>
+          </div>
+        ) : unpaidRent ? (
+          <div className="tenant-alert-banner tenant-alert-banner--warning">
+            <span className="alert-icon">⚠️</span>
+            <div className="alert-content">
+              <h4 className="alert-title">Loyer en attente de règlement</h4>
+              <p className="alert-text">
+                Votre loyer pour la période de <strong>{unpaidRent.period}</strong> (
+                {formatCurrency(unpaidRent.amount)}) est en retard de paiement. Date d'échéance :{' '}
+                {formatDate(unpaidRent.dueDate)}.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="tenant-alert-banner tenant-alert-banner--success">
+            <span className="alert-icon">✅</span>
+            <div className="alert-content">
+              <h4 className="alert-title">Situation à jour</h4>
+              <p className="alert-text">
+                Tous vos loyers sont payés. Aucun retard de paiement ou alerte en cours. Merci !
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* KPI Cards Row */}
+      <div className="tenant-kpi-row">
+        <div className="tenant-kpi-card">
+          <div className="tenant-kpi-info">
+            <span className="tenant-kpi-label">Loyer mensuel HC</span>
+            <span className="tenant-kpi-value">
+              {formatCurrency(tenant.activeLease?.monthlyRent || 0)}
+            </span>
+            <span className="tenant-kpi-detail">
+              Charges : +{formatCurrency(tenant.activeLease?.charges || 0)}/mois
+            </span>
+          </div>
+          <div className="tenant-kpi-icon">🪙</div>
+        </div>
+
+        <div className="tenant-kpi-card">
+          <div className="tenant-kpi-info">
+            <span className="tenant-kpi-label">Statut du Bail</span>
+            <span
+              className="tenant-kpi-value"
+              style={{
+                color: 'var(--color-success)',
+                fontSize: 'var(--font-size-xl)',
+                marginTop: '8px',
+              }}
+            >
+              Actif (en cours)
+            </span>
+            <span className="tenant-kpi-detail">
+              Débuté le {tenant.activeLease ? formatDate(tenant.activeLease.leaseStart) : ''}
+            </span>
+          </div>
+          <div className="tenant-kpi-icon">📄</div>
+        </div>
+
+        {nextRent && (
+          <div
+            className={`tenant-kpi-card ${nextRent.status !== 'payé' ? 'tenant-kpi-card--highlight' : ''}`}
+          >
+            <div className="tenant-kpi-info">
+              <span className="tenant-kpi-label">Dernier / Prochain Loyer ({nextRent.period})</span>
+              <span className="tenant-kpi-value">{formatCurrency(nextRent.amount)}</span>
+              <span
+                className={`tenant-status-indicator tenant-status-indicator--${nextRent.status}`}
+              >
+                {getStatusLabel(nextRent.status)} (Échéance : {formatDate(nextRent.dueDate)})
+              </span>
+            </div>
+            <div className="tenant-kpi-icon">📅</div>
+          </div>
+        )}
+      </div>
+
+      {/* Main details Split grid */}
+      <div className="tenant-main-split">
+        {/* Left Side: History of Rents & receipts */}
+        <div className="tenant-history-panel">
+          <h3 className="tenant-panel-title">Historique des Loyers & Quittances</h3>
+
+          {rents.length === 0 ? (
+            <div className="tenant-history-empty">Aucun loyer enregistré dans l'historique.</div>
+          ) : (
+            <div className="tenant-table-wrapper">
+              <table className="tenant-table">
+                <thead>
+                  <tr>
+                    <th>Période</th>
+                    <th>Échéance</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                    <th style={{ textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rents.map((r) => (
+                    <tr key={r.id}>
+                      <td className="tenant-cell-bold" data-label="Période">
+                        {r.period}
+                      </td>
+                      <td data-label="Échéance">{formatDate(r.dueDate)}</td>
+                      <td data-label="Montant">{formatCurrency(r.amount)}</td>
+                      <td data-label="Statut">
+                        <span className={`tenant-badge ${getStatusBadgeClass(r.status)}`}>
+                          {getStatusLabel(r.status)}
+                        </span>
+                      </td>
+                      <td style={{ textAlign: 'right' }} data-label="Actions">
+                        {r.status === 'payé' ? (
+                          <button
+                            type="button"
+                            className="tenant-btn-download"
+                            onClick={() => handleDownloadReceipt(r)}
+                            title="Télécharger la quittance au format PDF"
+                          >
+                            📄 Quittance PDF
+                          </button>
+                        ) : (
+                          <span className="tenant-no-action">Aucun doc dispos</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* Right Side: Lease details card */}
+        {tenant.activeLease && (
+          <div className="tenant-lease-panel">
+            <h3 className="tenant-panel-title">Détails de mon Logement</h3>
+
+            <div className="tenant-lease-card">
+              <div className="lease-card-header">
+                <span className="lease-home-icon">🏠</span>
+                <div>
+                  <h4 className="lease-property-name">{tenant.activeLease.propertyName}</h4>
+                  <p className="lease-property-address">📍 {tenant.activeLease.propertyAddress}</p>
+                </div>
+              </div>
+
+              <div className="lease-specs-grid">
+                <div className="lease-spec-item">
+                  <span className="spec-label">Bailleur</span>
+                  <span className="spec-value">Jean Dupont (owner@example.com)</span>
+                </div>
+                <div className="lease-spec-item">
+                  <span className="spec-label">Durée du bail</span>
+                  <span className="spec-value">{tenant.activeLease.leaseDuration}</span>
+                </div>
+                <div className="lease-spec-item">
+                  <span className="spec-label">Dépôt de garantie</span>
+                  <span className="spec-value">
+                    {formatCurrency(tenant.activeLease.monthlyRent)} (Payé)
+                  </span>
+                </div>
+                <div className="lease-spec-item">
+                  <span className="spec-label">Entretien & Dépannage</span>
+                  <span className="spec-value">
+                    Contactez le propriétaire pour tout incident technique.
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

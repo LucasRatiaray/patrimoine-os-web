@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { fetchTenants } from '../../services/tenantService';
 import type { Tenant } from '../../types/tenant';
+import LeaseForm from '../properties/LeaseForm';
 import './TenantList.css';
 
 interface TenantListProps {
@@ -13,6 +14,9 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
+  const [isLeaseFormOpen, setIsLeaseFormOpen] = useState(false);
+  const [leaseFormTenantId, setLeaseFormTenantId] = useState<string | undefined>(undefined);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Debounce search input
   useEffect(() => {
@@ -39,7 +43,7 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
     };
     loadTenants();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  }, [search, refreshKey]);
 
   const getStatusLabel = (status: 'active' | 'inactive') => {
     return status === 'active' ? 'Bail Actif' : 'Historique';
@@ -63,6 +67,15 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
       month: 'short',
       year: 'numeric',
     });
+  };
+
+  const handleOpenLeaseForm = (tenantId: string) => {
+    setLeaseFormTenantId(tenantId);
+    setIsLeaseFormOpen(true);
+  };
+
+  const handleLeaseSaved = () => {
+    setRefreshKey((prev) => prev + 1);
   };
 
   return (
@@ -263,6 +276,13 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                     <div className="no-active-lease-banner">
                       <span className="no-lease-icon">📄</span>
                       <p>Ce locataire n'a pas de bail actif en cours.</p>
+                      <button
+                        type="button"
+                        className="btn-assign-lease"
+                        onClick={() => handleOpenLeaseForm(selectedTenant.id)}
+                      >
+                        🔑 Assigner un bail
+                      </button>
                     </div>
                   )}
                 </div>
@@ -304,6 +324,15 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
           )}
         </div>
       </div>
+      <LeaseForm
+        isOpen={isLeaseFormOpen}
+        onClose={() => {
+          setIsLeaseFormOpen(false);
+          setLeaseFormTenantId(undefined);
+        }}
+        onSave={handleLeaseSaved}
+        preselectedTenantId={leaseFormTenantId}
+      />
     </div>
   );
 }

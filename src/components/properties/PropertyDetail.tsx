@@ -9,6 +9,7 @@ interface PropertyDetailProps {
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onRentOut?: () => void;
 }
 
 type TabType = 'infos' | 'photos' | 'docs' | 'history';
@@ -24,6 +25,7 @@ export default function PropertyDetail({
   onClose,
   onEdit,
   onDelete,
+  onRentOut,
 }: PropertyDetailProps) {
   const [activeTab, setActiveTab] = useState<TabType>('infos');
   const [mainPhoto, setMainPhoto] = useState<string>('');
@@ -259,6 +261,22 @@ export default function PropertyDetail({
               <span className="info-label">Durée du bail</span>
               <span className="info-value">⏱️ {property.leaseDuration}</span>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Lease Creation Section */}
+      {property.status === 'libre' && onRentOut && (
+        <div className="detail-section detail-section--contract">
+          <h3 className="detail-section-title">Contrat de Location</h3>
+          <div className="rent-out-prompt-card">
+            <p className="rent-out-prompt-text">
+              Ce bien immobilier est actuellement vacant. Vous pouvez enregistrer un nouveau contrat
+              de bail pour y affecter un locataire.
+            </p>
+            <button type="button" className="btn-rent-out-property" onClick={onRentOut}>
+              🔑 Mettre en location (Créer un bail)
+            </button>
           </div>
         </div>
       )}

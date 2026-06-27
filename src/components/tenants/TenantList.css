@@ -594,3 +594,25 @@
 .reset-filters-btn:hover {
   background-color: var(--color-border);
 }
+
+.btn-assign-lease {
+  background-color: var(--color-brand);
+  color: #ffffff;
+  border: none;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  font-family: var(--font-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  margin-top: var(--spacing-md);
+  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.btn-assign-lease:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}

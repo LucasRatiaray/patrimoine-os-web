@@ -867,3 +867,44 @@
   overflow: hidden;
   height: calc(100% - 60px);
 }
+
+.rent-out-prompt-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background-color: var(--color-bg-card);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  align-items: center;
+  text-align: center;
+  transition: all var(--transition-normal);
+  margin-top: var(--spacing-sm);
+}
+
+.rent-out-prompt-text {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.btn-rent-out-property {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: #ffffff;
+  background-color: var(--color-brand);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-rent-out-property:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
