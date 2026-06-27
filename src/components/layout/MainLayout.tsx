@@ -11,6 +11,7 @@ interface MainLayoutProps {
     | 'rents'
     | 'advisor'
     | 'receipts'
+    | 'incidents'
     | 'design-system'
     | 'register'
     | 'register-success'
@@ -25,6 +26,7 @@ interface MainLayoutProps {
       | 'rents'
       | 'advisor'
       | 'receipts'
+      | 'incidents'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -60,6 +62,7 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
       | 'rents'
       | 'advisor'
       | 'receipts'
+      | 'incidents'
       | 'design-system'
       | 'register'
       | 'register-success'
@@ -93,6 +96,8 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
         return 'Advisor & Rendements';
       case 'receipts':
         return 'Quittances & Documents';
+      case 'incidents':
+        return 'Incidents & Maintenance';
       case 'design-system':
         return 'Charte Graphique & Design Tokens';
       case 'register':
@@ -326,6 +331,15 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
                   <div className="sidebar-nav-item-content">
                     <span className="sidebar-nav-item-icon">📄</span>
                     <span>Quittances & Docs</span>
+                  </div>
+                </button>
+                <button
+                  onClick={() => handleNavClick('incidents')}
+                  className={`sidebar-nav-item ${activeTab === 'incidents' ? 'sidebar-nav-item-active' : ''}`}
+                >
+                  <div className="sidebar-nav-item-content">
+                    <span className="sidebar-nav-item-icon">🛠️</span>
+                    <span>Incidents & Travaux</span>
                   </div>
                 </button>
               </nav>
