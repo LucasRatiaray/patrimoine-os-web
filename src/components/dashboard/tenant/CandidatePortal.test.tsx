@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import CandidatePortal from './CandidatePortal';
 import { resetMockApplications } from '../../../services/candidateService';
 import type { User } from '../../../types/api';
@@ -99,7 +99,7 @@ describe('CandidatePortal Component', () => {
   });
 
   it('renders landlord dashboard list and supports status approvals', async () => {
-    const { container } = render(<CandidatePortal user={mockOwnerUser} />);
+    render(<CandidatePortal user={mockOwnerUser} />);
 
     // Wait for landlord list view
     expect(await screen.findByText('Gestion des candidatures')).toBeDefined();
