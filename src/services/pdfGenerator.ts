@@ -126,3 +126,105 @@ function formatDateString(dateStr: string): string {
   }
   return dateStr;
 }
+
+export function generateMiseEnDemeurePDF(payment: RentPayment, dateStr: string) {
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4',
+  });
+
+  // Set font
+  doc.setFont('Helvetica', 'normal');
+
+  // Title block (Danger colors / Red border)
+  doc.setFillColor(220, 38, 38); // Red
+  doc.rect(0, 0, 210, 40, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(20);
+  doc.setFont('Helvetica', 'bold');
+  doc.text('MISE EN DEMEURE DE PAYER', 105, 18, { align: 'center' });
+
+  doc.setFontSize(11);
+  doc.setFont('Helvetica', 'normal');
+  doc.text('Défaut de paiement de loyer et charges', 105, 28, { align: 'center' });
+
+  // Reset text color to primary dark
+  doc.setTextColor(31, 41, 55);
+
+  // BAILLEUR (Left column)
+  doc.setFontSize(10);
+  doc.setFont('Helvetica', 'bold');
+  doc.text('EXPÉDITEUR (BAILLEUR) :', 20, 55);
+  doc.setFont('Helvetica', 'normal');
+  doc.text('Jean Dupont', 20, 61);
+  doc.text('owner@example.com', 20, 67);
+  doc.text('Paris, France', 20, 73);
+
+  // LOCATAIRE (Right column)
+  doc.setFont('Helvetica', 'bold');
+  doc.text('DESTINATAIRE (LOCATAIRE) :', 120, 55);
+  doc.setFont('Helvetica', 'normal');
+  doc.text(payment.tenantName, 120, 61);
+  doc.text(payment.propertyAddress.split(',')[0], 120, 67);
+  const cityZip = payment.propertyAddress.split(',').slice(1).join(',').trim();
+  if (cityZip) {
+    doc.text(cityZip, 120, 73);
+  }
+
+  // Divider
+  doc.setDrawColor(229, 231, 235);
+  doc.setLineWidth(0.5);
+  doc.line(20, 83, 190, 83);
+
+  // Metadata
+  doc.setFontSize(10);
+  doc.setFont('Helvetica', 'bold');
+  doc.text('MODE D\'ENVOI :', 20, 93);
+  doc.setFont('Helvetica', 'normal');
+  doc.text('Lettre recommandée avec avis de réception (LRAR)', 60, 93);
+
+  doc.setFont('Helvetica', 'bold');
+  doc.text('DATE D\'ENVOI :', 20, 99);
+  doc.setFont('Helvetica', 'normal');
+  doc.text(formatDateString(dateStr), 60, 99);
+
+  // Content Box / Border
+  doc.setDrawColor(220, 38, 38);
+  doc.setLineWidth(0.3);
+  doc.rect(20, 107, 170, 100);
+
+  // Main text
+  doc.setFont('Helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('Objet : Mise en demeure de payer le loyer impayé', 25, 117);
+
+  doc.setFont('Helvetica', 'normal');
+  doc.setFontSize(10);
+  
+  const mainText = 
+    `Madame, Monsieur,\n\n` +
+    `Sauf erreur ou omission de notre part, je constate qu'à ce jour, le loyer et les charges pour le logement situé au ${payment.propertyAddress}, afférents à la période de ${payment.period}, n'ont pas été réglés.\n\n` +
+    `Le montant total de votre dette de loyer s'élève actuellement à la somme de ${payment.amount.toFixed(2)} €.\n\n` +
+    `Par la présente lettre, je vous met formellement en demeure de régler la somme due de ${payment.amount.toFixed(2)} € sous un délai de 8 (huit) jours à compter de la date de première présentation de ce pli.\n\n` +
+    `À défaut de paiement intégral ou d'accord de règlement amiable écrit sous ce délai, je me verrai dans l'obligation d'engager les poursuites judiciaires correspondantes afin de faire valoir mes droits et de demander la résiliation du bail.\n\n` +
+    `Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.`;
+
+  const splitText = doc.splitTextToSize(mainText, 160);
+  doc.text(splitText, 25, 127);
+
+  // Signature Block
+  let textY = 220;
+  doc.text('Fait à Paris,', 20, textY);
+  doc.setFont('Helvetica', 'bold');
+  doc.text('Signature du Bailleur :', 140, textY);
+
+  // Box
+  doc.rect(140, textY + 4, 50, 18);
+
+  // Save the document
+  const fileName = `Mise_en_demeure_${payment.tenantName.replace(/\s+/g, '_')}_${payment.period.replace(/\s+/g, '_')}.pdf`;
+  doc.save(fileName);
+}
+

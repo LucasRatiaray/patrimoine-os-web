@@ -1,5 +1,5 @@
 import { apiClient } from './apiClient';
-import type { RentPayment, FetchRentsParams } from '../types/rent';
+import type { RentPayment, FetchRentsParams, RentReminder } from '../types/rent';
 
 export let MOCK_RENTS: RentPayment[] = [
   // Juin 2026
@@ -250,5 +250,73 @@ export async function updateRentStatus(
 
     await new Promise((resolve) => setTimeout(resolve, 200));
     return payment;
+  }
+}
+
+// Reminders local database
+export let MOCK_REMINDERS: RentReminder[] = [
+  {
+    id: 'reminder-1',
+    rentId: 'rent-juin-2', // Alice Martin, en retard
+    type: 'simple',
+    date: '2026-06-10',
+    status: 'reçu',
+  },
+  {
+    id: 'reminder-2',
+    rentId: 'rent-mai-2', // Alice Martin, impayé
+    type: 'simple',
+    date: '2026-05-10',
+    status: 'reçu',
+  },
+  {
+    id: 'reminder-3',
+    rentId: 'rent-mai-2', // Alice Martin, impayé
+    type: 'mise_en_demeure',
+    date: '2026-05-20',
+    status: 'envoyé',
+  },
+];
+
+export async function fetchReminders(rentId: string): Promise<RentReminder[]> {
+  try {
+    const response = await apiClient.get<RentReminder[]>(`/rents/${rentId}/reminders`);
+    return response.data;
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return MOCK_REMINDERS.filter((r) => r.rentId === rentId);
+  }
+}
+
+export async function createReminder(reminder: Omit<RentReminder, 'id'>): Promise<RentReminder> {
+  try {
+    const response = await apiClient.post<RentReminder>(`/rents/${reminder.rentId}/reminders`, reminder);
+    return response.data;
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const newReminder: RentReminder = {
+      id: `reminder-${Date.now()}`,
+      ...reminder,
+    };
+    MOCK_REMINDERS.push(newReminder);
+    return newReminder;
+  }
+}
+
+export async function updateReminderStatus(
+  id: string,
+  status: 'envoyé' | 'reçu' | 'payé',
+): Promise<RentReminder> {
+  try {
+    const response = await apiClient.put<RentReminder>(`/reminders/${id}/status`, { status });
+    return response.data;
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const reminder = MOCK_REMINDERS.find((r) => r.id === id);
+    if (!reminder) {
+      throw new Error('Relance non trouvée');
+    }
+    reminder.status = status;
+    return reminder;
   }
 }

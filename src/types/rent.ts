@@ -22,3 +22,11 @@ export interface FetchRentsParams {
   sortBy?: 'dueDate';
   sortOrder?: 'asc' | 'desc';
 }
+
+export interface RentReminder {
+  id: string;
+  rentId: string;
+  type: 'simple' | 'mise_en_demeure';
+  date: string; // YYYY-MM-DD
+  status: 'envoyé' | 'reçu' | 'payé';
+}

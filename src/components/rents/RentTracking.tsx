@@ -3,6 +3,7 @@ import { fetchRents } from '../../services/rentService';
 import { MOCK_PROPERTIES } from '../../services/propertyService';
 import type { RentPayment } from '../../types/rent';
 import PaymentForm from './PaymentForm';
+import RemindersModal from './RemindersModal';
 import { generateQuittancePDF } from '../../services/pdfGenerator';
 import './RentTracking.css';
 
@@ -21,6 +22,10 @@ export default function RentTracking() {
   // Payment Form states
   const [isPaymentFormOpen, setIsPaymentFormOpen] = useState(false);
   const [selectedPaymentForForm, setSelectedPaymentForForm] = useState<RentPayment | null>(null);
+
+  // Reminders states
+  const [isRemindersModalOpen, setIsRemindersModalOpen] = useState(false);
+  const [selectedPaymentForReminders, setSelectedPaymentForReminders] = useState<RentPayment | null>(null);
 
   // Unique lists for filter dropdowns
   const periods = ['Juin 2026', 'Mai 2026', 'Avril 2026'];
@@ -79,6 +84,11 @@ export default function RentTracking() {
 
   const handleDownloadReceipt = (payment: RentPayment) => {
     generateQuittancePDF(payment);
+  };
+
+  const handleOpenReminders = (payment: RentPayment) => {
+    setSelectedPaymentForReminders(payment);
+    setIsRemindersModalOpen(true);
   };
 
   const getStatusBadgeClass = (status: 'payé' | 'en retard' | 'impayé') => {
@@ -297,14 +307,29 @@ export default function RentTracking() {
                           📄 Quittance
                         </button>
                       ) : (
-                        <button
-                          type="button"
-                          className="rent-btn-action rent-btn-action--collect"
-                          onClick={() => handleEncaisser(p)}
-                          title="Encaisser le loyer"
-                        >
-                          💰 Encaisser
-                        </button>
+                        <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                          <button
+                            type="button"
+                            className="rent-btn-action rent-btn-action--collect"
+                            onClick={() => handleEncaisser(p)}
+                            title="Encaisser le loyer"
+                          >
+                            💰 Encaisser
+                          </button>
+                          <button
+                            type="button"
+                            className="rent-btn-action rent-btn-action--remind"
+                            onClick={() => handleOpenReminders(p)}
+                            title="Gérer les relances"
+                            style={{
+                              backgroundColor: 'var(--color-bg-page)',
+                              color: 'var(--color-text-primary)',
+                              border: '1px solid var(--color-border)',
+                            }}
+                          >
+                            🔔 Relances
+                          </button>
+                        </div>
                       )}
                     </div>
                   </td>
@@ -323,6 +348,15 @@ export default function RentTracking() {
         }}
         onSave={handlePaymentSaved}
         payment={selectedPaymentForForm}
+      />
+
+      <RemindersModal
+        isOpen={isRemindersModalOpen}
+        onClose={() => {
+          setIsRemindersModalOpen(false);
+          setSelectedPaymentForReminders(null);
+        }}
+        payment={selectedPaymentForReminders}
       />
     </div>
   );
