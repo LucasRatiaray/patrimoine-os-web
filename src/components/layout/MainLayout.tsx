@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useThemeStore } from '../../store/themeStore';
 import { useAuthStore } from '../../store/authStore';
 import { getUnreadConversationsCount } from '../../services/chatService';
+import { apiClient } from '../../services/apiClient';
+import TwoFactorModal from '../auth/TwoFactorModal';
 import './MainLayout.css';
 
 interface MainLayoutProps {
@@ -20,7 +22,8 @@ interface MainLayoutProps {
     | 'register-success'
     | 'login'
     | 'forgot-password'
-    | 'verify-email';
+    | 'verify-email'
+    | 'reset-password';
   onTabChange: (
     tab:
       | 'dashboard'
@@ -37,7 +40,8 @@ interface MainLayoutProps {
       | 'register-success'
       | 'login'
       | 'forgot-password'
-      | 'verify-email',
+      | 'verify-email'
+      | 'reset-password',
   ) => void;
   children: React.ReactNode;
 }
@@ -47,6 +51,7 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
   const { user, logout } = useAuthStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadChatCount, setUnreadChatCount] = useState(0);
+  const [isTwoFactorModalOpen, setIsTwoFactorModalOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -89,7 +94,15 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
     setSidebarOpen(false);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      const { refreshToken } = useAuthStore.getState();
+      await apiClient.post('/auth/logout', {
+        refreshToken: refreshToken || undefined,
+      });
+    } catch {
+      // Clear session locally even if network/backend request fails
+    }
     logout();
     onTabChange('login');
     if (window.location.pathname !== '/login') {
@@ -506,6 +519,34 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
               <span className="notification-badge" />
             </button>
 
+            {user && (
+              <button
+                onClick={() => setIsTwoFactorModalOpen(true)}
+                className="header-action-btn"
+                title={user.twoFactorEnabled ? '2FA Active (Google/Microsoft Authenticator)' : 'Activer la protection 2FA'}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: 'var(--font-size-xs)',
+                  fontWeight: 600,
+                  padding: '4px 10px',
+                  borderRadius: 'var(--radius-full)',
+                  backgroundColor: user.twoFactorEnabled
+                    ? 'var(--color-success-bg)'
+                    : 'var(--color-bg-page)',
+                  color: user.twoFactorEnabled
+                    ? 'var(--color-success)'
+                    : 'var(--color-text-secondary)',
+                  border: `1px solid ${user.twoFactorEnabled ? 'var(--color-success)' : 'var(--color-border)'}`,
+                  cursor: 'pointer',
+                }}
+              >
+                <span>🛡️</span>
+                <span>{user.twoFactorEnabled ? '2FA Active' : 'Sécurité 2FA'}</span>
+              </button>
+            )}
+
             <div className="header-divider" />
 
             {/* Sleek Theme Toggle Button */}
@@ -576,6 +617,23 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
           <span>Version 1.0.0 • Intégrations Twilio, DocuSign, Yousign, Leaflet ready</span>
         </footer>
       </div>
+
+      {user && (
+        <TwoFactorModal
+          isOpen={isTwoFactorModalOpen}
+          onClose={() => setIsTwoFactorModalOpen(false)}
+          user={user}
+          onStatusChange={(enabled) => {
+            const current = useAuthStore.getState().user;
+            if (current) {
+              useAuthStore.getState().setUser({
+                ...current,
+                twoFactorEnabled: enabled,
+              });
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

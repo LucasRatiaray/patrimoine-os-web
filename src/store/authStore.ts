@@ -9,6 +9,7 @@ interface AuthState {
   login: (user: User, accessToken: string, refreshToken: string) => void;
   logout: () => void;
   setAccessToken: (token: string) => void;
+  setUser: (user: User | null) => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -20,6 +21,7 @@ export const useAuthStore = create<AuthState>()(
       login: (user, accessToken, refreshToken) => set({ user, accessToken, refreshToken }),
       logout: () => set({ user: null, accessToken: null, refreshToken: null }),
       setAccessToken: (accessToken) => set({ accessToken }),
+      setUser: (user) => set({ user }),
     }),
     {
       name: 'auth-storage',

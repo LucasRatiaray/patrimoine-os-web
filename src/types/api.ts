@@ -38,6 +38,7 @@ export interface User {
   role: UserRole;
   status: UserStatus;
   isEmailVerified: boolean;
+  twoFactorEnabled?: boolean;
   lastLoginAt?: string;
   createdAt: string;
   updatedAt: string;

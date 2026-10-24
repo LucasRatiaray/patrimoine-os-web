@@ -99,12 +99,23 @@ export default function LoginPage({
   const { login } = useAuthStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ email?: string; password?: string; general?: string }>({});
+  const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [isTwoFactorStep, setIsTwoFactorStep] = useState(false);
+  const [errors, setErrors] = useState<{ email?: string; password?: string; twoFactorCode?: string; general?: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Validate form
   const validateForm = () => {
     const newErrors: typeof errors = {};
+
+    if (isTwoFactorStep) {
+      if (!twoFactorCode || twoFactorCode.length !== 6) {
+        newErrors.twoFactorCode = 'Veuillez saisir votre code à 6 chiffres.';
+      }
+      setErrors(newErrors);
+      return Object.keys(newErrors).length === 0;
+    }
+
     if (!email) {
       newErrors.email = "L'adresse e-mail est requise.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -128,13 +139,54 @@ export default function LoginPage({
 
     try {
       // Attempt backend login
-      const response = await apiClient.post<{
-        user: User;
-        accessToken: string;
-        refreshToken: string;
-      }>('/auth/login', { email, password });
+      const payload: { email: string; password: string; twoFactorCode?: string } = {
+        email,
+        password,
+      };
+      if (isTwoFactorStep && twoFactorCode) {
+        payload.twoFactorCode = twoFactorCode;
+      }
 
-      const { user, accessToken, refreshToken } = response.data;
+      const response = await apiClient.post<{
+        user?: User;
+        accessToken: string;
+        refreshToken?: string;
+      }>('/auth/login', payload);
+
+      const { accessToken, refreshToken } = response.data;
+      let user: User | null = response.data.user || null;
+
+      if (!user && accessToken) {
+        const meRes = await apiClient.get<{
+          id: string;
+          email: string;
+          firstName: string;
+          lastName: string;
+          role: string;
+          emailVerifiedAt: string | null;
+          twoFactorEnabled?: boolean;
+        }>('/auth/me', {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+
+        const me = meRes.data;
+        user = {
+          id: me.id,
+          email: me.email,
+          firstName: me.firstName,
+          lastName: me.lastName,
+          role: (me.role?.toUpperCase() || 'OWNER') as UserRole,
+          status: 'ACTIVE',
+          isEmailVerified: Boolean(me.emailVerifiedAt),
+          twoFactorEnabled: me.twoFactorEnabled ?? false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+      }
+
+      if (!user) {
+        throw new Error('Profil utilisateur introuvable.');
+      }
 
       if (user.status === 'SUSPENDED') {
         setErrors({ general: 'Ce compte est suspendu. Veuillez contacter un administrateur.' });
@@ -142,15 +194,32 @@ export default function LoginPage({
         return;
       }
 
-      login(user, accessToken, refreshToken);
+      login(user, accessToken, refreshToken || '');
       onLoginSuccess();
     } catch (err: unknown) {
+      const axiosError = err as {
+        response?: {
+          status?: number;
+          data?: { message?: string; code?: string };
+        };
+      };
+
+      if (
+        axiosError.response?.data?.code === 'TWO_FACTOR_REQUIRED' ||
+        axiosError.response?.data?.message?.includes('deux facteurs')
+      ) {
+        setIsTwoFactorStep(true);
+        setErrors({});
+        setIsSubmitting(false);
+        return;
+      }
+
       // Fallback to mock accounts if offline or backend is not running
       const mockUserMatch = MOCK_USERS.find(
         (u) => u.email === email && u.passwordHash === password,
       );
 
-      if (mockUserMatch) {
+      if (mockUserMatch && !axiosError.response) {
         if (mockUserMatch.user.status === 'SUSPENDED') {
           setErrors({ general: 'Ce compte est suspendu. Veuillez contacter un administrateur.' });
         } else {
@@ -158,9 +227,13 @@ export default function LoginPage({
           onLoginSuccess();
         }
       } else {
-        // If it was an API response error, read it
-        const axiosError = err as { response?: { data?: { message?: string } } };
-        if (axiosError.response?.data?.message) {
+        if (axiosError.response?.status === 423) {
+          setErrors({
+            general:
+              axiosError.response.data?.message ||
+              'Compte temporairement bloqué pendant 15 minutes suite à 5 tentatives infructueuses (Sécurité CNIL).',
+          });
+        } else if (axiosError.response?.data?.message) {
           setErrors({ general: axiosError.response.data.message });
         } else {
           setErrors({ general: 'Identifiants incorrects ou serveur indisponible.' });
@@ -176,62 +249,131 @@ export default function LoginPage({
       <Card className="login-card">
         <form onSubmit={handleLoginSubmit} noValidate>
           <div style={{ padding: 'var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg)' }}>
-            <h1 className="login-title">Connexion</h1>
-            <p className="login-subtitle">Connectez-vous à votre espace PatrimoineOS.</p>
+            <h1 className="login-title">
+              {isTwoFactorStep ? 'Double Authentification' : 'Connexion'}
+            </h1>
+            <p className="login-subtitle">
+              {isTwoFactorStep
+                ? 'Saisissez le code à 6 chiffres affiché sur votre application Google Authenticator ou Microsoft Authenticator.'
+                : 'Connectez-vous à votre espace PatrimoineOS.'}
+            </p>
 
             {errors.general && (
               <div className="login-error-alert" role="alert">
                 <span>⚠️ {errors.general}</span>
+                {(errors.general.includes('expiré') || errors.general.includes('verrouillé') || errors.general.includes('bloqué')) && (
+                  <button
+                    type="button"
+                    onClick={onNavigateToForgotPassword}
+                    style={{
+                      display: 'block',
+                      marginTop: 'var(--spacing-xs)',
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--color-brand)',
+                      textDecoration: 'underline',
+                      cursor: 'pointer',
+                      fontSize: 'var(--font-size-xs)',
+                      padding: 0,
+                      fontWeight: 600,
+                    }}
+                  >
+                    Demander la réinitialisation de mon mot de passe
+                  </button>
+                )}
               </div>
             )}
 
-            <div className="login-fields">
-              <Input
-                label="Adresse e-mail"
-                type="email"
-                placeholder="exemple@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                error={errors.email}
-                required
-              />
-
-              <div className="password-field-container">
+            {isTwoFactorStep ? (
+              <div className="login-fields">
                 <Input
-                  label="Mot de passe"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  error={errors.password}
+                  label="Code TOTP à 6 chiffres"
+                  type="text"
+                  placeholder="123456"
+                  maxLength={6}
+                  value={twoFactorCode}
+                  onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, ''))}
+                  error={errors.twoFactorCode}
+                  autoFocus
                   required
                 />
-                <button
-                  type="button"
-                  className="forgot-password-link"
-                  onClick={onNavigateToForgotPassword}
-                >
-                  Mot de passe oublié ?
-                </button>
               </div>
-            </div>
+            ) : (
+              <div className="login-fields">
+                <Input
+                  label="Adresse e-mail"
+                  type="email"
+                  placeholder="exemple@email.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  error={errors.email}
+                  required
+                />
+
+                <div className="password-field-container">
+                  <Input
+                    label="Mot de passe"
+                    type="password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    error={errors.password}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="forgot-password-link"
+                    onClick={onNavigateToForgotPassword}
+                  >
+                    Mot de passe oublié ?
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
-          <CardFooter style={{ borderTop: 'none', padding: 'var(--spacing-lg)' }}>
+          <CardFooter
+            style={{
+              borderTop: 'none',
+              padding: 'var(--spacing-lg)',
+              flexDirection: 'column',
+              gap: 'var(--spacing-sm)',
+            }}
+          >
             <Button
               type="submit"
               variant="primary"
               style={{ width: '100%' }}
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Connexion en cours...' : 'Se connecter'}
+              {isSubmitting
+                ? 'Vérification en cours...'
+                : isTwoFactorStep
+                  ? 'Vérifier le code et se connecter'
+                  : 'Se connecter'}
             </Button>
-            <div className="register-redirect">
-              Nouveau sur PatrimoineOS ?{' '}
-              <button type="button" className="inline-redirect-btn" onClick={onNavigateToRegister}>
-                Créer un compte
-              </button>
-            </div>
+
+            {isTwoFactorStep ? (
+              <Button
+                type="button"
+                variant="ghost"
+                style={{ width: '100%' }}
+                onClick={() => {
+                  setIsTwoFactorStep(false);
+                  setTwoFactorCode('');
+                  setErrors({});
+                }}
+              >
+                Retour aux identifiants
+              </Button>
+            ) : (
+              <div className="register-redirect">
+                Nouveau sur PatrimoineOS ?{' '}
+                <button type="button" className="inline-redirect-btn" onClick={onNavigateToRegister}>
+                  Créer un compte
+                </button>
+              </div>
+            )}
           </CardFooter>
         </form>
       </Card>

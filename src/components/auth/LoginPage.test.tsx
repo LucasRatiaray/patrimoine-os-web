@@ -126,4 +126,32 @@ describe('LoginPage Component', () => {
     expect(useAuthStore.getState().user?.role).toBe('OWNER');
     expect(useAuthStore.getState().user?.firstName).toBe('Jean');
   });
+
+  it('switches to 2FA step when backend returns TWO_FACTOR_REQUIRED', async () => {
+    vi.spyOn(apiClient, 'post').mockRejectedValue({
+      response: {
+        status: 401,
+        data: {
+          code: 'TWO_FACTOR_REQUIRED',
+          message: 'Code d’authentification à deux facteurs requis.',
+        },
+      },
+    });
+
+    render(<LoginPage {...defaultProps} />);
+
+    fireEvent.change(screen.getByLabelText(/Adresse e-mail/i), {
+      target: { value: 'teest123@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/Mot de passe/i), {
+      target: { value: 'MySecretPassword123!' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Se connecter$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Double Authentification/i })).toBeDefined();
+      expect(screen.getByPlaceholderText('123456')).toBeDefined();
+    });
+  });
 });
