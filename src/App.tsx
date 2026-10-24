@@ -6,6 +6,7 @@ import RegisterSuccessPage from './components/auth/RegisterSuccessPage';
 import LoginPage from './components/auth/LoginPage';
 import ForgotPasswordPage from './components/auth/ForgotPasswordPage';
 import EmailVerificationPage from './components/auth/EmailVerificationPage';
+import ResetPasswordPage from './components/auth/ResetPasswordPage';
 import OwnerDashboard from './components/dashboard/owner/OwnerDashboard';
 import PropertyList from './components/properties/PropertyList';
 import TenantList from './components/tenants/TenantList';
@@ -38,12 +39,18 @@ export default function App() {
     | 'register-success'
     | 'login'
     | 'forgot-password'
+    | 'reset-password'
     | 'verify-email' => {
     if (typeof window === 'undefined') return 'login';
     const path = window.location.pathname;
+    const search = new URLSearchParams(window.location.search);
     if (path === '/register') return 'register';
     if (path === '/register-success') return 'register-success';
-    if (path === '/forgot-password') return 'forgot-password';
+    if (path === '/forgot-password') {
+      if (search.get('token')) return 'reset-password';
+      return 'forgot-password';
+    }
+    if (path === '/reset-password') return 'reset-password';
     if (path === '/verify-email') return 'verify-email';
     if (path === '/design-system') return 'design-system';
     if (path === '/properties') return 'properties';
@@ -73,6 +80,7 @@ export default function App() {
     | 'register-success'
     | 'login'
     | 'forgot-password'
+    | 'reset-password'
     | 'verify-email'
   >(getInitialTab);
 
@@ -110,7 +118,8 @@ export default function App() {
         activeTab === 'login' ||
         activeTab === 'register' ||
         activeTab === 'register-success' ||
-        activeTab === 'forgot-password'
+        activeTab === 'forgot-password' ||
+        activeTab === 'reset-password'
       ) {
         setActiveTab('dashboard');
         if (window.location.pathname !== '/') {
@@ -129,7 +138,14 @@ export default function App() {
       } else if (path === '/register-success') {
         setActiveTab('register-success');
       } else if (path === '/forgot-password') {
-        setActiveTab('forgot-password');
+        const search = new URLSearchParams(window.location.search);
+        if (search.get('token')) {
+          setActiveTab('reset-password');
+        } else {
+          setActiveTab('forgot-password');
+        }
+      } else if (path === '/reset-password') {
+        setActiveTab('reset-password');
       } else if (path === '/verify-email') {
         setActiveTab('verify-email');
       } else if (path === '/design-system') {
@@ -177,6 +193,7 @@ export default function App() {
       | 'register-success'
       | 'login'
       | 'forgot-password'
+      | 'reset-password'
       | 'verify-email',
   ) => {
     setActiveTab(tab);
@@ -493,6 +510,11 @@ export default function App() {
         <ForgotPasswordPage onNavigateToLogin={() => handleTabChange('login')} />
       ) : activeTab === 'verify-email' ? (
         <EmailVerificationPage onNavigateToLogin={() => handleTabChange('login')} />
+      ) : activeTab === 'reset-password' ? (
+        <ResetPasswordPage
+          onNavigateToLogin={() => handleTabChange('login')}
+          onNavigateToForgotPassword={() => handleTabChange('forgot-password')}
+        />
       ) : activeTab === 'login' ? (
         <LoginPage
           onLoginSuccess={() => handleTabChange('dashboard')}
