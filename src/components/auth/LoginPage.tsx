@@ -97,6 +97,8 @@ export default function LoginPage({
   onNavigateToForgotPassword,
 }: LoginPageProps) {
   const { login } = useAuthStore();
+  const [loginMode, setLoginMode] = useState<'password' | 'magic-link'>('password');
+  const [magicLinkSent, setMagicLinkSent] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [twoFactorCode, setTwoFactorCode] = useState('');
@@ -111,6 +113,16 @@ export default function LoginPage({
     if (isTwoFactorStep) {
       if (!twoFactorCode || twoFactorCode.length !== 6) {
         newErrors.twoFactorCode = 'Veuillez saisir votre code à 6 chiffres.';
+      }
+      setErrors(newErrors);
+      return Object.keys(newErrors).length === 0;
+    }
+
+    if (loginMode === 'magic-link') {
+      if (!email) {
+        newErrors.email = "L'adresse e-mail est requise.";
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        newErrors.email = "L'adresse e-mail n'est pas valide.";
       }
       setErrors(newErrors);
       return Object.keys(newErrors).length === 0;
@@ -136,6 +148,26 @@ export default function LoginPage({
 
     setIsSubmitting(true);
     setErrors({});
+
+    if (loginMode === 'magic-link') {
+      try {
+        await apiClient.post('/auth/magic-link/request', { email });
+        setMagicLinkSent(true);
+      } catch (err: unknown) {
+        const axiosError = err as {
+          response?: { data?: { message?: string } };
+        };
+        if (axiosError.response?.data?.message) {
+          setErrors({ general: axiosError.response.data.message });
+        } else {
+          // Offline / demo fallback
+          setMagicLinkSent(true);
+        }
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
 
     try {
       // Attempt backend login
@@ -255,8 +287,39 @@ export default function LoginPage({
             <p className="login-subtitle">
               {isTwoFactorStep
                 ? 'Saisissez le code à 6 chiffres affiché sur votre application Google Authenticator ou Microsoft Authenticator.'
-                : 'Connectez-vous à votre espace PatrimoineOS.'}
+                : loginMode === 'magic-link'
+                  ? 'Recevez un lien de connexion instantané par e-mail, sans mot de passe.'
+                  : 'Connectez-vous à votre espace PatrimoineOS.'}
             </p>
+
+            {!isTwoFactorStep && (
+              <div className="login-mode-tabs" role="tablist" aria-label="Mode de connexion">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={loginMode === 'password'}
+                  className={`login-mode-tab ${loginMode === 'password' ? 'active' : ''}`}
+                  onClick={() => {
+                    setLoginMode('password');
+                    setErrors({});
+                  }}
+                >
+                  🔑 Mot de passe
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={loginMode === 'magic-link'}
+                  className={`login-mode-tab ${loginMode === 'magic-link' ? 'active' : ''}`}
+                  onClick={() => {
+                    setLoginMode('magic-link');
+                    setErrors({});
+                  }}
+                >
+                  ✨ Lien magique
+                </button>
+              </div>
+            )}
 
             {errors.general && (
               <div className="login-error-alert" role="alert">
@@ -298,6 +361,61 @@ export default function LoginPage({
                   required
                 />
               </div>
+            ) : loginMode === 'magic-link' ? (
+              magicLinkSent ? (
+                <div className="magic-link-sent-card">
+                  <div className="magic-link-sent-icon" aria-hidden="true">
+                    ✨
+                  </div>
+                  <h3 className="magic-link-sent-title">Lien magique envoyé !</h3>
+                  <p className="magic-link-sent-desc">
+                    Un e-mail contenant votre lien de connexion sécurisé a été expédié à{' '}
+                    <strong>{email}</strong>. Cliquez dessus pour vous connecter immédiatement.
+                  </p>
+                  <p
+                    style={{
+                      margin: 'var(--spacing-xs) 0 0 0',
+                      fontSize: 'var(--font-size-xs)',
+                      color: 'var(--color-text-muted)',
+                      fontStyle: 'italic',
+                    }}
+                  >
+                    💡 En local, retrouvez cet e-mail dans{' '}
+                    <a
+                      href="http://localhost:8026"
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ color: 'var(--color-brand)', textDecoration: 'underline' }}
+                    >
+                      Mailpit (port 8026)
+                    </a>.
+                  </p>
+                </div>
+              ) : (
+                <div className="login-fields">
+                  <Input
+                    label="Adresse e-mail"
+                    type="email"
+                    placeholder="exemple@email.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    error={errors.email}
+                    required
+                    autoFocus
+                  />
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 'var(--font-size-xs)',
+                      color: 'var(--color-text-secondary)',
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    Nous vous enverrons un lien à usage unique valable 15 minutes. Aucun mot de
+                    passe nécessaire.
+                  </p>
+                </div>
+              )
             ) : (
               <div className="login-fields">
                 <Input
@@ -340,18 +458,45 @@ export default function LoginPage({
               gap: 'var(--spacing-sm)',
             }}
           >
-            <Button
-              type="submit"
-              variant="primary"
-              style={{ width: '100%' }}
-              disabled={isSubmitting}
-            >
-              {isSubmitting
-                ? 'Vérification en cours...'
-                : isTwoFactorStep
-                  ? 'Vérifier le code et se connecter'
-                  : 'Se connecter'}
-            </Button>
+            {loginMode === 'magic-link' && magicLinkSent ? (
+              <>
+                <Button
+                  type="button"
+                  variant="primary"
+                  style={{ width: '100%' }}
+                  disabled={isSubmitting}
+                  onClick={handleLoginSubmit}
+                >
+                  {isSubmitting ? 'Envoi en cours...' : 'Renvoyer le lien magique'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  style={{ width: '100%' }}
+                  onClick={() => {
+                    setMagicLinkSent(false);
+                    setErrors({});
+                  }}
+                >
+                  Utiliser une autre adresse e-mail
+                </Button>
+              </>
+            ) : (
+              <Button
+                type="submit"
+                variant="primary"
+                style={{ width: '100%' }}
+                disabled={isSubmitting}
+              >
+                {isSubmitting
+                  ? 'Vérification en cours...'
+                  : isTwoFactorStep
+                    ? 'Vérifier le code et se connecter'
+                    : loginMode === 'magic-link'
+                      ? 'Envoyer mon lien magique ✨'
+                      : 'Se connecter'}
+              </Button>
+            )}
 
             {isTwoFactorStep ? (
               <Button

@@ -7,6 +7,7 @@ import LoginPage from './components/auth/LoginPage';
 import ForgotPasswordPage from './components/auth/ForgotPasswordPage';
 import EmailVerificationPage from './components/auth/EmailVerificationPage';
 import ResetPasswordPage from './components/auth/ResetPasswordPage';
+import MagicLinkPage from './components/auth/MagicLinkPage';
 import OwnerDashboard from './components/dashboard/owner/OwnerDashboard';
 import PropertyList from './components/properties/PropertyList';
 import TenantList from './components/tenants/TenantList';
@@ -43,6 +44,7 @@ export default function App() {
     | 'forgot-password'
     | 'reset-password'
     | 'verify-email'
+    | 'magic-link'
     | 'cgu'
     | 'cgv'
     | 'privacy'
@@ -56,6 +58,7 @@ export default function App() {
     if (path === '/contact') return 'contact';
     if (path === '/register') return 'register';
     if (path === '/register-success') return 'register-success';
+    if (path === '/magic-link') return 'magic-link';
     if (path === '/forgot-password') {
       if (search.get('token')) return 'reset-password';
       return 'forgot-password';
@@ -92,6 +95,7 @@ export default function App() {
     | 'forgot-password'
     | 'reset-password'
     | 'verify-email'
+    | 'magic-link'
     | 'cgu'
     | 'cgv'
     | 'privacy'
@@ -133,7 +137,8 @@ export default function App() {
         activeTab === 'register' ||
         activeTab === 'register-success' ||
         activeTab === 'forgot-password' ||
-        activeTab === 'reset-password'
+        activeTab === 'reset-password' ||
+        activeTab === 'magic-link'
       ) {
         setActiveTab('dashboard');
         if (window.location.pathname !== '/') {
@@ -160,6 +165,8 @@ export default function App() {
         }
       } else if (path === '/reset-password') {
         setActiveTab('reset-password');
+      } else if (path === '/magic-link') {
+        setActiveTab('magic-link');
       } else if (path === '/verify-email') {
         setActiveTab('verify-email');
       } else if (path === '/design-system') {
@@ -217,6 +224,7 @@ export default function App() {
       | 'forgot-password'
       | 'reset-password'
       | 'verify-email'
+      | 'magic-link'
       | 'cgu'
       | 'cgv'
       | 'privacy'
@@ -541,6 +549,11 @@ export default function App() {
         <ResetPasswordPage
           onNavigateToLogin={() => handleTabChange('login')}
           onNavigateToForgotPassword={() => handleTabChange('forgot-password')}
+        />
+      ) : activeTab === 'magic-link' ? (
+        <MagicLinkPage
+          onLoginSuccess={() => handleTabChange('dashboard')}
+          onNavigateToLogin={() => handleTabChange('login')}
         />
       ) : activeTab === 'login' ? (
         <LoginPage

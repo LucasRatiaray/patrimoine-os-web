@@ -154,4 +154,40 @@ describe('LoginPage Component', () => {
       expect(screen.getByPlaceholderText('123456')).toBeDefined();
     });
   });
+
+  it('switches to magic link tab and shows magic link request form', () => {
+    render(<LoginPage {...defaultProps} />);
+
+    const magicTab = screen.getByRole('tab', { name: /Lien magique/i });
+    fireEvent.click(magicTab);
+
+    expect(screen.getByRole('button', { name: /Envoyer mon lien magique/i })).toBeDefined();
+    expect(screen.queryByLabelText(/Mot de passe/i)).toBeNull();
+  });
+
+  it('requests magic link and displays sent confirmation card', async () => {
+    const mockPost = vi.spyOn(apiClient, 'post').mockResolvedValueOnce({
+      data: { message: 'Lien magique envoyé' },
+    });
+
+    render(<LoginPage {...defaultProps} />);
+
+    // Switch to magic link mode
+    fireEvent.click(screen.getByRole('tab', { name: /Lien magique/i }));
+
+    const emailInput = screen.getByLabelText(/Adresse e-mail/i);
+    fireEvent.change(emailInput, { target: { value: 'magicuser@example.com' } });
+
+    const sendBtn = screen.getByRole('button', { name: /Envoyer mon lien magique/i });
+    fireEvent.click(sendBtn);
+
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenCalledWith('/auth/magic-link/request', {
+        email: 'magicuser@example.com',
+      });
+      expect(screen.getByRole('heading', { name: /Lien magique envoyé !/i })).toBeDefined();
+      expect(screen.getByText(/magicuser@example\.com/i)).toBeDefined();
+    });
+  });
 });
+
