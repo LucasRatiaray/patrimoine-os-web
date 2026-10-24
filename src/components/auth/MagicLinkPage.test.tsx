@@ -21,9 +21,10 @@ describe('MagicLinkPage Component', () => {
   });
 
   it('displays missing link message when no token is in URL', async () => {
-    // URL without ?token=
-    delete (window as unknown as { location: unknown }).location;
-    window.location = new URL('http://localhost:5173/magic-link') as unknown as Location;
+    Object.defineProperty(window, 'location', {
+      value: { ...window.location, search: '' },
+      writable: true,
+    });
 
     render(<MagicLinkPage {...defaultProps} />);
 
@@ -34,8 +35,10 @@ describe('MagicLinkPage Component', () => {
   });
 
   it('automatically verifies token and logs user in on mount', async () => {
-    delete (window as unknown as { location: unknown }).location;
-    window.location = new URL('http://localhost:5173/magic-link?token=valid_test_token') as unknown as Location;
+    Object.defineProperty(window, 'location', {
+      value: { ...window.location, search: '?token=valid_test_token' },
+      writable: true,
+    });
 
     const mockPost = vi.spyOn(apiClient, 'post').mockResolvedValueOnce({
       data: {
@@ -76,8 +79,10 @@ describe('MagicLinkPage Component', () => {
   });
 
   it('displays error state when token verification fails', async () => {
-    delete (window as unknown as { location: unknown }).location;
-    window.location = new URL('http://localhost:5173/magic-link?token=expired_token') as unknown as Location;
+    Object.defineProperty(window, 'location', {
+      value: { ...window.location, search: '?token=expired_token' },
+      writable: true,
+    });
 
     vi.spyOn(apiClient, 'post').mockRejectedValueOnce({
       response: {
@@ -97,8 +102,10 @@ describe('MagicLinkPage Component', () => {
   });
 
   it('prompts for 2FA TOTP code when user has two-factor enabled', async () => {
-    delete (window as unknown as { location: unknown }).location;
-    window.location = new URL('http://localhost:5173/magic-link?token=valid_token_with_2fa') as unknown as Location;
+    Object.defineProperty(window, 'location', {
+      value: { ...window.location, search: '?token=valid_token_with_2fa' },
+      writable: true,
+    });
 
     // First call prompts 2FA
     const mockPost = vi.spyOn(apiClient, 'post').mockRejectedValueOnce({
@@ -152,8 +159,10 @@ describe('MagicLinkPage Component', () => {
   });
 
   it('calls onNavigateToLogin when clicking back button', async () => {
-    delete (window as unknown as { location: unknown }).location;
-    window.location = new URL('http://localhost:5173/magic-link') as unknown as Location;
+    Object.defineProperty(window, 'location', {
+      value: { ...window.location, search: '' },
+      writable: true,
+    });
 
     const onNavigateToLogin = vi.fn();
     render(<MagicLinkPage {...defaultProps} onNavigateToLogin={onNavigateToLogin} />);
@@ -164,3 +173,4 @@ describe('MagicLinkPage Component', () => {
     expect(onNavigateToLogin).toHaveBeenCalledOnce();
   });
 });
+

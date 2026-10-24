@@ -4,7 +4,7 @@ import { apiClient } from '../../services/apiClient';
 import { Card, CardFooter } from '../ui/Card';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
-import type { User } from '../../types/api';
+import type { User, UserRole } from '../../types/api';
 import './LoginPage.css';
 
 interface LoginPageProps {
