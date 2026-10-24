@@ -17,6 +17,8 @@ import ReceiptsPortal from './components/dashboard/tenant/ReceiptsPortal';
 import IncidentPortal from './components/dashboard/tenant/IncidentPortal';
 import ChatPortal from './components/dashboard/tenant/ChatPortal';
 import CandidatePortal from './components/dashboard/tenant/CandidatePortal';
+import LegalPages from './components/legal/LegalPages';
+import CookieBanner from './components/legal/CookieBanner';
 import { useThemeStore } from './store/themeStore';
 import { useAuthStore } from './store/authStore';
 
@@ -40,10 +42,18 @@ export default function App() {
     | 'login'
     | 'forgot-password'
     | 'reset-password'
-    | 'verify-email' => {
+    | 'verify-email'
+    | 'cgu'
+    | 'cgv'
+    | 'privacy'
+    | 'contact' => {
     if (typeof window === 'undefined') return 'login';
     const path = window.location.pathname;
     const search = new URLSearchParams(window.location.search);
+    if (path === '/cgu') return 'cgu';
+    if (path === '/cgv') return 'cgv';
+    if (path === '/privacy' || path === '/confidentialite') return 'privacy';
+    if (path === '/contact') return 'contact';
     if (path === '/register') return 'register';
     if (path === '/register-success') return 'register-success';
     if (path === '/forgot-password') {
@@ -82,6 +92,10 @@ export default function App() {
     | 'forgot-password'
     | 'reset-password'
     | 'verify-email'
+    | 'cgu'
+    | 'cgv'
+    | 'privacy'
+    | 'contact'
   >(getInitialTab);
 
   const [propertiesPresetFilter, setPropertiesPresetFilter] = useState<
@@ -168,6 +182,14 @@ export default function App() {
         setActiveTab('candidate');
       } else if (path === '/login') {
         setActiveTab('login');
+      } else if (path === '/cgu') {
+        setActiveTab('cgu');
+      } else if (path === '/cgv') {
+        setActiveTab('cgv');
+      } else if (path === '/privacy' || path === '/confidentialite') {
+        setActiveTab('privacy');
+      } else if (path === '/contact') {
+        setActiveTab('contact');
       } else {
         setActiveTab('dashboard');
       }
@@ -194,7 +216,11 @@ export default function App() {
       | 'login'
       | 'forgot-password'
       | 'reset-password'
-      | 'verify-email',
+      | 'verify-email'
+      | 'cgu'
+      | 'cgv'
+      | 'privacy'
+      | 'contact',
   ) => {
     setActiveTab(tab);
     const newPath = tab === 'dashboard' ? '/' : `/${tab}`;
@@ -490,7 +516,8 @@ export default function App() {
   };
 
   return (
-    <MainLayout activeTab={activeTab} onTabChange={handleTabChange}>
+    <>
+      <MainLayout activeTab={activeTab} onTabChange={handleTabChange}>
       {activeTab === 'design-system' ? (
         <DesignSystemShowcase />
       ) : activeTab === 'register' ? (
@@ -520,6 +547,11 @@ export default function App() {
           onLoginSuccess={() => handleTabChange('dashboard')}
           onNavigateToRegister={() => handleTabChange('register')}
           onNavigateToForgotPassword={() => handleTabChange('forgot-password')}
+        />
+      ) : activeTab === 'cgu' || activeTab === 'cgv' || activeTab === 'privacy' || activeTab === 'contact' ? (
+        <LegalPages
+          initialTab={activeTab}
+          onBack={() => handleTabChange(user ? 'dashboard' : 'login')}
         />
       ) : activeTab === 'properties' ? (
         <PropertyList
@@ -971,5 +1003,7 @@ export default function App() {
         </div>
       )}
     </MainLayout>
+    <CookieBanner />
+    </>
   );
 }

@@ -4,6 +4,8 @@ import { useAuthStore } from '../../store/authStore';
 import { getUnreadConversationsCount } from '../../services/chatService';
 import { apiClient } from '../../services/apiClient';
 import TwoFactorModal from '../auth/TwoFactorModal';
+import RgpdModal from '../legal/RgpdModal';
+import { openCookieSettings } from '../legal/CookieBanner';
 import './MainLayout.css';
 
 interface MainLayoutProps {
@@ -23,7 +25,11 @@ interface MainLayoutProps {
     | 'login'
     | 'forgot-password'
     | 'verify-email'
-    | 'reset-password';
+    | 'reset-password'
+    | 'cgu'
+    | 'cgv'
+    | 'privacy'
+    | 'contact';
   onTabChange: (
     tab:
       | 'dashboard'
@@ -41,7 +47,11 @@ interface MainLayoutProps {
       | 'login'
       | 'forgot-password'
       | 'verify-email'
-      | 'reset-password',
+      | 'reset-password'
+      | 'cgu'
+      | 'cgv'
+      | 'privacy'
+      | 'contact',
   ) => void;
   children: React.ReactNode;
 }
@@ -52,6 +62,7 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const [isTwoFactorModalOpen, setIsTwoFactorModalOpen] = useState(false);
+  const [isRgpdModalOpen, setIsRgpdModalOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -520,31 +531,55 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
             </button>
 
             {user && (
-              <button
-                onClick={() => setIsTwoFactorModalOpen(true)}
-                className="header-action-btn"
-                title={user.twoFactorEnabled ? '2FA Active (Google/Microsoft Authenticator)' : 'Activer la protection 2FA'}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontSize: 'var(--font-size-xs)',
-                  fontWeight: 600,
-                  padding: '4px 10px',
-                  borderRadius: 'var(--radius-full)',
-                  backgroundColor: user.twoFactorEnabled
-                    ? 'var(--color-success-bg)'
-                    : 'var(--color-bg-page)',
-                  color: user.twoFactorEnabled
-                    ? 'var(--color-success)'
-                    : 'var(--color-text-secondary)',
-                  border: `1px solid ${user.twoFactorEnabled ? 'var(--color-success)' : 'var(--color-border)'}`,
-                  cursor: 'pointer',
-                }}
-              >
-                <span>🛡️</span>
-                <span>{user.twoFactorEnabled ? '2FA Active' : 'Sécurité 2FA'}</span>
-              </button>
+              <>
+                <button
+                  onClick={() => setIsTwoFactorModalOpen(true)}
+                  className="header-action-btn"
+                  title={user.twoFactorEnabled ? '2FA Active (Google/Microsoft Authenticator)' : 'Activer la protection 2FA'}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: 'var(--font-size-xs)',
+                    fontWeight: 600,
+                    padding: '4px 10px',
+                    borderRadius: 'var(--radius-full)',
+                    backgroundColor: user.twoFactorEnabled
+                      ? 'var(--color-success-bg)'
+                      : 'var(--color-bg-page)',
+                    color: user.twoFactorEnabled
+                      ? 'var(--color-success)'
+                      : 'var(--color-text-secondary)',
+                    border: `1px solid ${user.twoFactorEnabled ? 'var(--color-success)' : 'var(--color-border)'}`,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span>🛡️</span>
+                  <span>{user.twoFactorEnabled ? '2FA Active' : 'Sécurité 2FA'}</span>
+                </button>
+
+                <button
+                  onClick={() => setIsRgpdModalOpen(true)}
+                  className="header-action-btn"
+                  title="Gestion des données personnelles et droits RGPD"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: 'var(--font-size-xs)',
+                    fontWeight: 600,
+                    padding: '4px 10px',
+                    borderRadius: 'var(--radius-full)',
+                    backgroundColor: 'var(--color-bg-page)',
+                    color: 'var(--color-text-secondary)',
+                    border: '1px solid var(--color-border)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span>📁</span>
+                  <span>Mes Données RGPD</span>
+                </button>
+              </>
             )}
 
             <div className="header-divider" />
@@ -607,32 +642,79 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '12px',
             fontSize: 'var(--font-size-xs)',
             color: 'var(--color-text-muted)',
             transition:
               'background-color var(--transition-normal), border-color var(--transition-normal)',
           }}
         >
-          <span>Gestion des Biens © 2026</span>
-          <span>Version 1.0.0 • Intégrations Twilio, DocuSign, Yousign, Leaflet ready</span>
+          <div style={{ display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <span>Gestion des Biens © 2026</span>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => onTabChange('cgu')}
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0, font: 'inherit' }}
+            >
+              CGU
+            </button>
+            <button
+              type="button"
+              onClick={() => onTabChange('cgv')}
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0, font: 'inherit' }}
+            >
+              CGV
+            </button>
+            <button
+              type="button"
+              onClick={() => onTabChange('privacy')}
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0, font: 'inherit' }}
+            >
+              Confidentialité & RGPD
+            </button>
+            <button
+              type="button"
+              onClick={() => onTabChange('contact')}
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0, font: 'inherit' }}
+            >
+              Contact & DPO
+            </button>
+            <button
+              type="button"
+              onClick={openCookieSettings}
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0, font: 'inherit' }}
+            >
+              Gestion des cookies
+            </button>
+          </div>
+          <span>Conforme CNIL • RGPD 2026</span>
         </footer>
       </div>
 
       {user && (
-        <TwoFactorModal
-          isOpen={isTwoFactorModalOpen}
-          onClose={() => setIsTwoFactorModalOpen(false)}
-          user={user}
-          onStatusChange={(enabled) => {
-            const current = useAuthStore.getState().user;
-            if (current) {
-              useAuthStore.getState().setUser({
-                ...current,
-                twoFactorEnabled: enabled,
-              });
-            }
-          }}
-        />
+        <>
+          <TwoFactorModal
+            isOpen={isTwoFactorModalOpen}
+            onClose={() => setIsTwoFactorModalOpen(false)}
+            user={user}
+            onStatusChange={(enabled) => {
+              const current = useAuthStore.getState().user;
+              if (current) {
+                useAuthStore.getState().setUser({
+                  ...current,
+                  twoFactorEnabled: enabled,
+                });
+              }
+            }}
+          />
+          <RgpdModal
+            isOpen={isRgpdModalOpen}
+            onClose={() => setIsRgpdModalOpen(false)}
+            user={user}
+          />
+        </>
       )}
     </div>
   );
