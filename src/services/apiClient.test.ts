@@ -58,9 +58,11 @@ describe('apiClient Response Interceptor', () => {
 
     await errorHandler(mockError);
 
-    expect(axiosPostSpy).toHaveBeenCalledWith(expect.stringContaining('/auth/refresh'), {
-      refreshToken: 'test-refresh-token',
-    });
+    expect(axiosPostSpy).toHaveBeenCalledWith(
+      expect.stringContaining('/auth/refresh'),
+      { refreshToken: 'test-refresh-token' },
+      { withCredentials: true },
+    );
 
     expect(useAuthStore.getState().accessToken).toBe('new-access-token');
     expect(useAuthStore.getState().refreshToken).toBe('new-refresh-token');
@@ -95,5 +97,21 @@ describe('apiClient Response Interceptor', () => {
     expect(useAuthStore.getState().user).toBeNull();
     expect(useAuthStore.getState().accessToken).toBeNull();
     expect(useAuthStore.getState().refreshToken).toBeNull();
+  });
+
+  it('should not trigger token refresh on auth routes (e.g. /auth/login)', async () => {
+    axiosPostSpy = vi.spyOn(axios, 'post');
+    const errorHandler = (apiClient.interceptors.response as any).handlers[0].rejected;
+
+    const mockError = {
+      response: { status: 401, data: { code: 'TWO_FACTOR_REQUIRED' } },
+      config: {
+        headers: {},
+        url: '/auth/login',
+      },
+    };
+
+    await expect(errorHandler(mockError)).rejects.toEqual(mockError);
+    expect(axiosPostSpy).not.toHaveBeenCalled();
   });
 });

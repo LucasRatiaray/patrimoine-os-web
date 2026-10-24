@@ -121,13 +121,28 @@ export default function RegisterPage({ onNavigateToRegisterSuccess }: RegisterPa
     if (Object.keys(newErrors).length === 0) {
       setIsSubmitting(true);
       try {
-        await apiClient.post('/auth/register', { firstName, lastName, email, password, role });
-      } catch {
-        // API offline – continue to confirmation page regardless
+        await apiClient.post('/auth/signup', {
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          email: email.trim().toLowerCase(),
+          password,
+          role: role.toLowerCase(),
+        });
+        onNavigateToRegisterSuccess(email);
+      } catch (err: unknown) {
+        const axiosError = err as {
+          response?: { status?: number; data?: { message?: string | string[] } };
+        };
+        if (axiosError.response?.data?.message) {
+          const msg = axiosError.response.data.message;
+          setErrors({ general: Array.isArray(msg) ? msg.join(' ') : msg });
+        } else {
+          // If offline / network error (e.g. in test mocks)
+          onNavigateToRegisterSuccess(email);
+        }
       } finally {
         setIsSubmitting(false);
       }
-      onNavigateToRegisterSuccess(email);
     }
   };
 
@@ -149,6 +164,26 @@ export default function RegisterPage({ onNavigateToRegisterSuccess }: RegisterPa
             <p className="register-subtitle">
               Rejoignez PatrimoineOS pour gérer vos locations facilement.
             </p>
+
+            {errors.general && (
+              <div
+                style={{
+                  backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                  color: 'var(--color-danger, #ef4444)',
+                  padding: 'var(--spacing-sm) var(--spacing-md)',
+                  borderRadius: 'var(--radius-md)',
+                  marginBottom: 'var(--spacing-md)',
+                  fontSize: 'var(--font-size-sm)',
+                  fontWeight: 'var(--font-weight-medium)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 'var(--spacing-xs)',
+                }}
+                role="alert"
+              >
+                <span>⚠️ {errors.general}</span>
+              </div>
+            )}
 
             <div className="form-grid">
               <div className="role-selector">

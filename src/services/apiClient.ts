@@ -1,10 +1,11 @@
 import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '../store/authStore';
 
-const API_URL = (import.meta.env.VITE_API_URL as string) || 'http://localhost:3000';
+const API_URL = (import.meta.env.VITE_API_URL as string) || 'http://localhost:3000/api/v1';
 
 export const apiClient = axios.create({
   baseURL: API_URL,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -43,7 +44,20 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
 
-    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
+    const isAuthRoute =
+      originalRequest?.url?.includes('/auth/login') ||
+      originalRequest?.url?.includes('/auth/refresh') ||
+      originalRequest?.url?.includes('/auth/signup') ||
+      originalRequest?.url?.includes('/auth/forgot-password') ||
+      originalRequest?.url?.includes('/auth/reset-password') ||
+      originalRequest?.url?.includes('/auth/verify-email');
+
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !isAuthRoute
+    ) {
       if (isRefreshing) {
         return new Promise<string>((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -62,19 +76,15 @@ apiClient.interceptors.response.use(
 
       const { refreshToken, logout, setAccessToken } = useAuthStore.getState();
 
-      if (!refreshToken) {
-        logout();
-        return Promise.reject(error);
-      }
-
       try {
         const response = await axios.post<{ accessToken: string; refreshToken?: string }>(
           `${API_URL}/auth/refresh`,
-          { refreshToken },
+          { refreshToken: refreshToken || undefined },
+          { withCredentials: true },
         );
 
         const newAccessToken = response.data.accessToken;
-        const newRefreshToken = response.data.refreshToken || refreshToken;
+        const newRefreshToken = response.data.refreshToken || refreshToken || null;
 
         setAccessToken(newAccessToken);
         useAuthStore.setState({ refreshToken: newRefreshToken });
