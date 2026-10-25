@@ -20,6 +20,8 @@ import ChatPortal from './components/dashboard/tenant/ChatPortal';
 import CandidatePortal from './components/dashboard/tenant/CandidatePortal';
 import LegalPages from './components/legal/LegalPages';
 import CookieBanner from './components/legal/CookieBanner';
+import ErrorBoundary from './components/common/ErrorBoundary';
+import { analytics } from './services/analyticsService';
 import { useThemeStore } from './store/themeStore';
 import { useAuthStore } from './store/authStore';
 
@@ -111,6 +113,10 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    analytics.trackPageView(`/${activeTab}`);
+  }, [activeTab]);
 
   // Protect pages / handle login & logout automatic redirects
   useEffect(() => {
@@ -524,7 +530,7 @@ export default function App() {
   };
 
   return (
-    <>
+    <ErrorBoundary>
       <MainLayout activeTab={activeTab} onTabChange={handleTabChange}>
       {activeTab === 'design-system' ? (
         <DesignSystemShowcase />
@@ -1017,6 +1023,6 @@ export default function App() {
       )}
     </MainLayout>
     <CookieBanner />
-    </>
+    </ErrorBoundary>
   );
 }
