@@ -3,6 +3,7 @@ import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { fetchReminders, createReminder, updateReminderStatus } from '../../services/rentService';
 import { generateMiseEnDemeurePDF } from '../../services/pdfGenerator';
+import { useAuthStore } from '../../store/authStore';
 import { getApiErrorMessage } from '../../services/apiError';
 import type { ReminderStatus, ReminderType, RentPayment, RentReminder } from '../../types/rent';
 import './RemindersModal.css';
@@ -14,6 +15,7 @@ interface RemindersModalProps {
 }
 
 export default function RemindersModal({ isOpen, onClose, payment }: RemindersModalProps) {
+  const user = useAuthStore((state) => state.user);
   const [reminders, setReminders] = useState<RentReminder[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -81,7 +83,10 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
 
   const handleDownloadDemand = (reminder: RentReminder) => {
     if (!payment) return;
-    generateMiseEnDemeurePDF(payment, reminder.date);
+    generateMiseEnDemeurePDF(payment, reminder.date, {
+      name: user ? `${user.firstName} ${user.lastName}` : '',
+      email: user?.email ?? '',
+    });
   };
 
   const getTypeLabel = (t: ReminderType) => {

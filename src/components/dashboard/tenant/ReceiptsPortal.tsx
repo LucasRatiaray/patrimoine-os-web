@@ -1,9 +1,15 @@
 import { useState, useEffect } from 'react';
 import type { User } from '../../../types/api';
 import type { RentPayment, RentStatus } from '../../../types/rent';
-import { MOCK_TENANTS } from '../../../mocks/tenantPortalDemoData';
-import { MOCK_RENTS } from '../../../mocks/tenantPortalDemoData';
-import { generateQuittancePDF } from '../../../services/pdfGenerator';
+import { generateQuittancePDF, type Landlord } from '../../../services/pdfGenerator';
+import { fetchRents } from '../../../services/rentService';
+import {
+  fetchMyRents,
+  fetchPortalOverview,
+  landlordOf,
+} from '../../../services/tenantPortalService';
+import { getApiErrorMessage } from '../../../services/apiError';
+import type { PortalLease } from '../../../types/tenantPortal';
 import './ReceiptsPortal.css';
 
 interface ReceiptsPortalProps {
@@ -16,29 +22,48 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
   const [statusFilter, setStatusFilter] = useState<'all' | RentStatus>('all');
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (user.role === 'TENANT') {
-      // Load rents only for this tenant
-      const currentTenant =
-        MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) ||
-        MOCK_TENANTS[0];
+  const [leases, setLeases] = useState<PortalLease[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const isTenant = user.role === 'TENANT';
 
-      if (currentTenant) {
-        const tenantRents = MOCK_RENTS.filter((r) => r.tenantId === currentTenant.id);
-        tenantRents.sort((a, b) => b.dueDate.localeCompare(a.dueDate));
-        setRents(tenantRents);
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = async () => {
+      setLoading(true);
+      try {
+        // Le locataire voit ses échéances ; le propriétaire, celles de ses baux.
+        if (isTenant) {
+          const [overview, myRents] = await Promise.all([fetchPortalOverview(), fetchMyRents()]);
+          if (cancelled) return;
+          setLeases(overview.leases);
+          setRents(myRents);
+        } else {
+          const ownerRents = await fetchRents({ sortOrder: 'desc' });
+          if (cancelled) return;
+          setRents(ownerRents);
+        }
+        setError(null);
+      } catch (err) {
+        if (!cancelled) setError(getApiErrorMessage(err, 'Impossible de charger les quittances.'));
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    } else {
-      // Owner or Admin sees all rents
-      const allRents = [...MOCK_RENTS];
-      allRents.sort((a, b) => b.dueDate.localeCompare(a.dueDate));
-      setRents(allRents);
-    }
-    setLoading(false);
-  }, [user]);
+    };
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [isTenant]);
+
+  const landlordFor = (rent: RentPayment): Landlord =>
+    isTenant
+      ? landlordOf(rent, leases)
+      : { name: `${user.firstName} ${user.lastName}`, email: user.email };
 
   const handleDownloadReceipt = (rent: RentPayment) => {
-    generateQuittancePDF(rent);
+    generateQuittancePDF(rent, landlordFor(rent));
   };
 
   const getStatusBadgeClass = (status: RentStatus) => {
@@ -108,6 +133,12 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
             : "Consultez et téléchargez les quittances de loyer de l'ensemble de vos locataires."}
         </p>
       </div>
+
+      {error && (
+        <div className="receipts-error-banner" role="alert">
+          {error}
+        </div>
+      )}
 
       {/* Filter and Search controls */}
       <div className="receipts-filter-bar">

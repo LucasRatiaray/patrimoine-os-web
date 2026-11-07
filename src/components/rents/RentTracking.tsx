@@ -6,10 +6,16 @@ import type { Property } from '../../types/property';
 import type { RentPayment, RentStatus } from '../../types/rent';
 import PaymentForm from './PaymentForm';
 import RemindersModal from './RemindersModal';
-import { generateQuittancePDF } from '../../services/pdfGenerator';
+import { generateQuittancePDF, type Landlord } from '../../services/pdfGenerator';
+import { useAuthStore } from '../../store/authStore';
 import './RentTracking.css';
 
 export default function RentTracking() {
+  const user = useAuthStore((state) => state.user);
+  const landlord: Landlord = {
+    name: user ? `${user.firstName} ${user.lastName}` : '',
+    email: user?.email ?? '',
+  };
   const [payments, setPayments] = useState<RentPayment[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -85,12 +91,12 @@ export default function RentTracking() {
   const handlePaymentSaved = (paidPayment?: RentPayment) => {
     setRefreshKey((prev) => prev + 1);
     if (paidPayment) {
-      generateQuittancePDF(paidPayment);
+      generateQuittancePDF(paidPayment, landlord);
     }
   };
 
   const handleDownloadReceipt = (payment: RentPayment) => {
-    generateQuittancePDF(payment);
+    generateQuittancePDF(payment, landlord);
   };
 
   const handleOpenReminders = (payment: RentPayment) => {

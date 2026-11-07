@@ -23,6 +23,25 @@ describe('apiClient Request Interceptor', () => {
     const result = await handler(config);
     expect(result.headers.Authorization).toBe('Bearer test-access-token');
   });
+
+  it('refreshes once before the request when the user is logged in without a token', async () => {
+    // Après un rechargement : l'utilisateur est persisté, pas le jeton d'accès.
+    useAuthStore.setState({ user: { id: 'u1' } as any, accessToken: null });
+    const postSpy = vi.spyOn(axios, 'post').mockResolvedValue({
+      data: { accessToken: 'fresh-token' },
+    });
+    const handler = (apiClient.interceptors.request as any).handlers[0].fulfilled;
+
+    const [first, second] = await Promise.all([
+      handler({ url: '/properties', headers: {} }),
+      handler({ url: '/tenants', headers: {} }),
+    ]);
+
+    expect(postSpy).toHaveBeenCalledTimes(1);
+    expect(first.headers.Authorization).toBe('Bearer fresh-token');
+    expect(second.headers.Authorization).toBe('Bearer fresh-token');
+    postSpy.mockRestore();
+  });
 });
 
 describe('apiClient Response Interceptor', () => {

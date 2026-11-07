@@ -2,7 +2,48 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import IncidentPortal from './IncidentPortal';
+import {
+  createIncident,
+  fetchIncidents,
+  updateIncidentStatus,
+} from '../../../services/incidentService';
+import { fetchPortalOverview } from '../../../services/tenantPortalService';
 import type { User } from '../../../types/api';
+import type { Incident } from '../../../types/incident';
+
+vi.mock('../../../services/incidentService', () => ({
+  fetchIncidents: vi.fn(),
+  createIncident: vi.fn(),
+  updateIncidentStatus: vi.fn(),
+}));
+
+vi.mock('../../../services/tenantPortalService', () => ({
+  fetchPortalOverview: vi.fn(),
+}));
+
+const incident: Incident = {
+  id: 'inc-1',
+  tenantId: 'tenant-1',
+  tenantName: 'Alice Martin',
+  propertyId: 'prop-1',
+  propertyName: 'Studio meublé',
+  title: "Fuite d'eau sous l'évier",
+  category: 'plomberie',
+  urgency: 'haute',
+  description: 'Fuite importante sous l évier de la cuisine.',
+  status: 'nouveau',
+  createdAt: '2026-06-10T08:00:00.000Z',
+  attachments: [],
+  timeline: [
+    {
+      id: 'evt-1',
+      date: '2026-06-10T08:00:00.000Z',
+      status: 'nouveau',
+      comment: "Signalement initial de l'incident.",
+      updatedBy: 'Alice Martin',
+    },
+  ],
+};
 
 const mockTenantUser: User = {
   id: 'user-1',
@@ -31,15 +72,43 @@ const mockOwnerUser: User = {
 describe('IncidentPortal Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(fetchIncidents).mockResolvedValue([incident]);
+    vi.mocked(fetchPortalOverview).mockResolvedValue({
+      linked: true,
+      profile: {
+        firstName: 'Alice',
+        lastName: 'Martin',
+        email: 'alice.martin@email.com',
+        phone: '',
+      },
+      leases: [
+        {
+          leaseId: 'lease-1',
+          propertyId: 'prop-1',
+          propertyName: 'Studio meublé',
+          propertyAddress: '8 Avenue Victor Hugo, 69006 Lyon',
+          monthlyRent: 580,
+          charges: 50,
+          deposit: 580,
+          leaseStart: '2025-09-15',
+          leaseDuration: '1 an (meublé)',
+          status: 'active',
+          ownerName: 'Jean Proprio',
+          ownerEmail: 'proprio@example.com',
+        },
+      ],
+    });
+    vi.mocked(createIncident).mockResolvedValue(incident);
   });
 
   afterEach(() => {
     cleanup();
   });
 
-  it('renders tenant sub-tabs and reporting form by default', () => {
+  it('renders tenant sub-tabs and reporting form by default', async () => {
     render(<IncidentPortal user={mockTenantUser} />);
 
+    expect(await screen.findByLabelText(/Objet du signalement/i)).toBeDefined();
     expect(screen.getByText('Gestion des Incidents & Interventions')).toBeDefined();
     expect(screen.getByText(/Signaler un dysfonctionnement/i)).toBeDefined();
     expect(screen.getByText(/Suivi de mes demandes/i)).toBeDefined();
@@ -53,8 +122,8 @@ describe('IncidentPortal Component', () => {
   it('allows tenant to submit a new incident and displays a success banner', async () => {
     render(<IncidentPortal user={mockTenantUser} />);
 
-    // Fill form fields
-    const titleInput = screen.getByLabelText(/Objet du signalement/i) as HTMLInputElement;
+    // Fill form fields (le formulaire apparaît une fois le bail en cours chargé)
+    const titleInput = (await screen.findByLabelText(/Objet du signalement/i)) as HTMLInputElement;
     const descTextarea = screen.getByLabelText(/Description détaillée/i) as HTMLTextAreaElement;
 
     fireEvent.change(titleInput, { target: { value: 'Inondation salle de bain' } });
@@ -69,6 +138,13 @@ describe('IncidentPortal Component', () => {
     // Verify success banner displays
     await waitFor(() => {
       expect(screen.getByText(/Votre incident a bien été enregistré/i)).toBeDefined();
+    });
+    expect(createIncident).toHaveBeenCalledWith({
+      leaseId: 'lease-1',
+      title: 'Inondation salle de bain',
+      category: 'plomberie',
+      urgency: 'moyenne',
+      description: 'Le robinet de la baignoire ne se ferme plus.',
     });
   });
 
@@ -97,14 +173,39 @@ describe('IncidentPortal Component', () => {
     fireEvent.change(statusSelect, { target: { value: 'résolu' } });
     fireEvent.change(commentTextarea, { target: { value: 'Intervention terminée avec succès.' } });
 
+    // L'API renvoie l'incident mis à jour, rechargé ensuite dans la liste
+    const resolved: Incident = {
+      ...incident,
+      status: 'résolu',
+      timeline: [
+        ...incident.timeline,
+        {
+          id: 'evt-2',
+          date: '2026-06-11T08:00:00.000Z',
+          status: 'résolu',
+          comment: 'Intervention terminée avec succès.',
+          updatedBy: 'Jean Dupont',
+        },
+      ],
+    };
+    vi.mocked(updateIncidentStatus).mockResolvedValue(resolved);
+    vi.mocked(fetchIncidents).mockResolvedValue([resolved]);
+
     // Submit update
     const updateSubmitBtn = screen.getByRole('button', { name: /Enregistrer la mise à jour/i });
     fireEvent.click(updateSubmitBtn);
 
     // Verify comment is cleared and listed in timeline
+    // L'incident résolu est clos : la console de mise à jour disparaît.
     await waitFor(() => {
-      expect(commentTextarea.value).toBe('');
       expect(screen.getByText('Intervention terminée avec succès.')).toBeDefined();
+      expect(screen.getByText(/Incident clos/i)).toBeDefined();
     });
+    expect(container.querySelector('#console-comment')).toBeNull();
+    expect(updateIncidentStatus).toHaveBeenCalledWith(
+      'inc-1',
+      'résolu',
+      'Intervention terminée avec succès.',
+    );
   });
 });
