@@ -89,29 +89,27 @@ describe('PropertyForm Component', () => {
     });
   });
 
-  it('shows conditional lease details when status is changed to "occupé"', async () => {
+  it('only offers vacant and works statuses: occupied follows the lease', () => {
     render(<PropertyForm isOpen={true} onClose={vi.fn()} onSave={vi.fn()} property={null} />);
 
-    // Initially, lease inputs are not visible
+    expect(screen.getByLabelText('Libre')).toBeDefined();
+    expect(screen.getByLabelText('En travaux')).toBeDefined();
+    expect(screen.queryByLabelText(/Occupé/i)).toBeNull();
     expect(screen.queryByLabelText(/Nom du locataire/i)).toBeNull();
+  });
 
-    // Select "Occupé" status radio
-    const occupeRadio = screen.getByLabelText(/Occupé/i);
-    fireEvent.click(occupeRadio);
+  it('shows the status of a leased property as read-only', () => {
+    render(
+      <PropertyForm
+        isOpen={true}
+        onClose={vi.fn()}
+        onSave={vi.fn()}
+        property={{ ...mockProperty, status: 'occupé', tenantName: 'Alice Martin' }}
+      />,
+    );
 
-    // Now, lease inputs must be visible
-    expect(screen.getByLabelText(/Nom du locataire/i)).toBeDefined();
-    expect(screen.getByLabelText(/Début du bail/i)).toBeDefined();
-    expect(screen.getByLabelText(/Durée du bail/i)).toBeDefined();
-
-    // Triggers lease validations on submit
-    const submitBtn = screen.getByRole('button', { name: /Créer le bien/i });
-    fireEvent.click(submitBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText(/Le nom du locataire est requis/i)).toBeDefined();
-      expect(screen.getByText(/La date de début de bail est requise/i)).toBeDefined();
-    });
+    expect(screen.getByText(/bail en cours \(Alice Martin\)/i)).toBeDefined();
+    expect(screen.queryByRole('radio')).toBeNull();
   });
 
   it('calls onSave prop with correctly validated values', async () => {

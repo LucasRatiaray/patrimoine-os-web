@@ -356,3 +356,12 @@
   margin-top: 2px;
   accent-color: var(--color-brand);
 }
+
+.status-occupied-note {
+  margin: 0;
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-md);
+  background-color: var(--color-border);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
