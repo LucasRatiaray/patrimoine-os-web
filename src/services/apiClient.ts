@@ -1,7 +1,7 @@
 import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '../store/authStore';
 
-const API_URL = (import.meta.env.VITE_API_URL as string) || 'http://localhost:3000/api/v1';
+export const API_URL = (import.meta.env.VITE_API_URL as string) || 'http://localhost:3000/api/v1';
 
 export const apiClient = axios.create({
   baseURL: API_URL,

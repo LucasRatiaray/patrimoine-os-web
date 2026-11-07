@@ -1,12 +1,16 @@
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from '../../../types/api';
-import type { ChatConversation } from '../../../types/chat';
+import type { ChatConversation, ChatMessage } from '../../../types/chat';
 import {
+  MAX_MESSAGE_LENGTH,
+  MESSAGES_PAGE_SIZE,
   fetchConversations,
-  sendMessage,
+  fetchMessages,
   markConversationAsRead,
+  sendMessage,
 } from '../../../services/chatService';
-import { MOCK_TENANTS } from '../../../mocks/tenantPortalDemoData';
+import { ensureChatConnection, onChatMessage } from '../../../services/chatSocket';
+import { getApiErrorMessage } from '../../../services/apiError';
 import './ChatPortal.css';
 
 interface ChatPortalProps {
@@ -14,85 +18,154 @@ interface ChatPortalProps {
   onUnreadChange?: () => void;
 }
 
+/** Ajoute des messages sans doublon (l'expéditeur reçoit aussi son propre message). */
+const mergeMessages = (current: ChatMessage[], incoming: ChatMessage[]) => {
+  const known = new Set(current.map((m) => m.id));
+  return [...current, ...incoming.filter((m) => !known.has(m.id))].sort((a, b) =>
+    a.timestamp.localeCompare(b.timestamp),
+  );
+};
+
 export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [selectedConvId, setSelectedConvId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [hasOlder, setHasOlder] = useState(false);
   const [inputText, setInputText] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
+  // Conversation ouverte, lue par l'écouteur temps réel sans le réabonner.
+  const selectedRef = useRef<string | null>(null);
   useEffect(() => {
-    loadConversations();
-  }, [user]);
-
-  useEffect(() => {
-    if (selectedConvId) {
-      // Mark conversation as read
-      const role = user.role === 'TENANT' ? 'TENANT' : 'OWNER';
-      markConversationAsRead(selectedConvId, role).then(() => {
-        loadConversations();
-        if (onUnreadChange) onUnreadChange();
-      });
-    }
+    selectedRef.current = selectedConvId;
   }, [selectedConvId]);
 
-  // Scroll to bottom on new messages
+  const loadConversations = useCallback(async () => {
+    try {
+      const data = await fetchConversations();
+      setConversations(data);
+      setSelectedConvId((current) => current ?? data[0]?.id ?? null);
+      setError('');
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Impossible de charger vos conversations.'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const markRead = useCallback(
+    (conversationId: string) => {
+      markConversationAsRead(conversationId)
+        .then(() => {
+          setConversations((list) =>
+            list.map((c) => (c.id === conversationId ? { ...c, unreadCount: 0 } : c)),
+          );
+          onUnreadChange?.();
+        })
+        .catch(() => undefined);
+    },
+    [onUnreadChange],
+  );
+
+  useEffect(() => {
+    void loadConversations();
+    void ensureChatConnection();
+  }, [loadConversations]);
+
+  // Ouverture d'une conversation : historique récent, puis marquée lue.
+  useEffect(() => {
+    if (!selectedConvId) return;
+    let cancelled = false;
+    setMessages([]);
+    fetchMessages(selectedConvId)
+      .then((page) => {
+        if (cancelled) return;
+        setMessages(page);
+        setHasOlder(page.length === MESSAGES_PAGE_SIZE);
+        markRead(selectedConvId);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(getApiErrorMessage(err, 'Impossible de charger les messages.'));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedConvId, markRead]);
+
+  // Temps réel : messages poussés par le serveur.
+  useEffect(
+    () =>
+      onChatMessage((message) => {
+        const isOpen = message.conversationId === selectedRef.current;
+        const isMine = message.senderId === user.id;
+        if (isOpen) {
+          setMessages((current) => mergeMessages(current, [message]));
+          if (!isMine) markRead(message.conversationId);
+        }
+
+        setConversations((list) => {
+          if (!list.some((c) => c.id === message.conversationId)) {
+            void loadConversations();
+            return list;
+          }
+          return list
+            .map((c) =>
+              c.id === message.conversationId
+                ? {
+                    ...c,
+                    lastMessage: message,
+                    unreadCount: isOpen || isMine ? c.unreadCount : c.unreadCount + 1,
+                  }
+                : c,
+            )
+            .sort((a, b) =>
+              (b.lastMessage?.timestamp ?? '').localeCompare(a.lastMessage?.timestamp ?? ''),
+            );
+        });
+        if (!isOpen && !isMine) onUnreadChange?.();
+      }),
+    [user.id, markRead, loadConversations, onUnreadChange],
+  );
+
   useEffect(() => {
     if (messagesEndRef.current && typeof messagesEndRef.current.scrollIntoView === 'function') {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [conversations, selectedConvId]);
+  }, [messages.length, selectedConvId]);
 
-  const loadConversations = async () => {
-    const data = await fetchConversations();
-    if (user.role === 'TENANT') {
-      // Tenants only see their own conversation
-      const tenant =
-        MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) ||
-        MOCK_TENANTS[0];
-      const tenantConv = data.filter((c) => c.tenantId === tenant.id);
-      setConversations(tenantConv);
-      if (tenantConv.length > 0 && !selectedConvId) {
-        setSelectedConvId(tenantConv[0].id);
-      }
-    } else {
-      setConversations(data);
-      if (data.length > 0 && !selectedConvId) {
-        setSelectedConvId(data[0].id);
-      }
+  const loadOlder = async () => {
+    if (!selectedConvId || messages.length === 0) return;
+    try {
+      const page = await fetchMessages(selectedConvId, messages[0].timestamp);
+      setMessages((current) => mergeMessages(page, current));
+      setHasOlder(page.length === MESSAGES_PAGE_SIZE);
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Impossible de charger les messages précédents.'));
     }
   };
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputText.trim() || !selectedConvId) return;
+    const content = inputText.trim();
+    if (!content || !selectedConvId || sending) return;
 
-    const senderName = `${user.firstName} ${user.lastName}`;
-    const senderRole = user.role === 'TENANT' ? 'TENANT' : 'OWNER';
-
-    // Send message to mock database
-    await sendMessage(selectedConvId, inputText.trim(), user.id, senderName, senderRole);
-    setInputText('');
-    await loadConversations();
-    if (onUnreadChange) onUnreadChange();
-
-    // Trigger mock auto-reply simulation to make chat alive
-    const activeConv = conversations.find((c) => c.id === selectedConvId);
-    if (activeConv) {
-      setTimeout(async () => {
-        const replyText =
-          user.role === 'TENANT'
-            ? "Bonjour, j'ai bien pris note de votre message. Je reviens vers vous très rapidement. Cordialement."
-            : 'Merci pour votre réponse. Bonne journée.';
-        const autoSenderId = user.role === 'TENANT' ? 'user-2' : activeConv.tenantId;
-        const autoSenderName = user.role === 'TENANT' ? 'Jean Dupont' : activeConv.tenantName;
-        const autoSenderRole = user.role === 'TENANT' ? 'OWNER' : 'TENANT';
-
-        await sendMessage(selectedConvId, replyText, autoSenderId, autoSenderName, autoSenderRole);
-        loadConversations();
-        if (onUnreadChange) onUnreadChange();
-      }, 2000);
+    setSending(true);
+    setError('');
+    try {
+      const message = await sendMessage(selectedConvId, content);
+      setMessages((current) => mergeMessages(current, [message]));
+      setConversations((list) =>
+        list.map((c) => (c.id === selectedConvId ? { ...c, lastMessage: message } : c)),
+      );
+      setInputText('');
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Impossible d'envoyer le message."));
+    } finally {
+      setSending(false);
     }
   };
 
@@ -108,22 +181,20 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
     return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
   };
 
-  const getRecipientName = (conv: ChatConversation) => {
-    return user.role === 'TENANT' ? 'Jean Dupont (Propriétaire)' : conv.tenantName;
-  };
+  const recipientLabel = (conv: ChatConversation) =>
+    user.role === 'TENANT' ? `${conv.counterpartName} (Propriétaire)` : conv.counterpartName;
 
   const selectedConv = conversations.find((c) => c.id === selectedConvId);
 
-  const filteredConversations = conversations.filter((conv) => {
-    const recipient = getRecipientName(conv).toLowerCase();
-    const property = conv.propertyName.toLowerCase();
-    const query = searchTerm.toLowerCase();
-    return recipient.includes(query) || property.includes(query);
-  });
+  const query = searchTerm.toLowerCase();
+  const filteredConversations = conversations.filter(
+    (conv) =>
+      conv.counterpartName.toLowerCase().includes(query) ||
+      conv.propertyName.toLowerCase().includes(query),
+  );
 
   return (
     <div className="chat-portal-container">
-      {/* 1. Left Column: Conversations List */}
       <div className="chat-sidebar">
         <div className="chat-sidebar-header">
           <h2 className="chat-sidebar-title">Messages</h2>
@@ -131,6 +202,7 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
             <input
               type="text"
               placeholder="Rechercher une conversation..."
+              aria-label="Rechercher une conversation"
               className="chat-search-input"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -139,68 +211,84 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
         </div>
 
         <div className="chat-conversations-list">
-          {filteredConversations.length === 0 ? (
-            <div className="chat-empty-conversations">Aucune conversation trouvée.</div>
+          {loading ? (
+            <div className="chat-empty-conversations">Chargement...</div>
+          ) : filteredConversations.length === 0 ? (
+            <div className="chat-empty-conversations">
+              {user.role === 'TENANT'
+                ? 'Aucune conversation : elle s’ouvre avec votre bailleur dès que votre bail est enregistré.'
+                : 'Aucune conversation : chaque bail en cours ouvre une conversation avec son locataire.'}
+            </div>
           ) : (
-            filteredConversations.map((conv) => {
-              const unread =
-                user.role === 'TENANT'
-                  ? conv.unreadCountByRole.TENANT
-                  : conv.unreadCountByRole.OWNER;
-              const lastMsg = conv.messages[conv.messages.length - 1];
-
-              return (
-                <div
-                  key={conv.id}
-                  className={`chat-conversation-item ${selectedConvId === conv.id ? 'chat-conversation-item--selected' : ''}`}
-                  onClick={() => setSelectedConvId(conv.id)}
-                >
-                  <div className="conv-avatar">{getRecipientName(conv)[0]}</div>
-                  <div className="conv-details">
-                    <div className="conv-header">
-                      <span className="conv-name">{getRecipientName(conv)}</span>
-                      <span className="conv-time">
-                        {lastMsg ? formatMessageTime(lastMsg.timestamp) : ''}
-                      </span>
-                    </div>
-                    <span className="conv-property">{conv.propertyName}</span>
-                    <p className="conv-snippet">{lastMsg ? lastMsg.content : 'Pas de message.'}</p>
-                  </div>
-                  {unread > 0 && <span className="conv-unread-badge">{unread}</span>}
+            filteredConversations.map((conv) => (
+              <button
+                type="button"
+                key={conv.id}
+                className={`chat-conversation-item ${selectedConvId === conv.id ? 'chat-conversation-item--selected' : ''}`}
+                aria-pressed={selectedConvId === conv.id}
+                onClick={() => setSelectedConvId(conv.id)}
+              >
+                <div className="conv-avatar" aria-hidden="true">
+                  {conv.counterpartName[0] ?? '?'}
                 </div>
-              );
-            })
+                <div className="conv-details">
+                  <div className="conv-header">
+                    <span className="conv-name">{recipientLabel(conv)}</span>
+                    <span className="conv-time">
+                      {conv.lastMessage ? formatMessageTime(conv.lastMessage.timestamp) : ''}
+                    </span>
+                  </div>
+                  <span className="conv-property">
+                    {conv.propertyName}
+                    {!conv.active && ' · bail terminé'}
+                  </span>
+                  <p className="conv-snippet">
+                    {conv.lastMessage ? conv.lastMessage.content : 'Pas de message.'}
+                  </p>
+                </div>
+                {conv.unreadCount > 0 && (
+                  <span
+                    className="conv-unread-badge"
+                    aria-label={`${conv.unreadCount} message(s) non lu(s)`}
+                  >
+                    {conv.unreadCount}
+                  </span>
+                )}
+              </button>
+            ))
           )}
         </div>
       </div>
 
-      {/* 2. Right Column: Messages Thread */}
       <div className="chat-window">
         {selectedConv ? (
           <>
-            {/* Chat Window Header */}
             <div className="chat-window-header">
               <div className="chat-header-info">
-                <div className="chat-header-avatar">{getRecipientName(selectedConv)[0]}</div>
+                <div className="chat-header-avatar" aria-hidden="true">
+                  {selectedConv.counterpartName[0] ?? '?'}
+                </div>
                 <div>
-                  <h3 className="chat-header-name">{getRecipientName(selectedConv)}</h3>
+                  <h3 className="chat-header-name">{recipientLabel(selectedConv)}</h3>
                   <span className="chat-header-property">Bien : {selectedConv.propertyName}</span>
                 </div>
               </div>
             </div>
 
-            {/* Chat Messages Stream Area */}
-            <div className="chat-messages-stream">
-              {selectedConv.messages.length === 0 ? (
+            <div className="chat-messages-stream" aria-live="polite">
+              {hasOlder && (
+                <button type="button" className="chat-load-older" onClick={() => void loadOlder()}>
+                  Charger les messages précédents
+                </button>
+              )}
+              {messages.length === 0 ? (
                 <div className="chat-messages-empty">
                   Envoyez un message pour commencer la discussion.
                 </div>
               ) : (
-                selectedConv.messages.map((msg, index) => {
+                messages.map((msg, index) => {
                   const isMe = msg.senderId === user.id;
-
-                  // Simple logic to draw group headers by date
-                  const prevMsg = index > 0 ? selectedConv.messages[index - 1] : null;
+                  const prevMsg = index > 0 ? messages[index - 1] : null;
                   const showDateHeader =
                     !prevMsg ||
                     new Date(msg.timestamp).toDateString() !==
@@ -213,7 +301,6 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
                           <span>{formatMessageDate(msg.timestamp)}</span>
                         </div>
                       )}
-
                       <div
                         className={`message-bubble-row ${isMe ? 'message-bubble-row--me' : 'message-bubble-row--them'}`}
                       >
@@ -234,29 +321,52 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Chat Input Box */}
-            <form onSubmit={handleSendMessage} className="chat-input-bar">
-              <input
-                type="text"
-                placeholder="Écrivez votre message..."
-                className="chat-message-input"
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                required
-              />
-              <button type="submit" className="chat-send-btn" title="Envoyer le message">
-                ✈️
-              </button>
-            </form>
+            {error && (
+              <div className="chat-error-banner" role="alert">
+                {error}
+              </div>
+            )}
+
+            {selectedConv.active ? (
+              <form onSubmit={handleSendMessage} className="chat-input-bar">
+                <input
+                  type="text"
+                  placeholder="Écrivez votre message..."
+                  aria-label="Votre message"
+                  className="chat-message-input"
+                  maxLength={MAX_MESSAGE_LENGTH}
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  required
+                />
+                <button
+                  type="submit"
+                  className="chat-send-btn"
+                  title="Envoyer le message"
+                  aria-label="Envoyer le message"
+                  disabled={sending}
+                >
+                  ✈️
+                </button>
+              </form>
+            ) : (
+              <p className="chat-readonly-note">
+                Le bail est terminé : cette conversation est conservée en lecture seule.
+              </p>
+            )}
           </>
         ) : (
           <div className="chat-window-empty">
             <span className="chat-empty-icon">💬</span>
             <h3>Messagerie Instantanée</h3>
-            <p>
-              Sélectionnez une discussion pour commencer à échanger avec votre locataire ou
-              propriétaire.
-            </p>
+            {error ? (
+              <p role="alert">{error}</p>
+            ) : (
+              <p>
+                Sélectionnez une discussion pour commencer à échanger avec votre locataire ou
+                propriétaire.
+              </p>
+            )}
           </div>
         )}
       </div>

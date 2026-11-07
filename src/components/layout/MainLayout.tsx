@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useThemeStore } from '../../store/themeStore';
 import { useAuthStore } from '../../store/authStore';
-import { getUnreadConversationsCount } from '../../services/chatService';
+import { UNREAD_CHANGED_EVENT, fetchUnreadCount } from '../../services/chatService';
+import { ensureChatConnection, onChatMessage } from '../../services/chatSocket';
 import { apiClient } from '../../services/apiClient';
 import TwoFactorModal from '../auth/TwoFactorModal';
 import RgpdModal from '../legal/RgpdModal';
@@ -66,11 +67,29 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
   const [isTwoFactorModalOpen, setIsTwoFactorModalOpen] = useState(false);
   const [isRgpdModalOpen, setIsRgpdModalOpen] = useState(false);
 
+  // Pastille « Messages » : conversations non lues, mise à jour en temps réel.
   useEffect(() => {
-    if (user) {
-      const role = user.role === 'TENANT' ? 'TENANT' : 'OWNER';
-      setUnreadChatCount(getUnreadConversationsCount(role));
+    if (!user || (user.role !== 'OWNER' && user.role !== 'TENANT')) {
+      setUnreadChatCount(0);
+      return;
     }
+    let cancelled = false;
+    const refresh = () => {
+      fetchUnreadCount()
+        .then((count) => !cancelled && setUnreadChatCount(count.conversations))
+        .catch(() => undefined);
+    };
+    refresh();
+    void ensureChatConnection();
+    const unsubscribe = onChatMessage((message) => {
+      if (message.senderId !== user.id) refresh();
+    });
+    window.addEventListener(UNREAD_CHANGED_EVENT, refresh);
+    return () => {
+      cancelled = true;
+      unsubscribe();
+      window.removeEventListener(UNREAD_CHANGED_EVENT, refresh);
+    };
   }, [user, activeTab]);
 
   // Close sidebar drawer when window resizing above mobile/tablet breakpoint

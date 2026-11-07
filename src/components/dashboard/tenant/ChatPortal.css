@@ -382,3 +382,54 @@
 .chat-send-btn:hover {
   opacity: 0.9;
 }
+
+/* Éléments de conversation rendus comme des boutons (accessibles au clavier) */
+.chat-conversation-item {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: transparent;
+}
+
+.chat-conversation-item:focus-visible,
+.chat-load-older:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -2px;
+}
+
+.chat-load-older {
+  align-self: center;
+  margin-bottom: var(--spacing-sm);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-xs) var(--spacing-md);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.chat-error-banner {
+  margin: 0 var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  background-color: rgba(220, 38, 38, 0.1);
+  color: var(--color-danger, #dc2626);
+  font-size: var(--font-size-xs);
+}
+
+.chat-readonly-note {
+  margin: 0;
+  padding: var(--spacing-md);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.chat-send-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

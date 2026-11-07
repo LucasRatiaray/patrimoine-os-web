@@ -1,12 +1,35 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, cleanup, act } from '@testing-library/react';
 import ChatPortal from './ChatPortal';
-import { resetMockConversations } from '../../../services/chatService';
+import {
+  fetchConversations,
+  fetchMessages,
+  markConversationAsRead,
+  sendMessage,
+} from '../../../services/chatService';
+import { onChatMessage } from '../../../services/chatSocket';
 import type { User } from '../../../types/api';
+import type { ChatConversation, ChatMessage } from '../../../types/chat';
+
+vi.mock('../../../services/chatService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../services/chatService')>();
+  return {
+    ...actual,
+    fetchConversations: vi.fn(),
+    fetchMessages: vi.fn(),
+    markConversationAsRead: vi.fn(),
+    sendMessage: vi.fn(),
+  };
+});
+
+vi.mock('../../../services/chatSocket', () => ({
+  ensureChatConnection: vi.fn(() => Promise.resolve()),
+  onChatMessage: vi.fn(() => () => undefined),
+}));
 
 const mockTenantUser: User = {
-  id: 'tenant-1',
+  id: 'user-tenant',
   email: 'alice.martin@email.com',
   firstName: 'Alice',
   lastName: 'Martin',
@@ -18,106 +41,117 @@ const mockTenantUser: User = {
 };
 
 const mockOwnerUser: User = {
-  id: 'user-2',
+  ...mockTenantUser,
+  id: 'user-owner',
   email: 'owner@example.com',
   firstName: 'Jean',
   lastName: 'Dupont',
   role: 'OWNER',
-  status: 'ACTIVE',
-  isEmailVerified: true,
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
 };
+
+const message = (fields: Partial<ChatMessage>): ChatMessage => ({
+  id: 'msg-1',
+  conversationId: 'conv-1',
+  senderId: 'user-owner',
+  senderName: 'Jean Dupont',
+  senderRole: 'owner',
+  content: 'Bonjour Alice, tout se passe bien ?',
+  timestamp: '2026-06-10T08:00:00.000Z',
+  ...fields,
+});
+
+const conversation = (fields: Partial<ChatConversation> = {}): ChatConversation => ({
+  id: 'conv-1',
+  leaseId: 'lease-1',
+  active: true,
+  propertyId: 'prop-1',
+  propertyName: 'Studio meublé proche campus',
+  tenantId: 'tenant-1',
+  tenantName: 'Alice Martin',
+  ownerName: 'Jean Dupont',
+  counterpartName: 'Jean Dupont',
+  unreadCount: 1,
+  lastMessage: message({}),
+  ...fields,
+});
 
 describe('ChatPortal Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    resetMockConversations();
+    vi.mocked(fetchConversations).mockResolvedValue([conversation()]);
+    vi.mocked(fetchMessages).mockResolvedValue([message({})]);
+    vi.mocked(markConversationAsRead).mockResolvedValue();
   });
 
   afterEach(() => {
     cleanup();
   });
 
-  it('renders conversations sidebar and active chat header for tenant', async () => {
-    const onUnreadChangeSpy = vi.fn();
-    render(<ChatPortal user={mockTenantUser} onUnreadChange={onUnreadChangeSpy} />);
-
-    // Renders messages header
-    expect(screen.getByText('Messages')).toBeDefined();
-
-    // Wait for active conversation messages to load
-    expect(
-      (await screen.findAllByText((_, node) => (node?.textContent || '').includes('installée')))
-        .length,
-    ).toBeGreaterThan(0);
-    expect(
-      (await screen.findAllByText((_, node) => (node?.textContent || '').includes('compteurs')))
-        .length,
-    ).toBeGreaterThan(0);
-
-    // Renders active conversation header elements
-    expect(screen.getAllByText(/Jean Dupont/i).length).toBeGreaterThan(0);
-
-    // Should call onUnreadChange because it marks read on load
-    await waitFor(() => {
-      expect(onUnreadChangeSpy).toHaveBeenCalled();
-    });
-  });
-
-  it('allows sending a message and triggers simulated auto-reply', async () => {
+  it('opens the first conversation, shows its history and marks it as read', async () => {
     render(<ChatPortal user={mockTenantUser} />);
 
-    // Locate message input after conversation loads
-    const input = (await screen.findByPlaceholderText(
-      /Écrivez votre message.../i,
-    )) as HTMLInputElement;
-    expect(input).toBeDefined();
-
-    // Fill message content
-    fireEvent.change(input, { target: { value: 'Test message sending' } });
-
-    // Submit message form
-    const sendForm = input.closest('form');
-    expect(sendForm).toBeDefined();
-    fireEvent.submit(sendForm!);
-
-    // Start fake timers and fast-forward to trigger mock reply simulation (2 seconds)
-    vi.useFakeTimers();
-    await vi.advanceTimersByTimeAsync(2500);
-
-    // Verify both messages are in the DOM
-    expect(screen.getAllByText('Test message sending').length).toBeGreaterThan(0);
     expect(
-      screen.getAllByText(/Bonjour, j'ai bien pris note de votre message/i).length,
-    ).toBeGreaterThan(0);
-
-    vi.useRealTimers();
+      await screen.findByText('Bonjour Alice, tout se passe bien ?', { selector: '.message-text' }),
+    ).toBeDefined();
+    expect(screen.getAllByText('Jean Dupont (Propriétaire)').length).toBeGreaterThan(0);
+    await waitFor(() => expect(markConversationAsRead).toHaveBeenCalledWith('conv-1'));
+    expect(fetchMessages).toHaveBeenCalledWith('conv-1');
   });
 
-  it('displays multiple active conversations with search filter for owners', async () => {
-    const { container } = render(<ChatPortal user={mockOwnerUser} />);
+  it('sends a message and shows it once', async () => {
+    vi.mocked(sendMessage).mockResolvedValue(
+      message({
+        id: 'msg-2',
+        senderId: 'user-tenant',
+        senderName: 'Alice Martin',
+        senderRole: 'tenant',
+        content: 'Oui, merci !',
+        timestamp: '2026-06-10T09:00:00.000Z',
+      }),
+    );
+    render(<ChatPortal user={mockTenantUser} />);
 
-    // Wait for the conversation list to render
-    await screen.findByText('Jean Valjean');
+    const input = (await screen.findByLabelText('Votre message')) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '  Oui, merci !  ' } });
+    fireEvent.click(screen.getByRole('button', { name: /Envoyer le message/i }));
 
-    // Search bar is displayed for owners
-    const searchInput = screen.getByPlaceholderText(
-      /Rechercher une conversation.../i,
-    ) as HTMLInputElement;
-    expect(searchInput).toBeDefined();
+    await waitFor(() => expect(sendMessage).toHaveBeenCalledWith('conv-1', 'Oui, merci !'));
+    expect(await screen.findAllByText('Oui, merci !')).toHaveLength(2); // fil + aperçu de la liste
+    expect(input.value).toBe('');
+  });
 
-    // Renders all mock conversations in sidebar container
-    const listContainer = container.querySelector('.chat-conversations-list');
-    expect(listContainer).toBeDefined();
+  it('appends messages pushed in real time without duplicates', async () => {
+    render(<ChatPortal user={mockTenantUser} />);
+    await screen.findByText('Bonjour Alice, tout se passe bien ?', { selector: '.message-text' });
 
-    expect(listContainer?.textContent).toContain('Alice Martin');
-    expect(listContainer?.textContent).toContain('Jean Valjean');
+    const listener = vi.mocked(onChatMessage).mock.calls.at(-1)![0];
+    const pushed = message({
+      id: 'msg-3',
+      content: 'Le plombier passe demain.',
+      timestamp: '2026-06-10T10:00:00.000Z',
+    });
+    act(() => {
+      listener(pushed);
+      listener(pushed);
+    });
 
-    // Filter list
-    fireEvent.change(searchInput, { target: { value: 'Valjean' } });
+    expect(
+      await screen.findAllByText('Le plombier passe demain.', { selector: '.message-text' }),
+    ).toHaveLength(1);
+  });
 
-    expect(listContainer?.textContent).toContain('Jean Valjean');
-    expect(listContainer?.textContent).not.toContain('Alice Martin');
+  it('keeps a conversation of a terminated lease read-only', async () => {
+    vi.mocked(fetchConversations).mockResolvedValue([conversation({ active: false })]);
+    render(<ChatPortal user={mockOwnerUser} />);
+
+    expect(await screen.findByText(/conservée en lecture seule/i)).toBeDefined();
+    expect(screen.queryByLabelText('Votre message')).toBeNull();
+  });
+
+  it('explains when there is no conversation yet', async () => {
+    vi.mocked(fetchConversations).mockResolvedValue([]);
+    render(<ChatPortal user={mockOwnerUser} />);
+
+    expect(await screen.findByText(/chaque bail en cours ouvre une conversation/i)).toBeDefined();
   });
 });
