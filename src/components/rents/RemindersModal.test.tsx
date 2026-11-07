@@ -92,24 +92,14 @@ describe('RemindersModal Component', () => {
     });
 
     const typeSelect = screen.getByLabelText('Type');
-    fireEvent.change(typeSelect, { target: { value: 'simple' } });
+    fireEvent.change(typeSelect, { target: { value: 'mise_en_demeure' } });
 
-    const dateInput = screen.getByLabelText("Date d'envoi");
-    fireEvent.change(dateInput, { target: { value: '2026-06-20' } });
-
-    const statusSelect = screen.getByLabelText('Statut');
-    fireEvent.change(statusSelect, { target: { value: 'envoyé' } });
-
-    const submitBtn = screen.getByRole('button', { name: /Enregistrer la relance/i });
+    const submitBtn = screen.getByRole('button', { name: /Envoyer la relance/i });
     fireEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(createReminder).toHaveBeenCalledWith({
-        rentId: 'rent-123',
-        type: 'simple',
-        date: '2026-06-20',
-        status: 'envoyé',
-      });
+      // La date et le statut sont fixés par l'API, qui envoie aussi l'e-mail.
+      expect(createReminder).toHaveBeenCalledWith('rent-123', 'mise_en_demeure');
       // Should reload list
       expect(fetchReminders).toHaveBeenCalledTimes(2);
     });
@@ -123,9 +113,9 @@ describe('RemindersModal Component', () => {
     });
 
     const statusSelects = screen.getAllByRole('combobox');
-    // The first combobox is the form 'Type', second is form 'Statut', third is reminder 'rem-2' status, fourth is reminder 'rem-1' status (sorted desc: rem-2 then rem-1)
-    // Let's modify the fourth combobox (r.id === 'rem-1')
-    fireEvent.change(statusSelects[3], { target: { value: 'payé' } });
+    // 1er combobox : type de la nouvelle relance ; puis un statut par relance,
+    // triées par date décroissante (rem-2 puis rem-1).
+    fireEvent.change(statusSelects[2], { target: { value: 'payé' } });
 
     await waitFor(() => {
       expect(updateReminderStatus).toHaveBeenCalledWith('rem-1', 'payé');

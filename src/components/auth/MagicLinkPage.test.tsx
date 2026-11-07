@@ -173,4 +173,3 @@ describe('MagicLinkPage Component', () => {
     expect(onNavigateToLogin).toHaveBeenCalledOnce();
   });
 });
-

@@ -69,62 +69,72 @@ describe('LoginPage Component', () => {
     expect(onNavigateToRegister).toHaveBeenCalledOnce();
   });
 
-  it('triggers login error alert with invalid credentials', async () => {
+  const submitCredentials = (email: string, password: string) => {
+    fireEvent.change(screen.getByLabelText(/Adresse e-mail/i), { target: { value: email } });
+    fireEvent.change(screen.getByLabelText(/Mot de passe/i), { target: { value: password } });
+    fireEvent.click(screen.getByRole('button', { name: /^Se connecter$/i }));
+  };
+
+  it('shows the API error message for invalid credentials', async () => {
+    vi.spyOn(apiClient, 'post').mockRejectedValue({
+      response: { status: 401, data: { message: 'Identifiants invalides.' } },
+    });
     render(<LoginPage {...defaultProps} />);
 
-    const emailInput = screen.getByLabelText(/Adresse e-mail/i);
-    const passwordInput = screen.getByLabelText(/Mot de passe/i);
+    submitCredentials('wrong@example.com', 'WrongPassword');
 
-    fireEvent.change(emailInput, { target: { value: 'wrong@example.com' } });
-    fireEvent.change(passwordInput, { target: { value: 'WrongPassword' } });
-
-    const submitBtn = screen.getByRole('button', { name: /^Se connecter$/i });
-    fireEvent.click(submitBtn);
-
-    // Error alert should be displayed
-    const errorAlert = await screen.findByText(/Identifiants incorrects/i);
-    expect(errorAlert).toBeDefined();
+    expect(await screen.findByText(/Identifiants invalides/i)).toBeDefined();
     expect(useAuthStore.getState().user).toBeNull();
   });
 
-  it('triggers suspended account error for blocked user logins', async () => {
+  it('shows the API error message for a suspended account', async () => {
+    vi.spyOn(apiClient, 'post').mockRejectedValue({
+      response: { status: 403, data: { message: "Ce compte n'est pas actif." } },
+    });
     render(<LoginPage {...defaultProps} />);
 
-    const emailInput = screen.getByLabelText(/Adresse e-mail/i);
-    const passwordInput = screen.getByLabelText(/Mot de passe/i);
+    submitCredentials('blocked@example.com', 'Password123!');
 
-    fireEvent.change(emailInput, { target: { value: 'blocked@example.com' } });
-    fireEvent.change(passwordInput, { target: { value: 'Password123!' } });
-
-    const submitBtn = screen.getByRole('button', { name: /^Se connecter$/i });
-    fireEvent.click(submitBtn);
-
-    // Error alert for suspended accounts should be visible
-    const errorAlert = await screen.findByText(/Ce compte est suspendu/i);
-    expect(errorAlert).toBeDefined();
+    expect(await screen.findByText(/Ce compte n'est pas actif/i)).toBeDefined();
     expect(useAuthStore.getState().user).toBeNull();
   });
 
-  it('authenticates active mock users and calls success callback', async () => {
+  it('never logs in with demo accounts when the server is unreachable', async () => {
+    // beforeEach : apiClient.post rejette avec une erreur réseau
     const successSpy = vi.fn();
     render(<LoginPage {...defaultProps} onLoginSuccess={successSpy} />);
 
-    const emailInput = screen.getByLabelText(/Adresse e-mail/i);
-    const passwordInput = screen.getByLabelText(/Mot de passe/i);
+    submitCredentials('owner@example.com', 'Password123!');
 
-    fireEvent.change(emailInput, { target: { value: 'owner@example.com' } });
-    fireEvent.change(passwordInput, { target: { value: 'Password123!' } });
+    expect(await screen.findByText(/Serveur injoignable/i)).toBeDefined();
+    expect(successSpy).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().user).toBeNull();
+  });
 
-    const submitBtn = screen.getByRole('button', { name: /^Se connecter$/i });
-    fireEvent.click(submitBtn);
+  it('logs in with the token and profile returned by the API', async () => {
+    vi.spyOn(apiClient, 'post').mockResolvedValue({ data: { accessToken: 'access-token' } });
+    vi.spyOn(apiClient, 'get').mockResolvedValue({
+      data: {
+        id: 'user-1',
+        email: 'owner@example.com',
+        firstName: 'Jean',
+        lastName: 'Proprio',
+        role: 'owner',
+        emailVerifiedAt: '2026-01-01T00:00:00.000Z',
+        twoFactorEnabled: false,
+      },
+    });
+    const successSpy = vi.fn();
+    render(<LoginPage {...defaultProps} onLoginSuccess={successSpy} />);
 
-    // It should log in successfully
+    submitCredentials('owner@example.com', 'Password123!');
+
     await waitFor(() => {
       expect(successSpy).toHaveBeenCalled();
     });
-    expect(useAuthStore.getState().user).not.toBeNull();
     expect(useAuthStore.getState().user?.role).toBe('OWNER');
     expect(useAuthStore.getState().user?.firstName).toBe('Jean');
+    expect(useAuthStore.getState().accessToken).toBe('access-token');
   });
 
   it('switches to 2FA step when backend returns TWO_FACTOR_REQUIRED', async () => {
@@ -190,4 +200,3 @@ describe('LoginPage Component', () => {
     });
   });
 });
-

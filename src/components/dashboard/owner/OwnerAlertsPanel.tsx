@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { RentAlert } from '../../../types/dashboard';
-import { apiClient } from '../../../services/apiClient';
+import { remindOverdueRent } from '../../../services/dashboardService';
+import { getApiErrorMessage } from '../../../services/apiError';
 
 interface OwnerAlertsPanelProps {
   alerts: RentAlert[];
@@ -32,17 +33,19 @@ function formatCurrency(amount: number) {
 export default function OwnerAlertsPanel({ alerts }: OwnerAlertsPanelProps) {
   const [remindedIds, setRemindedIds] = useState<Set<string>>(new Set());
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [remindError, setRemindError] = useState<string | null>(null);
 
   const handleRemind = async (alert: RentAlert) => {
     if (remindedIds.has(alert.id)) return;
     setLoadingId(alert.id);
+    setRemindError(null);
     try {
-      await apiClient.post(`/rents/${alert.id}/remind`);
-    } catch {
-      // Offline — show success anyway for demo
+      await remindOverdueRent(alert.id);
+      setRemindedIds((prev) => new Set([...prev, alert.id]));
+    } catch (err) {
+      setRemindError(getApiErrorMessage(err, `Impossible de relancer ${alert.tenantName}.`));
     } finally {
       setLoadingId(null);
-      setRemindedIds((prev) => new Set([...prev, alert.id]));
     }
   };
 
@@ -63,6 +66,12 @@ export default function OwnerAlertsPanel({ alerts }: OwnerAlertsPanelProps) {
           <span className="section-badge section-badge--danger">{alerts.length}</span>
         </h2>
       </div>
+
+      {remindError && (
+        <p className="alerts-error" role="alert">
+          {remindError}
+        </p>
+      )}
 
       <ul className="alerts-list" aria-label="Liste des loyers en retard">
         {alerts.map((alert) => (

@@ -4,7 +4,8 @@ import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { createLease } from '../../services/leaseService';
 import { fetchTenants } from '../../services/tenantService';
-import { MOCK_PROPERTIES } from '../../services/propertyService'; // Import mock data directly to get all properties
+import { fetchAllProperties } from '../../services/propertyService';
+import { getApiErrorMessage } from '../../services/apiError';
 import type { Property } from '../../types/property';
 import type { Tenant } from '../../types/tenant';
 import './LeaseForm.css';
@@ -55,14 +56,14 @@ export default function LeaseForm({
     const loadData = async () => {
       setLoading(true);
       try {
-        // Fetch properties (directly from MOCK_PROPERTIES)
-        setProperties(MOCK_PROPERTIES);
-
-        // Fetch tenants
-        const tenantsData = await fetchTenants();
+        const [propertiesData, tenantsData] = await Promise.all([
+          fetchAllProperties(),
+          fetchTenants(),
+        ]);
+        setProperties(propertiesData);
         setTenants(tenantsData);
       } catch (err) {
-        console.error('Erreur lors du chargement des données', err);
+        setSubmitError(getApiErrorMessage(err, 'Impossible de charger les biens et locataires.'));
       } finally {
         setLoading(false);
       }
@@ -221,8 +222,10 @@ export default function LeaseForm({
 
       onSave();
       onClose();
-    } catch (err: any) {
-      setSubmitError(err.message || 'Une erreur est survenue lors de la création du bail.');
+    } catch (err: unknown) {
+      setSubmitError(
+        getApiErrorMessage(err, 'Une erreur est survenue lors de la création du bail.'),
+      );
     } finally {
       setIsSubmitting(false);
     }

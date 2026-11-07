@@ -6,7 +6,7 @@ import {
   sendMessage,
   markConversationAsRead,
 } from '../../../services/chatService';
-import { MOCK_TENANTS } from '../../../services/tenantService';
+import { MOCK_TENANTS } from '../../../mocks/tenantPortalDemoData';
 import './ChatPortal.css';
 
 interface ChatPortalProps {

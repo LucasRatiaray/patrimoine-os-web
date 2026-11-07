@@ -1,76 +1,75 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { fetchProperties, MOCK_PROPERTIES } from './propertyService';
+import {
+  createProperty,
+  fetchProperties,
+  toPropertyInput,
+  updateProperty,
+} from './propertyService';
 import { apiClient } from './apiClient';
+import type { Property } from '../types/property';
 
 describe('propertyService', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    // Spy on apiClient.get and mock a network failure to test local fallback
+  });
+
+  it('transmet pagination, recherche et filtres à l’API', async () => {
+    const page = { properties: [], total: 0, page: 2, limit: 5, totalPages: 0 };
+    const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ data: page });
+
+    const result = await fetchProperties({ page: 2, limit: 5, search: 'Lyon', status: 'libre' });
+
+    expect(get).toHaveBeenCalledWith('/properties', {
+      params: { page: 2, limit: 5, search: 'Lyon', status: 'libre' },
+    });
+    expect(result).toEqual(page);
+  });
+
+  it('propage les erreurs réseau au lieu de servir des données fictives', async () => {
     vi.spyOn(apiClient, 'get').mockRejectedValue(new Error('Network Error'));
+
+    await expect(fetchProperties({ page: 1, limit: 5 })).rejects.toThrow('Network Error');
   });
 
-  it('returns paginated items using page and limit', async () => {
-    const page1 = await fetchProperties({ page: 1, limit: 5 });
-    expect(page1.properties.length).toBe(5);
-    expect(page1.total).toBe(MOCK_PROPERTIES.length);
-    expect(page1.totalPages).toBe(Math.ceil(MOCK_PROPERTIES.length / 5));
+  it('n’envoie que les champs modifiables et les images déjà en ligne', () => {
+    const property = {
+      id: 'p1',
+      addedDate: '2026-01-01',
+      name: 'T2',
+      address: '1 rue X',
+      status: 'libre',
+      monthlyRent: 700,
+      charges: 50,
+      deposit: 700,
+      dpe: 'C',
+      description: '',
+      imageUrl: 'blob:http://localhost/123',
+      photos: ['https://cdn.test/a.jpg', 'blob:http://localhost/123', 'data:image/png;base64,AA'],
+      history: [],
+      tenantName: 'Alice',
+    } as Property;
 
-    const page2 = await fetchProperties({ page: 2, limit: 5 });
-    expect(page2.properties.length).toBe(5);
-    expect(page2.properties[0].id).not.toBe(page1.properties[0].id);
-  });
-
-  it('filters properties by search term', async () => {
-    // Search for "Paris"
-    const results = await fetchProperties({ page: 1, limit: 100, search: 'Paris' });
-    const matchCount = MOCK_PROPERTIES.filter(
-      (p) => p.name.toLowerCase().includes('paris') || p.address.toLowerCase().includes('paris'),
-    ).length;
-
-    expect(results.properties.length).toBe(matchCount);
-    results.properties.forEach((p) => {
-      const match = p.name.includes('Paris') || p.address.includes('Paris');
-      expect(match).toBe(true);
+    expect(toPropertyInput(property)).toEqual({
+      name: 'T2',
+      address: '1 rue X',
+      status: 'libre',
+      monthlyRent: 700,
+      charges: 50,
+      deposit: 700,
+      dpe: 'C',
+      description: '',
+      photos: ['https://cdn.test/a.jpg'],
     });
   });
 
-  it('filters properties by status', async () => {
-    const results = await fetchProperties({ page: 1, limit: 100, status: 'libre' });
-    const libreCount = MOCK_PROPERTIES.filter((p) => p.status === 'libre').length;
+  it('crée et modifie un bien avec le corps nettoyé', async () => {
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: { id: 'new' } });
+    const put = vi.spyOn(apiClient, 'put').mockResolvedValue({ data: { id: 'p1' } });
 
-    expect(results.properties.length).toBe(libreCount);
-    results.properties.forEach((p) => {
-      expect(p.status).toBe('libre');
-    });
-  });
+    await createProperty({ name: 'T2', id: 'ignored', addedDate: 'x' });
+    await updateProperty('p1', { monthlyRent: 900, history: [] });
 
-  it('sorts properties by monthly rent (ascending)', async () => {
-    const results = await fetchProperties({
-      page: 1,
-      limit: 100,
-      sortBy: 'monthlyRent',
-      sortOrder: 'asc',
-    });
-
-    for (let i = 0; i < results.properties.length - 1; i++) {
-      expect(results.properties[i].monthlyRent).toBeLessThanOrEqual(
-        results.properties[i + 1].monthlyRent,
-      );
-    }
-  });
-
-  it('sorts properties by monthly rent (descending)', async () => {
-    const results = await fetchProperties({
-      page: 1,
-      limit: 100,
-      sortBy: 'monthlyRent',
-      sortOrder: 'desc',
-    });
-
-    for (let i = 0; i < results.properties.length - 1; i++) {
-      expect(results.properties[i].monthlyRent).toBeGreaterThanOrEqual(
-        results.properties[i + 1].monthlyRent,
-      );
-    }
+    expect(post).toHaveBeenCalledWith('/properties', { name: 'T2' });
+    expect(put).toHaveBeenCalledWith('/properties/p1', { monthlyRent: 900 });
   });
 });

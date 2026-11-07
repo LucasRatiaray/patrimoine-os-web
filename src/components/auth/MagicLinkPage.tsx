@@ -16,10 +16,7 @@ type VerificationStatus = 'verifying' | '2fa' | 'success' | 'error' | 'no-token'
 
 const AUTO_REDIRECT_SECONDS = 3;
 
-export default function MagicLinkPage({
-  onLoginSuccess,
-  onNavigateToLogin,
-}: MagicLinkPageProps) {
+export default function MagicLinkPage({ onLoginSuccess, onNavigateToLogin }: MagicLinkPageProps) {
   const params = new URLSearchParams(window.location.search);
   const token = params.get('token');
 
@@ -90,8 +87,7 @@ export default function MagicLinkPage({
 
       if (status === '2fa') {
         setTwoFactorError(
-          axiosError.response?.data?.message ||
-            'Code d’authentification invalide ou expiré.',
+          axiosError.response?.data?.message || 'Code d’authentification invalide ou expiré.',
         );
         return;
       }
@@ -209,8 +205,8 @@ export default function MagicLinkPage({
             <h1 className="magic-link-title">Lien invalide ou expiré</h1>
             <p className="magic-link-subtitle">{errorMessage}</p>
             <div className="magic-link-error-badge" role="note">
-              Pour des raisons de sécurité, les liens magiques sont valables 15 minutes et ne peuvent
-              être utilisés qu'une seule fois.
+              Pour des raisons de sécurité, les liens magiques sont valables 15 minutes et ne
+              peuvent être utilisés qu'une seule fois.
             </div>
           </div>
         );
@@ -223,8 +219,8 @@ export default function MagicLinkPage({
             </span>
             <h1 className="magic-link-title">Lien manquant</h1>
             <p className="magic-link-subtitle">
-              Aucun jeton de connexion n'a été trouvé dans l'adresse. Veuillez utiliser le lien
-              reçu dans votre e-mail.
+              Aucun jeton de connexion n'a été trouvé dans l'adresse. Veuillez utiliser le lien reçu
+              dans votre e-mail.
             </p>
           </div>
         );

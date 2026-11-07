@@ -41,15 +41,9 @@ describe('RgpdModal Component', () => {
   it('renders modal content when open', () => {
     render(<RgpdModal isOpen={true} onClose={() => {}} user={mockUser} />);
 
-    expect(
-      screen.getByText(/Vos Données Personnelles & Droits RGPD/i),
-    ).toBeDefined();
-    expect(
-      screen.getByText(/Droit à la portabilité \(Article 20 du RGPD\)/i),
-    ).toBeDefined();
-    expect(
-      screen.getByText(/Droit à l’effacement \/ Droit à l’oubli/i),
-    ).toBeDefined();
+    expect(screen.getByText(/Vos Données Personnelles & Droits RGPD/i)).toBeDefined();
+    expect(screen.getByText(/Droit à la portabilité \(Article 20 du RGPD\)/i)).toBeDefined();
+    expect(screen.getByText(/Droit à l’effacement \/ Droit à l’oubli/i)).toBeDefined();
   });
 
   it('triggers data export on button click', async () => {
@@ -68,9 +62,7 @@ describe('RgpdModal Component', () => {
     fireEvent.click(exportBtn);
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/Fichier téléchargé avec succès !/i),
-      ).toBeDefined();
+      expect(screen.getByText(/Fichier téléchargé avec succès !/i)).toBeDefined();
     });
   });
 
@@ -89,9 +81,7 @@ describe('RgpdModal Component', () => {
     fireEvent.click(requestDeleteBtn);
 
     // Password input appears
-    const passwordInput = screen.getByLabelText(
-      /Confirmez avec votre mot de passe/i,
-    );
+    const passwordInput = screen.getByLabelText(/Confirmez avec votre mot de passe/i);
     expect(passwordInput).toBeDefined();
 
     fireEvent.change(passwordInput, { target: { value: 'Secret!123' } });
@@ -120,9 +110,7 @@ describe('RgpdModal Component', () => {
     });
     fireEvent.click(requestDeleteBtn);
 
-    const passwordInput = screen.getByLabelText(
-      /Confirmez avec votre mot de passe/i,
-    );
+    const passwordInput = screen.getByLabelText(/Confirmez avec votre mot de passe/i);
     fireEvent.change(passwordInput, { target: { value: 'BadPassword' } });
 
     const confirmBtn = screen.getByRole('button', {

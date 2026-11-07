@@ -1,10 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
-import CookieBanner, {
-  getStoredCookieConsent,
-  openCookieSettings,
-} from './CookieBanner';
+import CookieBanner, { getStoredCookieConsent, openCookieSettings } from './CookieBanner';
 
 describe('CookieBanner Component', () => {
   beforeEach(() => {
@@ -37,9 +34,7 @@ describe('CookieBanner Component', () => {
 
     render(<CookieBanner />);
 
-    expect(
-      screen.queryByText(/Respect de votre vie privée & Cookies/i),
-    ).toBeNull();
+    expect(screen.queryByText(/Respect de votre vie privée & Cookies/i)).toBeNull();
   });
 
   it('stores all cookies as true when Tout accepter is clicked and hides banner', () => {
@@ -54,9 +49,7 @@ describe('CookieBanner Component', () => {
     expect(stored?.analytics).toBe(true);
     expect(stored?.preferences).toBe(true);
 
-    expect(
-      screen.queryByText(/Respect de votre vie privée & Cookies/i),
-    ).toBeNull();
+    expect(screen.queryByText(/Respect de votre vie privée & Cookies/i)).toBeNull();
   });
 
   it('stores analytics as false when Tout refuser is clicked', () => {
@@ -100,18 +93,14 @@ describe('CookieBanner Component', () => {
     );
 
     render(<CookieBanner />);
-    expect(
-      screen.queryByText(/Respect de votre vie privée & Cookies/i),
-    ).toBeNull();
+    expect(screen.queryByText(/Respect de votre vie privée & Cookies/i)).toBeNull();
 
     act(() => {
       openCookieSettings();
     });
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/Respect de votre vie privée & Cookies/i),
-      ).toBeDefined();
+      expect(screen.getByText(/Respect de votre vie privée & Cookies/i)).toBeDefined();
     });
     expect(screen.getByRole('button', { name: /Enregistrer mes choix/i })).toBeDefined();
   });

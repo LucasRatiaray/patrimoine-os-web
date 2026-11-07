@@ -60,12 +60,7 @@ class AnalyticsService {
   /**
    * Enregistre un événement métier (ex: login, magic_link_sent, rent_paid)
    */
-  public trackEvent(
-    category: string,
-    action: string,
-    label?: string,
-    value?: number,
-  ): void {
+  public trackEvent(category: string, action: string, label?: string, value?: number): void {
     if (!this.hasConsent()) return;
 
     this.recordEvent(category, action, label, value);
@@ -84,12 +79,7 @@ class AnalyticsService {
   /**
    * Stocke l'événement dans le tampon local pour affichage dans le dashboard admin
    */
-  private recordEvent(
-    category: string,
-    action: string,
-    label?: string,
-    value?: number,
-  ): void {
+  private recordEvent(category: string, action: string, label?: string, value?: number): void {
     const event: AnalyticsEvent = {
       id: `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       category,

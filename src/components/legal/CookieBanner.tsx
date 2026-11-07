@@ -89,7 +89,8 @@ export default function CookieBanner() {
         border: '1px solid var(--color-border, #e2e8f0)',
         borderRadius: 'var(--radius-xl, 16px)',
         padding: 'var(--spacing-lg, 20px)',
-        boxShadow: 'var(--shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1))',
+        boxShadow:
+          'var(--shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1))',
         backdropFilter: 'blur(10px)',
         animation: 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
       }}
@@ -117,7 +118,10 @@ export default function CookieBanner() {
               margin: 0,
             }}
           >
-            PatrimoineOS utilise des cookies techniques indispensables au fonctionnement du service (authentification sécurisée, protection CSRF/2FA). Avec votre consentement, nous utilisons également des cookies de mesure d'audience anonyme et de personnalisation de l'affichage.
+            PatrimoineOS utilise des cookies techniques indispensables au fonctionnement du service
+            (authentification sécurisée, protection CSRF/2FA). Avec votre consentement, nous
+            utilisons également des cookies de mesure d'audience anonyme et de personnalisation de
+            l'affichage.
           </p>
         </div>
       </div>
@@ -148,7 +152,12 @@ export default function CookieBanner() {
               <div style={{ fontWeight: 600, fontSize: 'var(--font-size-sm, 14px)' }}>
                 Cookies techniques essentiels
               </div>
-              <div style={{ fontSize: 'var(--font-size-xs, 12px)', color: 'var(--color-text-muted, #64748b)' }}>
+              <div
+                style={{
+                  fontSize: 'var(--font-size-xs, 12px)',
+                  color: 'var(--color-text-muted, #64748b)',
+                }}
+              >
                 Nécessaires à la sécurité, à la session de connexion et au 2FA. Toujours actifs.
               </div>
             </div>
@@ -182,7 +191,12 @@ export default function CookieBanner() {
               <div style={{ fontWeight: 600, fontSize: 'var(--font-size-sm, 14px)' }}>
                 Cookies de préférences & thème
               </div>
-              <div style={{ fontSize: 'var(--font-size-xs, 12px)', color: 'var(--color-text-muted, #64748b)' }}>
+              <div
+                style={{
+                  fontSize: 'var(--font-size-xs, 12px)',
+                  color: 'var(--color-text-muted, #64748b)',
+                }}
+              >
                 Mémorisation du mode sombre/clair et filtres d'affichage.
               </div>
             </div>
@@ -211,7 +225,12 @@ export default function CookieBanner() {
               <div style={{ fontWeight: 600, fontSize: 'var(--font-size-sm, 14px)' }}>
                 Mesure d'audience & statistiques
               </div>
-              <div style={{ fontSize: 'var(--font-size-xs, 12px)', color: 'var(--color-text-muted, #64748b)' }}>
+              <div
+                style={{
+                  fontSize: 'var(--font-size-xs, 12px)',
+                  color: 'var(--color-text-muted, #64748b)',
+                }}
+              >
                 Données de navigation anonymisées pour améliorer les performances de l'application.
               </div>
             </div>
@@ -238,42 +257,22 @@ export default function CookieBanner() {
       >
         {isCustomizing ? (
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsCustomizing(false)}
-            >
+            <Button variant="outline" size="sm" onClick={() => setIsCustomizing(false)}>
               Annuler
             </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleSaveCustom}
-            >
+            <Button variant="primary" size="sm" onClick={handleSaveCustom}>
               Enregistrer mes choix
             </Button>
           </>
         ) : (
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsCustomizing(true)}
-            >
+            <Button variant="outline" size="sm" onClick={() => setIsCustomizing(true)}>
               Personnaliser
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRejectAll}
-            >
+            <Button variant="outline" size="sm" onClick={handleRejectAll}>
               Tout refuser
             </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleAcceptAll}
-            >
+            <Button variant="primary" size="sm" onClick={handleAcceptAll}>
               Tout accepter
             </Button>
           </>

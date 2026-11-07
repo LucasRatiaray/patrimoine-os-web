@@ -10,7 +10,7 @@ import {
   submitApplication,
   updateApplicationStatus,
 } from '../../../services/candidateService';
-import { MOCK_PROPERTIES } from '../../../services/propertyService';
+import { MOCK_PROPERTIES } from '../../../mocks/tenantPortalDemoData';
 import './CandidatePortal.css';
 
 interface CandidatePortalProps {

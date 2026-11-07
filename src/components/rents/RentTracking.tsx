@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { fetchRents } from '../../services/rentService';
-import { MOCK_PROPERTIES } from '../../services/propertyService';
-import type { RentPayment } from '../../types/rent';
+import { fetchAllProperties } from '../../services/propertyService';
+import { getApiErrorMessage } from '../../services/apiError';
+import type { Property } from '../../types/property';
+import type { RentPayment, RentStatus } from '../../types/rent';
 import PaymentForm from './PaymentForm';
 import RemindersModal from './RemindersModal';
 import { generateQuittancePDF } from '../../services/pdfGenerator';
@@ -12,9 +14,7 @@ export default function RentTracking() {
   const [loading, setLoading] = useState(true);
 
   // Filters state
-  const [selectedStatus, setSelectedStatus] = useState<'all' | 'payé' | 'en retard' | 'impayé'>(
-    'all',
-  );
+  const [selectedStatus, setSelectedStatus] = useState<'all' | RentStatus>('all');
   const [selectedPropertyId, setSelectedPropertyId] = useState('');
   const [selectedPeriod, setSelectedPeriod] = useState('');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -30,8 +30,17 @@ export default function RentTracking() {
   const [selectedPaymentForReminders, setSelectedPaymentForReminders] =
     useState<RentPayment | null>(null);
 
-  // Unique lists for filter dropdowns
-  const periods = ['Juin 2026', 'Mai 2026', 'Avril 2026'];
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  // Les 12 derniers mois (clé AAAA-MM attendue par l'API)
+  const periods = lastTwelveMonths();
+
+  useEffect(() => {
+    fetchAllProperties()
+      .then(setProperties)
+      .catch((err) => setError(getApiErrorMessage(err, 'Impossible de charger les biens.')));
+  }, []);
 
   // Fetch payments
   useEffect(() => {
@@ -42,12 +51,12 @@ export default function RentTracking() {
           status: selectedStatus,
           propertyId: selectedPropertyId || undefined,
           period: selectedPeriod || undefined,
-          sortBy: 'dueDate',
           sortOrder: sortOrder,
         });
         setPayments(data);
+        setError(null);
       } catch (err) {
-        console.error('Erreur lors du chargement des loyers', err);
+        setError(getApiErrorMessage(err, 'Impossible de charger les loyers.'));
       } finally {
         setLoading(false);
       }
@@ -58,7 +67,7 @@ export default function RentTracking() {
   // Calculations for summary boxes (based on currently visible/filtered payments)
   const totalCollected = payments
     .filter((p) => p.status === 'payé')
-    .reduce((sum, p) => sum + p.amount, 0);
+    .reduce((sum, p) => sum + (p.amountPaid ?? p.amount), 0);
 
   const totalLate = payments
     .filter((p) => p.status === 'en retard')
@@ -73,14 +82,9 @@ export default function RentTracking() {
     setIsPaymentFormOpen(true);
   };
 
-  const handlePaymentSaved = () => {
+  const handlePaymentSaved = (paidPayment?: RentPayment) => {
     setRefreshKey((prev) => prev + 1);
-    if (selectedPaymentForForm) {
-      const paidPayment: RentPayment = {
-        ...selectedPaymentForForm,
-        status: 'payé',
-        paymentDate: new Date().toISOString().split('T')[0],
-      };
+    if (paidPayment) {
       generateQuittancePDF(paidPayment);
     }
   };
@@ -94,10 +98,12 @@ export default function RentTracking() {
     setIsRemindersModalOpen(true);
   };
 
-  const getStatusBadgeClass = (status: 'payé' | 'en retard' | 'impayé') => {
+  const getStatusBadgeClass = (status: RentStatus) => {
     switch (status) {
       case 'payé':
         return 'rent-badge--success';
+      case 'à venir':
+        return 'rent-badge--info';
       case 'en retard':
         return 'rent-badge--warning';
       case 'impayé':
@@ -107,10 +113,12 @@ export default function RentTracking() {
     }
   };
 
-  const getStatusLabel = (status: 'payé' | 'en retard' | 'impayé') => {
+  const getStatusLabel = (status: RentStatus) => {
     switch (status) {
       case 'payé':
         return 'Payé';
+      case 'à venir':
+        return 'À venir';
       case 'en retard':
         return 'En retard';
       case 'impayé':
@@ -196,10 +204,11 @@ export default function RentTracking() {
               id="rent-status-filter"
               className="rent-filter-select"
               value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value as any)}
+              onChange={(e) => setSelectedStatus(e.target.value as 'all' | RentStatus)}
             >
               <option value="all">Tous les statuts</option>
               <option value="payé">Payé</option>
+              <option value="à venir">À venir</option>
               <option value="en retard">En retard</option>
               <option value="impayé">Impayé</option>
             </select>
@@ -216,7 +225,7 @@ export default function RentTracking() {
               onChange={(e) => setSelectedPropertyId(e.target.value)}
             >
               <option value="">Tous les biens</option>
-              {MOCK_PROPERTIES.map((p) => (
+              {properties.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
@@ -236,8 +245,8 @@ export default function RentTracking() {
             >
               <option value="">Toutes les périodes</option>
               {periods.map((p) => (
-                <option key={p} value={p}>
-                  {p}
+                <option key={p.key} value={p.key}>
+                  {p.label}
                 </option>
               ))}
             </select>
@@ -251,6 +260,12 @@ export default function RentTracking() {
         )}
       </div>
 
+      {error && (
+        <div className="rent-error-banner" role="alert">
+          {error}
+        </div>
+      )}
+
       {/* Rent List Table */}
       <div className="rent-table-wrapper">
         {loading ? (
@@ -262,7 +277,10 @@ export default function RentTracking() {
           <div className="rent-empty-state">
             <span className="empty-state-icon">🪙</span>
             <h3>Aucune échéance trouvée</h3>
-            <p>Modifiez vos filtres de recherche pour afficher les loyers.</p>
+            <p>
+              Les échéances sont générées automatiquement à partir des baux. Signez un bail ou
+              modifiez vos filtres.
+            </p>
           </div>
         ) : (
           <table className="rent-table">
@@ -324,19 +342,21 @@ export default function RentTracking() {
                           >
                             💰 Encaisser
                           </button>
-                          <button
-                            type="button"
-                            className="rent-btn-action rent-btn-action--remind"
-                            onClick={() => handleOpenReminders(p)}
-                            title="Gérer les relances"
-                            style={{
-                              backgroundColor: 'var(--color-bg-page)',
-                              color: 'var(--color-text-primary)',
-                              border: '1px solid var(--color-border)',
-                            }}
-                          >
-                            🔔 Relances
-                          </button>
+                          {p.status !== 'à venir' && (
+                            <button
+                              type="button"
+                              className="rent-btn-action rent-btn-action--remind"
+                              onClick={() => handleOpenReminders(p)}
+                              title="Gérer les relances"
+                              style={{
+                                backgroundColor: 'var(--color-bg-page)',
+                                color: 'var(--color-text-primary)',
+                                border: '1px solid var(--color-border)',
+                              }}
+                            >
+                              🔔 Relances
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -368,4 +388,31 @@ export default function RentTracking() {
       />
     </div>
   );
+}
+
+const MONTH_NAMES = [
+  'Janvier',
+  'Février',
+  'Mars',
+  'Avril',
+  'Mai',
+  'Juin',
+  'Juillet',
+  'Août',
+  'Septembre',
+  'Octobre',
+  'Novembre',
+  'Décembre',
+];
+
+/** Les 12 derniers mois, du plus récent au plus ancien. */
+function lastTwelveMonths(now: Date = new Date()): Array<{ key: string; label: string }> {
+  return Array.from({ length: 12 }, (_, i) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const month = date.getMonth();
+    return {
+      key: `${date.getFullYear()}-${String(month + 1).padStart(2, '0')}`,
+      label: `${MONTH_NAMES[month]} ${date.getFullYear()}`,
+    };
+  });
 }

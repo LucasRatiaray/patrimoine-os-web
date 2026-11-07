@@ -102,8 +102,16 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
       }
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        <p style={{ fontSize: 'var(--font-size-sm, 14px)', color: 'var(--color-text-secondary, #475569)', margin: 0 }}>
-          Conformément au Règlement Général sur la Protection des Données (RGPD - Règlement UE 2016/679), vous disposez du plein contrôle sur les données rattachées à votre compte <strong>{user.email}</strong>.
+        <p
+          style={{
+            fontSize: 'var(--font-size-sm, 14px)',
+            color: 'var(--color-text-secondary, #475569)',
+            margin: 0,
+          }}
+        >
+          Conformément au Règlement Général sur la Protection des Données (RGPD - Règlement UE
+          2016/679), vous disposez du plein contrôle sur les données rattachées à votre compte{' '}
+          <strong>{user.email}</strong>.
         </p>
 
         {/* Section 1: Portabilité */}
@@ -116,20 +124,24 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-            <span style={{ fontSize: '20px' }} aria-hidden="true">📦</span>
+            <span style={{ fontSize: '20px' }} aria-hidden="true">
+              📦
+            </span>
             <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700 }}>
               Droit à la portabilité (Article 20 du RGPD)
             </h3>
           </div>
-          <p style={{ fontSize: '13px', color: 'var(--color-text-muted, #64748b)', margin: '0 0 12px 0' }}>
-            Téléchargez l’intégralité de vos informations (profil, historique de connexion, audits de sécurité, baux et loyers) dans un fichier JSON standardisé et lisible par machine.
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportData}
-            disabled={isExporting}
+          <p
+            style={{
+              fontSize: '13px',
+              color: 'var(--color-text-muted, #64748b)',
+              margin: '0 0 12px 0',
+            }}
           >
+            Téléchargez l’intégralité de vos informations (profil, historique de connexion, audits
+            de sécurité, baux et loyers) dans un fichier JSON standardisé et lisible par machine.
+          </p>
+          <Button variant="outline" size="sm" onClick={handleExportData} disabled={isExporting}>
             {isExporting ? 'Génération de l’archive...' : '📥 Télécharger mes données (.json)'}
           </Button>
           {exportSuccess && (
@@ -157,13 +169,29 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-            <span style={{ fontSize: '20px' }} aria-hidden="true">⚠️</span>
-            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--color-danger, #ef4444)' }}>
+            <span style={{ fontSize: '20px' }} aria-hidden="true">
+              ⚠️
+            </span>
+            <h3
+              style={{
+                margin: 0,
+                fontSize: '15px',
+                fontWeight: 700,
+                color: 'var(--color-danger, #ef4444)',
+              }}
+            >
               Droit à l’effacement / Droit à l’oubli (Article 17 du RGPD)
             </h3>
           </div>
-          <p style={{ fontSize: '13px', color: 'var(--color-text-secondary, #475569)', margin: '0 0 12px 0' }}>
-            Vous pouvez demander la suppression irrévocable de votre compte. Toutes vos sessions actives seront révoquées et vos données personnelles effacées de nos bases de données.
+          <p
+            style={{
+              fontSize: '13px',
+              color: 'var(--color-text-secondary, #475569)',
+              margin: '0 0 12px 0',
+            }}
+          >
+            Vous pouvez demander la suppression irrévocable de votre compte. Toutes vos sessions
+            actives seront révoquées et vos données personnelles effacées de nos bases de données.
           </p>
 
           {!showDeleteConfirm ? (
@@ -179,7 +207,10 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
               🗑️ Demander la suppression définitive du compte
             </Button>
           ) : (
-            <form onSubmit={handleDeleteAccount} style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <form
+              onSubmit={handleDeleteAccount}
+              style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}
+            >
               {deleteError && (
                 <div
                   style={{
@@ -204,7 +235,14 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
                 required
                 autoFocus
               />
-              <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '6px' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '8px',
+                  justifyContent: 'flex-end',
+                  marginTop: '6px',
+                }}
+              >
                 <Button
                   type="button"
                   variant="outline"

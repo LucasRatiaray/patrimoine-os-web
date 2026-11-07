@@ -7,7 +7,7 @@ import type {
   IncidentUrgency,
   IncidentAttachment,
 } from '../../../types/incident';
-import { MOCK_TENANTS } from '../../../services/tenantService';
+import { MOCK_TENANTS } from '../../../mocks/tenantPortalDemoData';
 import {
   fetchIncidents,
   createIncident,

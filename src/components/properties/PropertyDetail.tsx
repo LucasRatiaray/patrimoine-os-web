@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { Property, PropertyStatus, ComparisonPhoto } from '../../types/property';
-import { updateProperty } from '../../services/propertyService';
 import ComparisonUploadForm from './ComparisonUploadForm';
 import './PropertyDetail.css';
 
@@ -53,7 +52,7 @@ export default function PropertyDetail({
     setLocalDocuments(property.documents || []);
   }, [property]);
 
-  const handleSaveComparison = async (compData: Omit<ComparisonPhoto, 'id'>) => {
+  const handleSaveComparison = (compData: Omit<ComparisonPhoto, 'id'>) => {
     const newComp: ComparisonPhoto = {
       ...compData,
       id: `comp-${Date.now()}`,
@@ -61,12 +60,7 @@ export default function PropertyDetail({
     const updatedList = [...localComparisons, newComp];
     setLocalComparisons(updatedList);
     setIsUploadOpen(false);
-
-    try {
-      await updateProperty(property.id, { comparisons: updatedList });
-    } catch (e) {
-      console.error(e);
-    }
+    // Pas encore d'API pour les fichiers : la comparaison reste locale.
   };
 
   const handleFileUpload = (files: FileList) => {
@@ -117,27 +111,18 @@ export default function PropertyDetail({
           };
 
           setUploadingFiles((prev) => prev.filter((up) => up.id !== uploadId));
-          setLocalDocuments((prev) => {
-            const updated = [...prev, newDoc];
-            updateProperty(property.id, { documents: updated }).catch(console.error);
-            return updated;
-          });
+          // Pas encore d'API pour les fichiers : le document reste local.
+          setLocalDocuments((prev) => [...prev, newDoc]);
         }
       }, 150);
     });
   };
 
-  const handleDeleteDoc = async (docId: string) => {
+  const handleDeleteDoc = (docId: string) => {
     const confirmDelete = window.confirm('Êtes-vous sûr de vouloir supprimer ce document ?');
     if (!confirmDelete) return;
 
-    const updated = localDocuments.filter((d) => d.id !== docId);
-    setLocalDocuments(updated);
-    try {
-      await updateProperty(property.id, { documents: updated });
-    } catch (e) {
-      console.error(e);
-    }
+    setLocalDocuments((prev) => prev.filter((d) => d.id !== docId));
   };
 
   const handlePreviewDoc = (doc: { name: string; url?: string }) => {
@@ -449,6 +434,11 @@ export default function PropertyDetail({
 
     return (
       <div className="tab-pane-content pane-docs animate-fade-in-tab">
+        <p className="doc-local-notice" role="note">
+          Les documents ajoutés ici ne sont pas encore enregistrés sur le serveur : ils
+          disparaissent au rechargement de la page.
+        </p>
+
         {/* Drag & Drop Upload Zone */}
         <div
           className={`doc-upload-zone ${isDragOver ? 'doc-upload-zone--dragging' : ''}`}

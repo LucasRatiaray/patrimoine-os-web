@@ -402,3 +402,8 @@
     letter-spacing: 0.05em;
   }
 }
+
+.tenant-badge--info {
+  background-color: var(--color-info-bg);
+  color: var(--color-info);
+}

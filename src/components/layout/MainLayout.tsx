@@ -537,7 +537,11 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
                 <button
                   onClick={() => setIsTwoFactorModalOpen(true)}
                   className="header-action-btn"
-                  title={user.twoFactorEnabled ? '2FA Active (Google/Microsoft Authenticator)' : 'Activer la protection 2FA'}
+                  title={
+                    user.twoFactorEnabled
+                      ? '2FA Active (Google/Microsoft Authenticator)'
+                      : 'Activer la protection 2FA'
+                  }
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -658,35 +662,75 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
             <button
               type="button"
               onClick={() => onTabChange('cgu')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0, font: 'inherit' }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'inherit',
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                padding: 0,
+                font: 'inherit',
+              }}
             >
               CGU
             </button>
             <button
               type="button"
               onClick={() => onTabChange('cgv')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0, font: 'inherit' }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'inherit',
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                padding: 0,
+                font: 'inherit',
+              }}
             >
               CGV
             </button>
             <button
               type="button"
               onClick={() => onTabChange('privacy')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0, font: 'inherit' }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'inherit',
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                padding: 0,
+                font: 'inherit',
+              }}
             >
               Confidentialité & RGPD
             </button>
             <button
               type="button"
               onClick={() => onTabChange('contact')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0, font: 'inherit' }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'inherit',
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                padding: 0,
+                font: 'inherit',
+              }}
             >
               Contact & DPO
             </button>
             <button
               type="button"
               onClick={openCookieSettings}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0, font: 'inherit' }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'inherit',
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                padding: 0,
+                font: 'inherit',
+              }}
             >
               Gestion des cookies
             </button>

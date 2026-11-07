@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
-import React from 'react';
 import ErrorBoundary from './ErrorBoundary';
 
 const ProblemChild = ({ shouldThrow }: { shouldThrow: boolean }) => {
@@ -42,9 +41,7 @@ describe('ErrorBoundary Component', () => {
       screen.getByRole('heading', { name: /Une anomalie inattendue est survenue/i }),
     ).toBeDefined();
     expect(screen.getByText(/Test crash in child component/i)).toBeDefined();
-    expect(
-      screen.getByRole('button', { name: /Rafraîchir la page/i }),
-    ).toBeDefined();
+    expect(screen.getByRole('button', { name: /Rafraîchir la page/i })).toBeDefined();
   });
 
   it('reports error to window.Sentry when configured', () => {
