@@ -341,3 +341,18 @@
 .ui-modal-body::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-text-muted);
 }
+
+.listing-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.listing-toggle input {
+  margin-top: 2px;
+  accent-color: var(--color-brand);
+}

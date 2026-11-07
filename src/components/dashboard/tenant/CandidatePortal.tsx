@@ -1,80 +1,154 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import type { User } from '../../../types/api';
 import type {
   CandidateApplication,
   CandidateDocument,
+  CandidateDocumentCategory,
   CandidateStatus,
+  Listing,
 } from '../../../types/candidate';
 import {
+  REQUIRED_DOCUMENTS,
+  downloadApplicationDocument,
   fetchApplications,
+  fetchListings,
   submitApplication,
   updateApplicationStatus,
+  validateDocument,
 } from '../../../services/candidateService';
-import { MOCK_PROPERTIES } from '../../../mocks/tenantPortalDemoData';
+import { formatFileSize } from '../../../services/incidentService';
+import { getApiErrorMessage } from '../../../services/apiError';
 import './CandidatePortal.css';
 
 interface CandidatePortalProps {
   user: User;
 }
 
-export default function CandidatePortal({ user }: CandidatePortalProps) {
-  const [applications, setApplications] = useState<CandidateApplication[]>([]);
-  const [loading, setLoading] = useState(true);
+const STATUS_LABELS: Record<CandidateStatus, string> = {
+  pending: 'En attente',
+  accepted: 'Accepté',
+  rejected: 'Refusé',
+  withdrawn: 'Retiré',
+};
 
-  // Candidate form states
+const STATUS_CLASSES: Record<CandidateStatus, string> = {
+  pending: 'cand-status--pending',
+  accepted: 'cand-status--accepted',
+  rejected: 'cand-status--rejected',
+  withdrawn: 'cand-status--rejected',
+};
+
+const DOCUMENT_LABELS: Record<CandidateDocumentCategory, string> = {
+  identity: "Pièce d'identité",
+  residence: 'Justificatif de domicile',
+  professional: 'Justificatif professionnel',
+  tax: "Avis d'imposition",
+};
+
+const UPLOAD_SLOTS: { category: CandidateDocumentCategory; hint: string }[] = [
+  { category: 'identity', hint: 'Charger pièce' },
+  { category: 'residence', hint: 'Charger justificatif' },
+  { category: 'professional', hint: 'Attestation / Contrat' },
+  { category: 'tax', hint: "Avis d'imposition" },
+];
+
+const formatEuros = (amount: number) =>
+  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(amount);
+
+/** Règle usuelle : des revenus d'au moins trois fois le loyer charges comprises. */
+const isSolvent = (app: CandidateApplication) =>
+  app.monthlyIncome >= (app.propertyRent + app.propertyCharges) * 3;
+
+function DocumentDownloadButton({ document }: { document: CandidateDocument }) {
+  const [error, setError] = useState('');
+
+  return (
+    <>
+      <button
+        type="button"
+        className="doc-preview-download-btn"
+        title="Télécharger la pièce"
+        aria-label={`Télécharger ${document.name}`}
+        onClick={() => {
+          setError('');
+          downloadApplicationDocument(document).catch((err) =>
+            setError(getApiErrorMessage(err, 'Téléchargement impossible.')),
+          );
+        }}
+      >
+        📥
+      </button>
+      {error && (
+        <span className="doc-download-error" role="alert">
+          {error}
+        </span>
+      )}
+    </>
+  );
+}
+
+export default function CandidatePortal({ user }: CandidatePortalProps) {
+  const isOwner = user.role === 'OWNER' || user.role === 'ADMIN';
+
+  const [applications, setApplications] = useState<CandidateApplication[]>([]);
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  // Formulaire candidat
   const [selectedPropertyId, setSelectedPropertyId] = useState('');
   const [occupation, setOccupation] = useState('');
   const [monthlyIncome, setMonthlyIncome] = useState<number | ''>('');
   const [comment, setComment] = useState('');
-
-  // File upload simulation states
-  const [uploadedFiles, setUploadedFiles] = useState<
-    Record<string, { name: string; size: string }>
-  >({});
+  const [documents, setDocuments] = useState<Partial<Record<CandidateDocumentCategory, File>>>({});
   const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
-  // Owner view filter states
+  // Vue propriétaire
   const [ownerSearch, setOwnerSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | CandidateStatus>('all');
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState('');
+  const [actionPending, setActionPending] = useState(false);
+
+  const loadApplications = useCallback(async () => {
+    try {
+      setApplications(await fetchApplications());
+      setLoadError('');
+    } catch (err) {
+      setLoadError(getApiErrorMessage(err, 'Impossible de charger les candidatures.'));
+    }
+  }, []);
 
   useEffect(() => {
-    loadApplications();
-  }, [user]);
-
-  const loadApplications = async () => {
-    setLoading(true);
-    const data = await fetchApplications();
-    setApplications(data);
-    setLoading(false);
-  };
-
-  // Filter properties with status "libre" for the candidate dropdown
-  const availableProperties = MOCK_PROPERTIES.filter((p) => p.status === 'libre');
-
-  // Handle mock file selection
-  const handleFileChange = (category: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      // Format file size nicely
-      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
-      const sizeKB = (file.size / 1024).toFixed(0);
-      const displaySize = parseFloat(sizeMB) > 0.1 ? `${sizeMB} MB` : `${sizeKB} KB`;
-
-      setUploadedFiles((prev) => ({
-        ...prev,
-        [category]: {
-          name: file.name,
-          size: displaySize,
-        },
-      }));
+    const loads = [loadApplications()];
+    if (!isOwner) {
+      loads.push(
+        fetchListings()
+          .then(setListings)
+          .catch((err) =>
+            setLoadError(getApiErrorMessage(err, 'Impossible de charger les annonces.')),
+          ),
+      );
     }
+    void Promise.all(loads).finally(() => setLoading(false));
+  }, [isOwner, loadApplications]);
+
+  const handleFileChange = (
+    category: CandidateDocumentCategory,
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const problem = validateDocument(file);
+    setFormError(problem ?? '');
+    if (!problem) setDocuments((prev) => ({ ...prev, [category]: file }));
   };
 
-  // Remove uploaded file
-  const handleRemoveFile = (category: string) => {
-    setUploadedFiles((prev) => {
+  const handleRemoveFile = (category: CandidateDocumentCategory) => {
+    setDocuments((prev) => {
       const copy = { ...prev };
       delete copy[category];
       return copy;
@@ -90,7 +164,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
       setFormError('Veuillez sélectionner un bien immobilier.');
       return;
     }
-    if (!occupation.trim()) {
+    if (occupation.trim().length < 2) {
       setFormError('Veuillez renseigner votre profession.');
       return;
     }
@@ -98,108 +172,50 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
       setFormError('Veuillez renseigner des revenus mensuels valides.');
       return;
     }
-    if (!uploadedFiles['identity']) {
-      setFormError("La pièce d'identité est obligatoire.");
-      return;
-    }
-    if (!uploadedFiles['residence']) {
-      setFormError('Le justificatif de domicile est obligatoire.');
+    const missing = REQUIRED_DOCUMENTS.find((category) => !documents[category]);
+    if (missing) {
+      setFormError(`${DOCUMENT_LABELS[missing]} : pièce obligatoire.`);
       return;
     }
 
-    const selectedProp = MOCK_PROPERTIES.find((p) => p.id === selectedPropertyId);
-    if (!selectedProp) return;
-
-    // Build documents array
-    const docs: CandidateDocument[] = Object.entries(uploadedFiles).map(
-      ([cat, fileInfo], index) => ({
-        id: `doc-cand-new-${index}-${Date.now()}`,
-        category: cat as 'identity' | 'residence' | 'professional' | 'tax',
-        name: fileInfo.name,
-        size: fileInfo.size,
-        uploadedAt: new Date().toISOString(),
-      }),
-    );
-
-    const appData = {
-      tenantId: user.id,
-      tenantName: `${user.firstName} ${user.lastName}`,
-      tenantEmail: user.email,
-      propertyId: selectedPropertyId,
-      propertyName: selectedProp.name,
-      monthlyIncome: Number(monthlyIncome),
-      occupation,
-      comment: comment.trim() || undefined,
-      documents: docs,
-    };
-
-    await submitApplication(appData);
-    setSubmitSuccess(true);
-
-    // Reset form fields
-    setSelectedPropertyId('');
-    setOccupation('');
-    setMonthlyIncome('');
-    setComment('');
-    setUploadedFiles({});
-
-    // Refresh application list
-    await loadConversationsAndApplications();
-  };
-
-  const loadConversationsAndApplications = async () => {
-    await loadApplications();
-  };
-
-  // Handle owner actions
-  const handleUpdateStatus = async (appId: string, status: CandidateStatus) => {
-    const updated = await updateApplicationStatus(appId, status);
-    if (updated) {
-      // If approved, virtually set the property status to busy/occupé
-      if (status === 'accepted') {
-        const prop = MOCK_PROPERTIES.find((p) => p.id === updated.propertyId);
-        if (prop) {
-          prop.status = 'occupé';
-        }
-      }
-      loadApplications();
+    setSubmitting(true);
+    try {
+      await submitApplication(
+        {
+          propertyId: selectedPropertyId,
+          occupation: occupation.trim(),
+          monthlyIncome: Number(monthlyIncome),
+          comment: comment.trim() || undefined,
+        },
+        documents,
+      );
+      setSubmitSuccess(true);
+      setSelectedPropertyId('');
+      setOccupation('');
+      setMonthlyIncome('');
+      setComment('');
+      setDocuments({});
+      await loadApplications();
+    } catch (err) {
+      setFormError(getApiErrorMessage(err, "Impossible d'envoyer votre dossier."));
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const getStatusLabel = (status: CandidateStatus) => {
-    switch (status) {
-      case 'pending':
-        return 'En attente';
-      case 'accepted':
-        return 'Accepté';
-      case 'rejected':
-        return 'Refusé';
-    }
-  };
-
-  const getStatusClass = (status: CandidateStatus) => {
-    switch (status) {
-      case 'pending':
-        return 'cand-status--pending';
-      case 'accepted':
-        return 'cand-status--accepted';
-      case 'rejected':
-        return 'cand-status--rejected';
-    }
-  };
-
-  const getDocCategoryLabel = (category: string) => {
-    switch (category) {
-      case 'identity':
-        return "Pièce d'identité";
-      case 'residence':
-        return 'Justificatif de domicile';
-      case 'professional':
-        return 'Contrat de travail';
-      case 'tax':
-        return "Avis d'imposition";
-      default:
-        return category;
+  const handleUpdateStatus = async (
+    appId: string,
+    status: 'accepted' | 'rejected' | 'withdrawn',
+  ) => {
+    setActionError('');
+    setActionPending(true);
+    try {
+      await updateApplicationStatus(appId, status);
+      await loadApplications();
+    } catch (err) {
+      setActionError(getApiErrorMessage(err, 'Impossible de mettre à jour ce dossier.'));
+    } finally {
+      setActionPending(false);
     }
   };
 
@@ -207,17 +223,18 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
     return <div className="candidate-portal-loading">Chargement du portail candidat...</div>;
   }
 
-  // --- RENDER OWNER VIEW ---
-  if (user.role === 'OWNER' || user.role === 'ADMIN') {
+  // --- VUE PROPRIÉTAIRE ---
+  if (isOwner) {
     const filteredApps = applications.filter((app) => {
+      const search = ownerSearch.toLowerCase();
       const matchesSearch =
-        app.tenantName.toLowerCase().includes(ownerSearch.toLowerCase()) ||
-        app.propertyName.toLowerCase().includes(ownerSearch.toLowerCase());
-
+        app.applicantName.toLowerCase().includes(search) ||
+        app.propertyName.toLowerCase().includes(search);
       const matchesStatus = statusFilter === 'all' || app.status === statusFilter;
       return matchesSearch && matchesStatus;
     });
-
+    const count = (status: CandidateStatus) =>
+      applications.filter((a) => a.status === status).length;
     const selectedApp = applications.find((a) => a.id === selectedAppId);
 
     return (
@@ -226,66 +243,55 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
           <div className="owner-header-title-block">
             <h2>Gestion des candidatures</h2>
             <p className="owner-header-subtitle">
-              Consultez, analysez les justificatifs et validez les dossiers de location.
+              Consultez, analysez les justificatifs et validez les dossiers de location. Publiez une
+              annonce depuis la fiche d&apos;un bien libre pour recevoir des candidatures.
             </p>
           </div>
           <div className="owner-stats-summary">
             <div className="owner-stat-card">
-              <span className="owner-stat-val">
-                {applications.filter((a) => a.status === 'pending').length}
-              </span>
+              <span className="owner-stat-val">{count('pending')}</span>
               <span className="owner-stat-lbl">En attente</span>
             </div>
             <div className="owner-stat-card">
-              <span className="owner-stat-val">
-                {applications.filter((a) => a.status === 'accepted').length}
-              </span>
+              <span className="owner-stat-val">{count('accepted')}</span>
               <span className="owner-stat-lbl">Acceptés</span>
             </div>
           </div>
         </div>
 
-        {/* Filters */}
+        {loadError && <div className="candidate-banner-error">⚠️ {loadError}</div>}
+
         <div className="candidate-filters-bar">
           <div className="filter-search-wrapper">
-            <span className="search-icon">🔍</span>
+            <span className="search-icon" aria-hidden="true">
+              🔍
+            </span>
             <input
               type="text"
               placeholder="Rechercher par candidat ou par bien..."
+              aria-label="Rechercher par candidat ou par bien"
               className="owner-search-input"
               value={ownerSearch}
               onChange={(e) => setOwnerSearch(e.target.value)}
             />
           </div>
           <div className="filter-status-wrapper">
-            <button
-              className={`status-filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('all')}
-            >
-              Tous ({applications.length})
-            </button>
-            <button
-              className={`status-filter-btn ${statusFilter === 'pending' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('pending')}
-            >
-              En attente ({applications.filter((a) => a.status === 'pending').length})
-            </button>
-            <button
-              className={`status-filter-btn ${statusFilter === 'accepted' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('accepted')}
-            >
-              Acceptés ({applications.filter((a) => a.status === 'accepted').length})
-            </button>
-            <button
-              className={`status-filter-btn ${statusFilter === 'rejected' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('rejected')}
-            >
-              Refusés ({applications.filter((a) => a.status === 'rejected').length})
-            </button>
+            {(['all', 'pending', 'accepted', 'rejected'] as const).map((status) => (
+              <button
+                key={status}
+                type="button"
+                className={`status-filter-btn ${statusFilter === status ? 'active' : ''}`}
+                aria-pressed={statusFilter === status}
+                onClick={() => setStatusFilter(status)}
+              >
+                {status === 'all'
+                  ? `Tous (${applications.length})`
+                  : `${status === 'pending' ? 'En attente' : status === 'accepted' ? 'Acceptés' : 'Refusés'} (${count(status)})`}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Main layout with list and details drawer */}
         <div className="owner-portal-grid">
           <div className="applications-list-pane">
             {filteredApps.length === 0 ? (
@@ -295,24 +301,25 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
               </div>
             ) : (
               filteredApps.map((app) => {
-                // Find property rent for calculation
-                const prop = MOCK_PROPERTIES.find((p) => p.id === app.propertyId);
-                const rentTotal = prop ? prop.monthlyRent + prop.charges : 0;
-                const isSolvable = app.monthlyIncome >= rentTotal * 3;
-
+                const solvent = isSolvent(app);
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={app.id}
                     className={`candidate-app-card ${selectedAppId === app.id ? 'selected' : ''}`}
-                    onClick={() => setSelectedAppId(app.id)}
+                    aria-pressed={selectedAppId === app.id}
+                    onClick={() => {
+                      setSelectedAppId(app.id);
+                      setActionError('');
+                    }}
                   >
                     <div className="app-card-header">
                       <div>
-                        <h4 className="candidate-name">{app.tenantName}</h4>
+                        <h4 className="candidate-name">{app.applicantName}</h4>
                         <span className="candidate-job">{app.occupation}</span>
                       </div>
-                      <span className={`cand-badge ${getStatusClass(app.status)}`}>
-                        {getStatusLabel(app.status)}
+                      <span className={`cand-badge ${STATUS_CLASSES[app.status]}`}>
+                        {STATUS_LABELS[app.status]}
                       </span>
                     </div>
 
@@ -322,19 +329,17 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
 
                     <div className="app-card-metrics">
                       <div className="metric-item">
-                        <span className="metric-val">{app.monthlyIncome} €/mois</span>
+                        <span className="metric-val">{formatEuros(app.monthlyIncome)}/mois</span>
                         <span className="metric-lbl">Revenus</span>
                       </div>
                       <div className="metric-item">
-                        <span
-                          className={`solvability-indicator ${isSolvable ? 'good' : 'warning'}`}
-                        >
-                          {isSolvable ? '>= 3x Loyer' : '< 3x Loyer'}
+                        <span className={`solvability-indicator ${solvent ? 'good' : 'warning'}`}>
+                          {solvent ? '>= 3x Loyer' : '< 3x Loyer'}
                         </span>
                         <span className="metric-lbl">Solvabilité</span>
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })
             )}
@@ -345,16 +350,23 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
               <div className="details-card">
                 <div className="details-header">
                   <h3>Détails de la candidature</h3>
-                  <button className="close-details-btn" onClick={() => setSelectedAppId(null)}>
+                  <button
+                    type="button"
+                    className="close-details-btn"
+                    aria-label="Fermer le détail"
+                    onClick={() => setSelectedAppId(null)}
+                  >
                     ×
                   </button>
                 </div>
 
                 <div className="details-section user-identity">
-                  <div className="details-avatar">{selectedApp.tenantName[0]}</div>
+                  <div className="details-avatar" aria-hidden="true">
+                    {selectedApp.applicantName[0]}
+                  </div>
                   <div>
-                    <h4>{selectedApp.tenantName}</h4>
-                    <p className="details-email">✉️ {selectedApp.tenantEmail}</p>
+                    <h4>{selectedApp.applicantName}</h4>
+                    <p className="details-email">✉️ {selectedApp.applicantEmail}</p>
                     <p className="details-date">
                       Déposé le : {new Date(selectedApp.submittedAt).toLocaleDateString('fr-FR')}
                     </p>
@@ -364,6 +376,10 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                 <div className="details-section property-details-row">
                   <h5>Bien recherché</h5>
                   <p className="propertyName-highlight">🏡 {selectedApp.propertyName}</p>
+                  <p className="details-date">
+                    Loyer : {formatEuros(selectedApp.propertyRent + selectedApp.propertyCharges)}{' '}
+                    charges comprises
+                  </p>
                 </div>
 
                 <div className="details-section financial-details">
@@ -375,7 +391,9 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                     </div>
                     <div className="financial-item">
                       <span className="financial-label">Revenus nets</span>
-                      <span className="financial-value">{selectedApp.monthlyIncome} € / mois</span>
+                      <span className="financial-value">
+                        {formatEuros(selectedApp.monthlyIncome)} / mois
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -383,59 +401,69 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                 {selectedApp.comment && (
                   <div className="details-section candidate-message">
                     <h5>Message du candidat</h5>
-                    <p className="message-bubble-style">"{selectedApp.comment}"</p>
+                    <p className="message-bubble-style">« {selectedApp.comment} »</p>
                   </div>
                 )}
 
                 <div className="details-section candidate-documents-list">
                   <h5>Pièces justificatives ({selectedApp.documents.length})</h5>
-                  <div className="docs-download-grid">
-                    {selectedApp.documents.map((doc) => (
-                      <div key={doc.id} className="doc-download-item">
-                        <div className="doc-item-info">
-                          <span className="doc-icon-style">📄</span>
-                          <div className="doc-item-texts">
-                            <span className="doc-title-style" title={doc.name}>
-                              {doc.name}
+                  {selectedApp.documentsPurged ? (
+                    <p className="details-date">
+                      Justificatifs supprimés : le dossier n&apos;a pas été retenu.
+                    </p>
+                  ) : (
+                    <div className="docs-download-grid">
+                      {selectedApp.documents.map((doc) => (
+                        <div key={doc.id} className="doc-download-item">
+                          <div className="doc-item-info">
+                            <span className="doc-icon-style" aria-hidden="true">
+                              📄
                             </span>
-                            <span className="doc-meta-style">
-                              {getDocCategoryLabel(doc.category)} • {doc.size}
-                            </span>
+                            <div className="doc-item-texts">
+                              <span className="doc-title-style" title={doc.name}>
+                                {doc.name}
+                              </span>
+                              <span className="doc-meta-style">
+                                {DOCUMENT_LABELS[doc.category]} • {formatFileSize(doc.size)}
+                              </span>
+                            </div>
                           </div>
+                          <DocumentDownloadButton document={doc} />
                         </div>
-                        <button
-                          className="doc-preview-download-btn"
-                          title="Télécharger la pièce"
-                          onClick={() => alert(`Téléchargement de ${doc.name} simulé avec succès.`)}
-                        >
-                          📥
-                        </button>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                {selectedApp.status === 'pending' && (
+                {actionError && <div className="candidate-banner-error">⚠️ {actionError}</div>}
+
+                {selectedApp.status === 'pending' ? (
                   <div className="details-action-buttons">
                     <button
+                      type="button"
                       className="btn-action-accept"
-                      onClick={() => handleUpdateStatus(selectedApp.id, 'accepted')}
+                      disabled={actionPending}
+                      onClick={() => void handleUpdateStatus(selectedApp.id, 'accepted')}
                     >
                       ✓ Accepter le dossier
                     </button>
                     <button
+                      type="button"
                       className="btn-action-reject"
-                      onClick={() => handleUpdateStatus(selectedApp.id, 'rejected')}
+                      disabled={actionPending}
+                      onClick={() => void handleUpdateStatus(selectedApp.id, 'rejected')}
                     >
                       ✕ Refuser le dossier
                     </button>
                   </div>
-                )}
-                {selectedApp.status !== 'pending' && (
+                ) : (
                   <div className="details-action-completed">
-                    <span className={`status-summary-text ${getStatusClass(selectedApp.status)}`}>
-                      Dossier traité : candidature{' '}
-                      {selectedApp.status === 'accepted' ? 'acceptée' : 'refusée'}.
+                    <span className={`status-summary-text ${STATUS_CLASSES[selectedApp.status]}`}>
+                      {selectedApp.status === 'accepted'
+                        ? 'Dossier traité : candidature acceptée. La fiche locataire a été créée et l’annonce retirée : créez le bail depuis la page Locataires.'
+                        : selectedApp.status === 'withdrawn'
+                          ? 'Le candidat a retiré son dossier.'
+                          : 'Dossier traité : candidature refusée.'}
                     </span>
                   </div>
                 )}
@@ -455,32 +483,32 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
     );
   }
 
-  // --- RENDER TENANT / CANDIDATE VIEW ---
-  const myApplications = applications.filter(
-    (app) => app.tenantEmail.toLowerCase() === user.email.toLowerCase(),
-  );
-
+  // --- VUE CANDIDAT ---
   return (
     <div className="candidate-portal-container-style">
       <div className="candidate-portal-grid-layout">
-        {/* Left Column: Form */}
         <div className="candidate-form-card">
           <h3 className="portal-section-title">Soumettre un dossier de location</h3>
           <p className="portal-section-desc">
             Constituez votre dossier de location en renseignant vos revenus et en chargeant les
-            justificatifs exigés.
+            justificatifs exigés. Seuls les justificatifs autorisés par la réglementation vous sont
+            demandés ; ils sont supprimés si votre dossier n&apos;est pas retenu.
           </p>
 
           {submitSuccess && (
-            <div className="candidate-banner-success">
-              ✓ Votre dossier a été soumis avec succès au propriétaire ! Vous pouvez suivre son
-              statut en temps réel.
+            <div className="candidate-banner-success" role="status">
+              ✓ Votre dossier a été transmis au propriétaire, qui a été prévenu par e-mail. Vous
+              recevrez sa réponse par e-mail.
             </div>
           )}
 
-          {formError && <div className="candidate-banner-error">⚠️ {formError}</div>}
+          {(formError || loadError) && (
+            <div className="candidate-banner-error" role="alert">
+              ⚠️ {formError || loadError}
+            </div>
+          )}
 
-          <form onSubmit={handleFormSubmit} className="portal-candidate-form">
+          <form onSubmit={handleFormSubmit} className="portal-candidate-form" noValidate>
             <div className="form-group-item">
               <label htmlFor="property-select">Bien immobilier convoité *</label>
               <select
@@ -489,10 +517,15 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                 value={selectedPropertyId}
                 onChange={(e) => setSelectedPropertyId(e.target.value)}
               >
-                <option value="">-- Sélectionnez un appartement/maison libre --</option>
-                {availableProperties.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} — {p.monthlyRent + p.charges} €/mois cc ({p.address})
+                <option value="">
+                  {listings.length === 0
+                    ? '-- Aucune annonce publiée pour le moment --'
+                    : '-- Sélectionnez une annonce --'}
+                </option>
+                {listings.map((listing) => (
+                  <option key={listing.id} value={listing.id}>
+                    {listing.name} — {formatEuros(listing.monthlyRent + listing.charges)} cc (
+                    {listing.address})
                   </option>
                 ))}
               </select>
@@ -506,6 +539,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                   type="text"
                   placeholder="Ex: CDI Ingénieur, Étudiant..."
                   className="form-input-element"
+                  maxLength={100}
                   value={occupation}
                   onChange={(e) => setOccupation(e.target.value)}
                 />
@@ -516,6 +550,8 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                 <input
                   id="input-income"
                   type="number"
+                  min={0}
+                  step="0.01"
                   placeholder="Ex: 2500"
                   className="form-input-element"
                   value={monthlyIncome}
@@ -533,6 +569,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                 placeholder="Ex: Garant physique disponible, informations complémentaires..."
                 className="form-textarea-element"
                 rows={3}
+                maxLength={1000}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
               />
@@ -540,158 +577,81 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
 
             <div className="form-attachments-section">
               <h4 className="attachments-title">
-                Pièces justificatives obligatoires (PDF, JPG, PNG)
+                Pièces justificatives (PDF, JPG, PNG ou WebP, 5 Mo maximum)
               </h4>
 
               <div className="attachments-upload-grid">
-                {/* 1. Identity Document */}
-                <div className="upload-box-wrapper">
-                  <span className="upload-box-label">Pièce d'identité *</span>
-                  {uploadedFiles['identity'] ? (
-                    <div className="uploaded-file-row">
-                      <span className="file-name-span" title={uploadedFiles['identity'].name}>
-                        {uploadedFiles['identity'].name}
+                {UPLOAD_SLOTS.map(({ category, hint }) => {
+                  const file = documents[category];
+                  const required = REQUIRED_DOCUMENTS.includes(category);
+                  return (
+                    <div key={category} className="upload-box-wrapper">
+                      <span className="upload-box-label">
+                        {DOCUMENT_LABELS[category]}
+                        {required ? ' *' : ''}
                       </span>
-                      <button
-                        type="button"
-                        className="btn-remove-attachment"
-                        onClick={() => handleRemoveFile('identity')}
-                      >
-                        ×
-                      </button>
+                      {file ? (
+                        <div className="uploaded-file-row">
+                          <span className="file-name-span" title={file.name}>
+                            {file.name}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn-remove-attachment"
+                            aria-label={`Retirer ${file.name}`}
+                            onClick={() => handleRemoveFile(category)}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="upload-box-dropzone">
+                          <span className="dropzone-plus" aria-hidden="true">
+                            +
+                          </span>
+                          <span className="dropzone-text">{hint}</span>
+                          <input
+                            type="file"
+                            accept="application/pdf,image/jpeg,image/png,image/webp"
+                            className="file-hidden-input"
+                            aria-label={DOCUMENT_LABELS[category]}
+                            onChange={(e) => handleFileChange(category, e)}
+                          />
+                        </label>
+                      )}
                     </div>
-                  ) : (
-                    <label className="upload-box-dropzone">
-                      <span className="dropzone-plus">+</span>
-                      <span className="dropzone-text">Charger pièce</span>
-                      <input
-                        type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        className="file-hidden-input"
-                        onChange={(e) => handleFileChange('identity', e)}
-                      />
-                    </label>
-                  )}
-                </div>
-
-                {/* 2. Residence Document */}
-                <div className="upload-box-wrapper">
-                  <span className="upload-box-label">Justificatif de domicile *</span>
-                  {uploadedFiles['residence'] ? (
-                    <div className="uploaded-file-row">
-                      <span className="file-name-span" title={uploadedFiles['residence'].name}>
-                        {uploadedFiles['residence'].name}
-                      </span>
-                      <button
-                        type="button"
-                        className="btn-remove-attachment"
-                        onClick={() => handleRemoveFile('residence')}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ) : (
-                    <label className="upload-box-dropzone">
-                      <span className="dropzone-plus">+</span>
-                      <span className="dropzone-text">Charger justificatif</span>
-                      <input
-                        type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        className="file-hidden-input"
-                        onChange={(e) => handleFileChange('residence', e)}
-                      />
-                    </label>
-                  )}
-                </div>
-
-                {/* 3. Professional Document */}
-                <div className="upload-box-wrapper">
-                  <span className="upload-box-label">Contrat de travail</span>
-                  {uploadedFiles['professional'] ? (
-                    <div className="uploaded-file-row">
-                      <span className="file-name-span" title={uploadedFiles['professional'].name}>
-                        {uploadedFiles['professional'].name}
-                      </span>
-                      <button
-                        type="button"
-                        className="btn-remove-attachment"
-                        onClick={() => handleRemoveFile('professional')}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ) : (
-                    <label className="upload-box-dropzone">
-                      <span className="dropzone-plus">+</span>
-                      <span className="dropzone-text">Attestation / Contrat</span>
-                      <input
-                        type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        className="file-hidden-input"
-                        onChange={(e) => handleFileChange('professional', e)}
-                      />
-                    </label>
-                  )}
-                </div>
-
-                {/* 4. Tax Document */}
-                <div className="upload-box-wrapper">
-                  <span className="upload-box-label">Dernier avis d'imposition</span>
-                  {uploadedFiles['tax'] ? (
-                    <div className="uploaded-file-row">
-                      <span className="file-name-span" title={uploadedFiles['tax'].name}>
-                        {uploadedFiles['tax'].name}
-                      </span>
-                      <button
-                        type="button"
-                        className="btn-remove-attachment"
-                        onClick={() => handleRemoveFile('tax')}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ) : (
-                    <label className="upload-box-dropzone">
-                      <span className="dropzone-plus">+</span>
-                      <span className="dropzone-text">Avis d'imposition</span>
-                      <input
-                        type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        className="file-hidden-input"
-                        onChange={(e) => handleFileChange('tax', e)}
-                      />
-                    </label>
-                  )}
-                </div>
+                  );
+                })}
               </div>
             </div>
 
-            <button type="submit" className="btn-submit-candidate-form">
-              Envoyer ma candidature
+            <button type="submit" className="btn-submit-candidate-form" disabled={submitting}>
+              {submitting ? 'Envoi en cours...' : 'Envoyer ma candidature'}
             </button>
           </form>
         </div>
 
-        {/* Right Column: Tracking list */}
         <div className="candidate-tracking-pane">
           <h3 className="portal-section-title">Suivi de mes candidatures</h3>
           <p className="portal-section-desc">
             Retrouvez ci-dessous le statut de vos dossiers déposés auprès des bailleurs.
           </p>
 
-          {myApplications.length === 0 ? (
+          {actionError && <div className="candidate-banner-error">⚠️ {actionError}</div>}
+
+          {applications.length === 0 ? (
             <div className="empty-tracking-box">
               <span className="empty-icon-tracking">✉️</span>
-              <p>Vous n'avez soumis aucun dossier de location pour le moment.</p>
+              <p>Vous n&apos;avez soumis aucun dossier de location pour le moment.</p>
             </div>
           ) : (
             <div className="tracking-cards-stack">
-              {myApplications.map((app) => (
+              {applications.map((app) => (
                 <div key={app.id} className="tracking-status-card">
                   <div className="tracking-card-header">
                     <h4>{app.propertyName}</h4>
-                    <span className={`cand-badge ${getStatusClass(app.status)}`}>
-                      {getStatusLabel(app.status)}
+                    <span className={`cand-badge ${STATUS_CLASSES[app.status]}`}>
+                      {STATUS_LABELS[app.status]}
                     </span>
                   </div>
 
@@ -702,7 +662,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                     </div>
                     <div className="grid-cell">
                       <span className="cell-lbl">Revenus déclarés</span>
-                      <span className="cell-val">{app.monthlyIncome} €/mois</span>
+                      <span className="cell-val">{formatEuros(app.monthlyIncome)}/mois</span>
                     </div>
                     <div className="grid-cell">
                       <span className="cell-lbl">Date de soumission</span>
@@ -714,14 +674,42 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
 
                   <div className="tracking-card-docs">
                     <span className="docs-section-title">Pièces soumises :</span>
-                    <div className="docs-badge-row">
-                      {app.documents.map((doc) => (
-                        <span key={doc.id} className="doc-mini-badge" title={doc.name}>
-                          📄 {getDocCategoryLabel(doc.category)}
-                        </span>
-                      ))}
-                    </div>
+                    {app.documentsPurged ? (
+                      <span className="cell-lbl">supprimées (dossier clos)</span>
+                    ) : (
+                      <div className="docs-badge-row">
+                        {app.documents.map((doc) => (
+                          <span key={doc.id} className="doc-mini-badge" title={doc.name}>
+                            📄 {DOCUMENT_LABELS[doc.category]}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
+
+                  {app.status === 'accepted' && (
+                    <p className="tracking-card-note">
+                      Dossier retenu : votre bailleur vous contactera pour signer le bail. Il
+                      apparaîtra ensuite dans votre espace locataire.
+                    </p>
+                  )}
+
+                  {app.status === 'pending' && (
+                    <button
+                      type="button"
+                      className="btn-withdraw-application"
+                      disabled={actionPending}
+                      onClick={() => {
+                        if (
+                          window.confirm('Retirer ce dossier ? Vos justificatifs seront supprimés.')
+                        ) {
+                          void handleUpdateStatus(app.id, 'withdrawn');
+                        }
+                      }}
+                    >
+                      Retirer mon dossier
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
