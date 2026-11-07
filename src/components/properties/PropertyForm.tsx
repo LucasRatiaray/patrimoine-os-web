@@ -42,8 +42,15 @@ function getDpeKwh(letter: string): number {
   }
 }
 
+/**
+ * Statuts modifiables à la main. « Occupé » découle d'un bail en cours : il
+ * est posé à la création du bail et levé à sa résiliation.
+ */
+const EDITABLE_STATUSES: PropertyStatus[] = ['libre', 'travaux'];
+
 export default function PropertyForm({ isOpen, onClose, onSave, property }: PropertyFormProps) {
   const isEditMode = !!property;
+  const isOccupied = property?.status === 'occupé';
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form states
@@ -56,9 +63,6 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
   const [charges, setCharges] = useState('');
   const [deposit, setDeposit] = useState('');
   const [dpe, setDpe] = useState('D');
-  const [tenantName, setTenantName] = useState('');
-  const [leaseStart, setLeaseStart] = useState('');
-  const [leaseDuration, setLeaseDuration] = useState('');
 
   // Upload states
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
@@ -82,9 +86,6 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
         setDeposit(String(property.deposit));
         const dpeLetter = property.dpe ? property.dpe.charAt(0).toUpperCase() : 'D';
         setDpe(dpeLetter);
-        setTenantName(property.tenantName || '');
-        setLeaseStart(property.leaseStart || '');
-        setLeaseDuration(property.leaseDuration || '');
         const initialFiles: UploadedFile[] = [];
         if (property.photos && property.photos.length > 0) {
           property.photos.forEach((photo, idx) => {
@@ -130,9 +131,6 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
         setCharges('');
         setDeposit('');
         setDpe('D');
-        setTenantName('');
-        setLeaseStart('');
-        setLeaseDuration('');
         setUploadedFiles([]);
       }
       setErrors({});
@@ -141,7 +139,7 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
   }, [isOpen, property]);
 
   // Field validation rules
-  const validateField = (fieldName: string, value: string, currentStatus = status): string => {
+  const validateField = (fieldName: string, value: string): string => {
     switch (fieldName) {
       case 'name':
         if (!value.trim()) return 'Le nom du bien est requis.';
@@ -172,21 +170,6 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
         if (isNaN(depositNum) || depositNum < 0)
           return 'Le dépôt de garantie doit être supérieur ou égal à 0.';
         return '';
-      case 'tenantName':
-        if (currentStatus === 'occupé' && !value.trim()) {
-          return 'Le nom du locataire est requis pour un bien occupé.';
-        }
-        return '';
-      case 'leaseStart':
-        if (currentStatus === 'occupé' && !value) {
-          return 'La date de début de bail est requise pour un bien occupé.';
-        }
-        return '';
-      case 'leaseDuration':
-        if (currentStatus === 'occupé' && !value.trim()) {
-          return 'La durée du bail est requise pour un bien occupé.';
-        }
-        return '';
       default:
         return '';
     }
@@ -207,8 +190,8 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
     setErrors((prev) => ({ ...prev, [fieldName]: errorMsg }));
   };
 
-  // Revalidate everything on submit or when status changes
-  const validateForm = (currentStatus = status): boolean => {
+  // Revalidate everything on submit
+  const validateForm = (): boolean => {
     const fieldsToValidate = [
       { name: 'name', value: name },
       { name: 'address', value: address },
@@ -216,16 +199,13 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
       { name: 'monthlyRent', value: monthlyRent },
       { name: 'charges', value: charges },
       { name: 'deposit', value: deposit },
-      { name: 'tenantName', value: tenantName },
-      { name: 'leaseStart', value: leaseStart },
-      { name: 'leaseDuration', value: leaseDuration },
     ];
 
     const newErrors: Record<string, string> = {};
     let isValid = true;
 
     fieldsToValidate.forEach((f) => {
-      const errorMsg = validateField(f.name, f.value, currentStatus);
+      const errorMsg = validateField(f.name, f.value);
       if (errorMsg) {
         newErrors[f.name] = errorMsg;
         isValid = false;
@@ -294,17 +274,10 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
       ],
       comparisons: property?.comparisons || [],
       coordinates: property?.coordinates,
-      ...(status === 'occupé'
-        ? {
-            tenantName,
-            leaseStart,
-            leaseDuration,
-          }
-        : {
-            tenantName: undefined,
-            leaseStart: undefined,
-            leaseDuration: undefined,
-          }),
+      // Bail en cours : informations tenues par le bail, pas par ce formulaire.
+      tenantName: property?.tenantName,
+      leaseStart: property?.leaseStart,
+      leaseDuration: property?.leaseDuration,
     };
 
     onSave(savedProperty);
@@ -550,28 +523,32 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
               >
                 Statut actuel
               </label>
-              <div className="status-radio-group">
-                {(['libre', 'occupé', 'travaux'] as PropertyStatus[]).map((s) => (
-                  <label
-                    key={s}
-                    className={`status-radio-label ${status === s ? 'status-radio-label--active' : ''}`}
-                  >
-                    <input
-                      type="radio"
-                      name="status"
-                      value={s}
-                      checked={status === s}
-                      onChange={() => {
-                        setStatus(s);
-                        // Clean up conditional validation errors when status changes
-                        validateForm(s);
-                      }}
-                      className="status-radio-input"
-                    />
-                    {s === 'libre' ? 'Libre' : s === 'occupé' ? 'Occupé' : 'En travaux'}
-                  </label>
-                ))}
-              </div>
+              {isOccupied ? (
+                <p className="status-occupied-note">
+                  <strong>Occupé</strong> — bail en cours
+                  {property?.tenantName ? ` (${property.tenantName})` : ''}. Le statut suit le bail
+                  : résiliez-le depuis la page Locataires pour libérer le bien.
+                </p>
+              ) : (
+                <div className="status-radio-group">
+                  {EDITABLE_STATUSES.map((s) => (
+                    <label
+                      key={s}
+                      className={`status-radio-label ${status === s ? 'status-radio-label--active' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name="status"
+                        value={s}
+                        checked={status === s}
+                        onChange={() => setStatus(s)}
+                        className="status-radio-input"
+                      />
+                      {s === 'libre' ? 'Libre' : 'En travaux'}
+                    </label>
+                  ))}
+                </div>
+              )}
               {status === 'libre' && (
                 <label className="listing-toggle">
                   <input
@@ -587,51 +564,6 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
             </div>
           </div>
         </fieldset>
-
-        {/* Step 3: Conditional Lease Details */}
-        {status === 'occupé' && (
-          <fieldset className="form-section form-section--lease animate-slide-down">
-            <legend className="form-section-title">Contrat de Location Actif</legend>
-            <div className="form-grid-three">
-              <Input
-                label="Nom du locataire"
-                placeholder="ex: Jean Valjean"
-                value={tenantName}
-                onChange={(e) => {
-                  setTenantName(e.target.value);
-                  handleFieldChange('tenantName', e.target.value);
-                }}
-                onBlur={(e) => handleFieldBlur('tenantName', e.target.value)}
-                error={errors.tenantName}
-                required
-              />
-              <Input
-                label="Début du bail"
-                type="date"
-                value={leaseStart}
-                onChange={(e) => {
-                  setLeaseStart(e.target.value);
-                  handleFieldChange('leaseStart', e.target.value);
-                }}
-                onBlur={(e) => handleFieldBlur('leaseStart', e.target.value)}
-                error={errors.leaseStart}
-                required
-              />
-              <Input
-                label="Durée du bail"
-                placeholder="ex: 3 ans (vide)"
-                value={leaseDuration}
-                onChange={(e) => {
-                  setLeaseDuration(e.target.value);
-                  handleFieldChange('leaseDuration', e.target.value);
-                }}
-                onBlur={(e) => handleFieldBlur('leaseDuration', e.target.value)}
-                error={errors.leaseDuration}
-                required
-              />
-            </div>
-          </fieldset>
-        )}
 
         {/* Step 4: File Upload & Attachments */}
         <fieldset className="form-section">
