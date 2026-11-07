@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { MOCK_PROPERTIES } from '../../services/propertyService';
+import { fetchAllProperties } from '../../services/propertyService';
+import type { Property } from '../../types/property';
 import './AdvisorPage.css';
 
 interface FinancialPreset {
@@ -52,8 +53,17 @@ const DEFAULT_PRESET = {
 };
 
 export default function AdvisorPage() {
-  const properties = MOCK_PROPERTIES;
-  const [selectedPropertyId, setSelectedPropertyId] = useState(properties[0]?.id || '');
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [selectedPropertyId, setSelectedPropertyId] = useState('');
+
+  useEffect(() => {
+    fetchAllProperties()
+      .then((list) => {
+        setProperties(list);
+        setSelectedPropertyId((current) => current || list[0]?.id || '');
+      })
+      .catch(() => setProperties([]));
+  }, []);
 
   // Form / Slider states
   const [purchasePrice, setPurchasePrice] = useState(250000);

@@ -1,15 +1,38 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import AdvisorPage from './AdvisorPage';
+
+vi.mock('../../services/propertyService', () => ({
+  fetchAllProperties: vi.fn().mockResolvedValue([
+    {
+      id: 'prop-1',
+      name: 'Appartement T3 centre-ville',
+      address: '24 Rue de la République, 75011 Paris',
+      status: 'libre',
+      monthlyRent: 1250,
+      charges: 120,
+      deposit: 1250,
+      dpe: 'C',
+      description: '',
+      addedDate: '2026-01-15T08:00:00.000Z',
+    },
+  ]),
+}));
+
+/** Attend que la liste des biens soit chargée et le premier bien sélectionné. */
+const renderLoaded = async () => {
+  render(<AdvisorPage />);
+  await screen.findAllByText('3.95 %');
+};
 
 describe('AdvisorPage Component', () => {
   afterEach(() => {
     cleanup();
   });
 
-  it('renders advisor dashboard header and property selector', () => {
-    render(<AdvisorPage />);
+  it('renders advisor dashboard header and property selector', async () => {
+    await renderLoaded();
 
     expect(screen.getByText('Patrimoine Advisor')).toBeDefined();
     expect(screen.getByText(/Analysez en temps réel les rendements de vos biens/i)).toBeDefined();
@@ -20,8 +43,8 @@ describe('AdvisorPage Component', () => {
     expect(selectEl.options.length).toBeGreaterThan(0);
   });
 
-  it('calculates and displays gross, net, and net-net yields correctly', () => {
-    render(<AdvisorPage />);
+  it('calculates and displays gross, net, and net-net yields correctly', async () => {
+    await renderLoaded();
 
     // Default selected property is Appartement T3 centre-ville (1250 €/mois)
     // Annual rent = 15000 €. Default purchase price = 380,000 €
@@ -39,8 +62,8 @@ describe('AdvisorPage Component', () => {
     expect(screen.getAllByText('2.32 %').length).toBeGreaterThan(0);
   });
 
-  it('displays anomaly alert indicator based on local market average', () => {
-    render(<AdvisorPage />);
+  it('displays anomaly alert indicator based on local market average', async () => {
+    await renderLoaded();
 
     // Default surface for T3 Paris is 65m². Rent = 1250 € -> ~19.2 €/m²
     // Local market ref rate = 32 €/m². This is > 15% below market!
@@ -49,8 +72,8 @@ describe('AdvisorPage Component', () => {
     expect(screen.getAllByText(/est inférieur de/i).length).toBeGreaterThan(0);
   });
 
-  it('recalculates yields and changes anomaly text dynamically when sliders are updated', () => {
-    render(<AdvisorPage />);
+  it('recalculates yields and changes anomaly text dynamically when sliders are updated', async () => {
+    await renderLoaded();
 
     // Select input values
     const purchasePriceSlider = screen.getByLabelText(/acquisition/i) as HTMLInputElement;
@@ -68,8 +91,8 @@ describe('AdvisorPage Component', () => {
     expect(screen.getAllByText('Loyer conforme').length).toBeGreaterThan(0);
   });
 
-  it('renders SVG performance yield bars and donut breakdown legend', () => {
-    render(<AdvisorPage />);
+  it('renders SVG performance yield bars and donut breakdown legend', async () => {
+    await renderLoaded();
 
     // Verify SVG tags
     const svgElements = document.querySelectorAll('svg');

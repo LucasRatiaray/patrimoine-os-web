@@ -27,7 +27,7 @@ vi.mock('../../services/tenantService', () => ({
 }));
 
 vi.mock('../../services/propertyService', () => ({
-  MOCK_PROPERTIES: [
+  fetchAllProperties: vi.fn().mockResolvedValue([
     {
       id: 'prop-123',
       name: 'Studio meublé',
@@ -50,7 +50,7 @@ vi.mock('../../services/propertyService', () => ({
       dpe: 'D',
       description: 'Bel appartement',
     },
-  ],
+  ]),
 }));
 
 vi.mock('../../services/leaseService', () => ({

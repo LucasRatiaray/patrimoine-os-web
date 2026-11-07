@@ -4,12 +4,14 @@ import {
   createProperty,
   updateProperty,
   deleteProperty,
+  fetchProperty,
 } from '../../services/propertyService';
 import type { Property, PropertyStatus } from '../../types/property';
 import PropertyForm from './PropertyForm';
 import PropertyDetail from './PropertyDetail';
 import LeaseForm from './LeaseForm';
 import L from 'leaflet';
+import { getApiErrorMessage } from '../../services/apiError';
 import './PropertyList.css';
 
 interface PropertyListProps {
@@ -293,8 +295,8 @@ export default function PropertyList({
         setSelectedProperty(updatedProp);
       }
       setRefreshKey((prev) => prev + 1);
-    } catch {
-      alert("Une erreur est survenue lors de l'enregistrement.");
+    } catch (err) {
+      alert(getApiErrorMessage(err, "Une erreur est survenue lors de l'enregistrement."));
     } finally {
       setLoading(false);
     }
@@ -307,6 +309,12 @@ export default function PropertyList({
 
   const handleLeaseSaved = () => {
     setRefreshKey((prev) => prev + 1);
+    // Le bien affiché passe « occupé » : on recharge sa fiche.
+    if (selectedProperty) {
+      fetchProperty(selectedProperty.id)
+        .then(setSelectedProperty)
+        .catch(() => undefined);
+    }
   };
 
   const handleDeleteProperty = async () => {
@@ -321,8 +329,8 @@ export default function PropertyList({
         setSelectedProperty(null);
         setViewMode('list');
         setRefreshKey((prev) => prev + 1);
-      } catch {
-        alert('Une erreur est survenue lors de la suppression.');
+      } catch (err) {
+        alert(getApiErrorMessage(err, 'Une erreur est survenue lors de la suppression.'));
       } finally {
         setLoading(false);
       }
