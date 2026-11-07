@@ -593,7 +593,12 @@ export default function App() {
           <RentTracking />
         ) : activeTab === 'advisor' ? (
           <AdvisorPage />
-        ) : activeTab === 'receipts' ? (
+        ) : !user &&
+          (activeTab === 'receipts' ||
+            activeTab === 'incidents' ||
+            activeTab === 'chat' ||
+            activeTab === 'candidate') ? null : activeTab === 'receipts' ? (
+          // Sans session, rien n'est rendu : l'effet ci-dessus redirige vers la connexion.
           <ReceiptsPortal user={user!} />
         ) : activeTab === 'incidents' ? (
           <IncidentPortal user={user!} />
