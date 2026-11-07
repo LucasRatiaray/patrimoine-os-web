@@ -5,8 +5,13 @@ export type IncidentStatus = 'nouveau' | 'en_cours' | 'résolu' | 'annulé';
 export interface IncidentAttachment {
   id: string;
   name: string;
-  url: string; // mock URL or base64 preview
-  size: string;
+  mimeType: string;
+  /** Taille en octets */
+  size: number;
+  uploadedBy: string;
+  createdAt: string;
+  /** Chemin de téléchargement relatif à l'API (jeton requis) */
+  url: string;
 }
 
 export interface IncidentTimelineEvent {

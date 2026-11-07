@@ -6,16 +6,23 @@ import {
   createIncident,
   fetchIncidents,
   updateIncidentStatus,
+  uploadIncidentAttachments,
 } from '../../../services/incidentService';
 import { fetchPortalOverview } from '../../../services/tenantPortalService';
 import type { User } from '../../../types/api';
 import type { Incident } from '../../../types/incident';
 
-vi.mock('../../../services/incidentService', () => ({
-  fetchIncidents: vi.fn(),
-  createIncident: vi.fn(),
-  updateIncidentStatus: vi.fn(),
-}));
+vi.mock('../../../services/incidentService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../services/incidentService')>();
+  return {
+    ...actual,
+    fetchIncidents: vi.fn(),
+    createIncident: vi.fn(),
+    updateIncidentStatus: vi.fn(),
+    uploadIncidentAttachments: vi.fn(),
+    fetchAttachmentBlob: vi.fn(),
+  };
+});
 
 vi.mock('../../../services/tenantPortalService', () => ({
   fetchPortalOverview: vi.fn(),
@@ -72,6 +79,9 @@ const mockOwnerUser: User = {
 describe('IncidentPortal Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // jsdom ne fournit pas les URL blob utilisées pour les aperçus.
+    URL.createObjectURL = vi.fn(() => 'blob:preview');
+    URL.revokeObjectURL = vi.fn();
     vi.mocked(fetchIncidents).mockResolvedValue([incident]);
     vi.mocked(fetchPortalOverview).mockResolvedValue({
       linked: true,
@@ -146,6 +156,42 @@ describe('IncidentPortal Component', () => {
       urgency: 'moyenne',
       description: 'Le robinet de la baignoire ne se ferme plus.',
     });
+  });
+
+  it('uploads the chosen photos with the new report', async () => {
+    vi.mocked(uploadIncidentAttachments).mockResolvedValue(incident);
+    render(<IncidentPortal user={mockTenantUser} />);
+
+    const titleInput = await screen.findByLabelText(/Objet du signalement/i);
+    fireEvent.change(titleInput, { target: { value: 'Inondation salle de bain' } });
+    fireEvent.change(screen.getByLabelText(/Description détaillée/i), {
+      target: { value: 'Le robinet de la baignoire ne se ferme plus.' },
+    });
+
+    const photo = new File(['png'], 'fuite.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText(/Ajouter des photos ou des PDF/i), {
+      target: { files: [photo] },
+    });
+    expect(screen.getByText('fuite.png')).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: /Envoyer le signalement/i }));
+
+    await waitFor(() => {
+      expect(uploadIncidentAttachments).toHaveBeenCalledWith('inc-1', [photo]);
+    });
+    expect(await screen.findByText(/prévenu par e-mail/i)).toBeDefined();
+  });
+
+  it('refuses files that are neither images nor PDF before sending', async () => {
+    render(<IncidentPortal user={mockTenantUser} />);
+
+    const picker = await screen.findByLabelText(/Ajouter des photos ou des PDF/i);
+    fireEvent.change(picker, {
+      target: { files: [new File(['x'], 'notes.txt', { type: 'text/plain' })] },
+    });
+
+    expect((await screen.findByRole('alert')).textContent).toMatch(/notes\.txt/);
+    expect(screen.queryByText('notes.txt')).toBeNull();
   });
 
   it('renders owner list overview and allows updating incident status and timeline', async () => {
