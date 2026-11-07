@@ -14,82 +14,6 @@ interface LoginPageProps {
 }
 
 // Mock users to fall back on if API is offline
-const MOCK_USERS: Array<{
-  email: string;
-  passwordHash: string;
-  user: User;
-  accessToken: string;
-  refreshToken: string;
-}> = [
-  {
-    email: 'owner@example.com',
-    passwordHash: 'Password123!',
-    user: {
-      id: 'usr_owner_1',
-      email: 'owner@example.com',
-      firstName: 'Jean',
-      lastName: 'Dupont',
-      role: 'OWNER',
-      status: 'ACTIVE',
-      isEmailVerified: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    accessToken: 'mock_owner_access_token',
-    refreshToken: 'mock_owner_refresh_token',
-  },
-  {
-    email: 'tenant@example.com',
-    passwordHash: 'Password123!',
-    user: {
-      id: 'usr_tenant_1',
-      email: 'tenant@example.com',
-      firstName: 'Marc',
-      lastName: 'Loca',
-      role: 'TENANT',
-      status: 'ACTIVE',
-      isEmailVerified: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    accessToken: 'mock_tenant_access_token',
-    refreshToken: 'mock_tenant_refresh_token',
-  },
-  {
-    email: 'admin@example.com',
-    passwordHash: 'Password123!',
-    user: {
-      id: 'usr_admin_1',
-      email: 'admin@example.com',
-      firstName: 'Sophie',
-      lastName: 'Admin',
-      role: 'ADMIN',
-      status: 'ACTIVE',
-      isEmailVerified: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    accessToken: 'mock_admin_access_token',
-    refreshToken: 'mock_admin_refresh_token',
-  },
-  {
-    email: 'blocked@example.com',
-    passwordHash: 'Password123!',
-    user: {
-      id: 'usr_blocked_1',
-      email: 'blocked@example.com',
-      firstName: 'Pierre',
-      lastName: 'Bloque',
-      role: 'TENANT',
-      status: 'SUSPENDED',
-      isEmailVerified: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    accessToken: 'mock_blocked_access_token',
-    refreshToken: 'mock_blocked_refresh_token',
-  },
-];
 
 export default function LoginPage({
   onLoginSuccess,
@@ -103,7 +27,12 @@ export default function LoginPage({
   const [password, setPassword] = useState('');
   const [twoFactorCode, setTwoFactorCode] = useState('');
   const [isTwoFactorStep, setIsTwoFactorStep] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; twoFactorCode?: string; general?: string }>({});
+  const [errors, setErrors] = useState<{
+    email?: string;
+    password?: string;
+    twoFactorCode?: string;
+    general?: string;
+  }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Validate form
@@ -157,12 +86,11 @@ export default function LoginPage({
         const axiosError = err as {
           response?: { data?: { message?: string } };
         };
-        if (axiosError.response?.data?.message) {
-          setErrors({ general: axiosError.response.data.message });
-        } else {
-          // Offline / demo fallback
-          setMagicLinkSent(true);
-        }
+        setErrors({
+          general:
+            axiosError.response?.data?.message ||
+            'Serveur injoignable. Impossible d’envoyer le lien de connexion.',
+        });
       } finally {
         setIsSubmitting(false);
       }
@@ -246,30 +174,18 @@ export default function LoginPage({
         return;
       }
 
-      // Fallback to mock accounts if offline or backend is not running
-      const mockUserMatch = MOCK_USERS.find(
-        (u) => u.email === email && u.passwordHash === password,
-      );
-
-      if (mockUserMatch && !axiosError.response) {
-        if (mockUserMatch.user.status === 'SUSPENDED') {
-          setErrors({ general: 'Ce compte est suspendu. Veuillez contacter un administrateur.' });
-        } else {
-          login(mockUserMatch.user, mockUserMatch.accessToken, mockUserMatch.refreshToken);
-          onLoginSuccess();
-        }
+      if (axiosError.response?.status === 423) {
+        setErrors({
+          general:
+            axiosError.response.data?.message ||
+            'Compte temporairement bloqué pendant 15 minutes suite à 5 tentatives infructueuses (Sécurité CNIL).',
+        });
+      } else if (axiosError.response?.data?.message) {
+        setErrors({ general: axiosError.response.data.message });
+      } else if (!axiosError.response) {
+        setErrors({ general: 'Serveur injoignable. Réessayez dans quelques instants.' });
       } else {
-        if (axiosError.response?.status === 423) {
-          setErrors({
-            general:
-              axiosError.response.data?.message ||
-              'Compte temporairement bloqué pendant 15 minutes suite à 5 tentatives infructueuses (Sécurité CNIL).',
-          });
-        } else if (axiosError.response?.data?.message) {
-          setErrors({ general: axiosError.response.data.message });
-        } else {
-          setErrors({ general: 'Identifiants incorrects ou serveur indisponible.' });
-        }
+        setErrors({ general: 'Identifiants incorrects.' });
       }
     } finally {
       setIsSubmitting(false);
@@ -324,7 +240,9 @@ export default function LoginPage({
             {errors.general && (
               <div className="login-error-alert" role="alert">
                 <span>⚠️ {errors.general}</span>
-                {(errors.general.includes('expiré') || errors.general.includes('verrouillé') || errors.general.includes('bloqué')) && (
+                {(errors.general.includes('expiré') ||
+                  errors.general.includes('verrouillé') ||
+                  errors.general.includes('bloqué')) && (
                   <button
                     type="button"
                     onClick={onNavigateToForgotPassword}
@@ -388,7 +306,8 @@ export default function LoginPage({
                       style={{ color: 'var(--color-brand)', textDecoration: 'underline' }}
                     >
                       Mailpit (port 8026)
-                    </a>.
+                    </a>
+                    .
                   </p>
                 </div>
               ) : (
@@ -514,7 +433,11 @@ export default function LoginPage({
             ) : (
               <div className="register-redirect">
                 Nouveau sur PatrimoineOS ?{' '}
-                <button type="button" className="inline-redirect-btn" onClick={onNavigateToRegister}>
+                <button
+                  type="button"
+                  className="inline-redirect-btn"
+                  onClick={onNavigateToRegister}
+                >
                   Créer un compte
                 </button>
               </div>
