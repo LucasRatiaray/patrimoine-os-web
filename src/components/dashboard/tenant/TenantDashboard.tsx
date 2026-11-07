@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import type { User } from '../../../types/api';
-import type { RentPayment, RentReminder } from '../../../types/rent';
+import type { RentPayment, RentReminder, RentStatus } from '../../../types/rent';
 import type { Tenant } from '../../../types/tenant';
-import { MOCK_TENANTS } from '../../../services/tenantService';
-import { MOCK_RENTS } from '../../../services/rentService';
-import { MOCK_REMINDERS } from '../../../services/rentService';
+import { MOCK_TENANTS } from '../../../mocks/tenantPortalDemoData';
+import { MOCK_RENTS } from '../../../mocks/tenantPortalDemoData';
+import { MOCK_REMINDERS } from '../../../mocks/tenantPortalDemoData';
 import { generateQuittancePDF } from '../../../services/pdfGenerator';
 import './TenantDashboard.css';
 
@@ -68,10 +68,12 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
     generateQuittancePDF(rent);
   };
 
-  const getStatusBadgeClass = (status: 'payé' | 'en retard' | 'impayé') => {
+  const getStatusBadgeClass = (status: RentStatus) => {
     switch (status) {
       case 'payé':
         return 'tenant-badge--success';
+      case 'à venir':
+        return 'tenant-badge--info';
       case 'en retard':
         return 'tenant-badge--warning';
       case 'impayé':
@@ -79,10 +81,12 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
     }
   };
 
-  const getStatusLabel = (status: 'payé' | 'en retard' | 'impayé') => {
+  const getStatusLabel = (status: RentStatus) => {
     switch (status) {
       case 'payé':
         return 'Payé';
+      case 'à venir':
+        return 'À venir';
       case 'en retard':
         return 'En retard';
       case 'impayé':

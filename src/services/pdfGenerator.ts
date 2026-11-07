@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf';
 import type { RentPayment } from '../types/rent';
-import { MOCK_PROPERTIES } from './propertyService';
+import { MOCK_PROPERTIES } from '../mocks/tenantPortalDemoData';
 
 export function generateQuittancePDF(payment: RentPayment) {
   const doc = new jsPDF({

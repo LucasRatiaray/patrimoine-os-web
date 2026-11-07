@@ -1,4 +1,5 @@
 export interface TenantLease {
+  leaseId?: string;
   propertyId: string;
   propertyName: string;
   propertyAddress: string;
@@ -11,6 +12,7 @@ export interface TenantLease {
 }
 
 export interface PreviousLease {
+  leaseId?: string;
   propertyId: string;
   propertyName: string;
   leaseStart: string;
@@ -26,4 +28,12 @@ export interface Tenant {
   status: 'active' | 'inactive';
   activeLease?: TenantLease;
   previousLeases?: PreviousLease[];
+}
+
+/** Champs saisis par le propriétaire pour créer ou modifier une fiche. */
+export interface TenantInput {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
 }

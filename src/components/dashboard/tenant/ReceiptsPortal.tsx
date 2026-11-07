@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import type { User } from '../../../types/api';
-import type { RentPayment } from '../../../types/rent';
-import { MOCK_TENANTS } from '../../../services/tenantService';
-import { MOCK_RENTS } from '../../../services/rentService';
+import type { RentPayment, RentStatus } from '../../../types/rent';
+import { MOCK_TENANTS } from '../../../mocks/tenantPortalDemoData';
+import { MOCK_RENTS } from '../../../mocks/tenantPortalDemoData';
 import { generateQuittancePDF } from '../../../services/pdfGenerator';
 import './ReceiptsPortal.css';
 
@@ -13,7 +13,7 @@ interface ReceiptsPortalProps {
 export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
   const [rents, setRents] = useState<RentPayment[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'payé' | 'en retard' | 'impayé'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | RentStatus>('all');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -41,10 +41,12 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
     generateQuittancePDF(rent);
   };
 
-  const getStatusBadgeClass = (status: 'payé' | 'en retard' | 'impayé') => {
+  const getStatusBadgeClass = (status: RentStatus) => {
     switch (status) {
       case 'payé':
         return 'receipt-badge--success';
+      case 'à venir':
+        return 'receipt-badge--info';
       case 'en retard':
         return 'receipt-badge--warning';
       case 'impayé':
@@ -52,10 +54,12 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
     }
   };
 
-  const getStatusLabel = (status: 'payé' | 'en retard' | 'impayé') => {
+  const getStatusLabel = (status: RentStatus) => {
     switch (status) {
       case 'payé':
         return 'Payé';
+      case 'à venir':
+        return 'À venir';
       case 'en retard':
         return 'En retard';
       case 'impayé':

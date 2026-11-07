@@ -45,7 +45,8 @@ export interface PropertySummary {
   total: number;
   rented: number;
   vacant: number;
-  visiting: number;
+  /** Biens en travaux */
+  underWorks: number;
 }
 
 export interface TopProperty {
