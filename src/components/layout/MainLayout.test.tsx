@@ -2,6 +2,17 @@ import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import MainLayout from './MainLayout';
 
+// Pas de connexion réelle à l'API ni au temps réel dans ces tests.
+vi.mock('../../services/chatSocket', () => ({
+  ensureChatConnection: vi.fn(() => Promise.resolve()),
+  onChatMessage: vi.fn(() => () => undefined),
+}));
+
+vi.mock('../../services/chatService', () => ({
+  UNREAD_CHANGED_EVENT: 'chat:unread-changed',
+  fetchUnreadCount: vi.fn(() => Promise.resolve({ conversations: 0, messages: 0 })),
+}));
+
 // Mock themeStore so we don't depend on actual Zustand store persisted values
 vi.mock('../../store/themeStore', () => ({
   useThemeStore: () => ({
