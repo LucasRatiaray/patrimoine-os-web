@@ -38,7 +38,7 @@ export default function OwnerPropertiesWidget({
   const statuses = [
     { label: 'Loués', value: summary.rented, color: 'var(--color-success)' },
     { label: 'Libres', value: summary.vacant, color: 'var(--color-danger)' },
-    { label: 'En visite', value: summary.visiting, color: 'var(--color-warning)' },
+    { label: 'En travaux', value: summary.underWorks, color: 'var(--color-warning)' },
   ];
 
   return (

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { fetchOwnerSummary } from '../../../services/dashboardService';
+import { getApiErrorMessage } from '../../../services/apiError';
 import type { OwnerSummary } from '../../../types/dashboard';
 import type { User } from '../../../types/api';
 import OwnerKPIGrid from './OwnerKPIGrid';
@@ -33,12 +34,20 @@ export default function OwnerDashboard({ user, onNavigateToProperties }: OwnerDa
   const propertiesRef = useRef<HTMLDivElement>(null);
   const activityRef = useRef<HTMLDivElement>(null);
 
+  const [error, setError] = useState<string | null>(null);
+
   const loadData = async () => {
     setLoading(true);
-    const summary = await fetchOwnerSummary();
-    setData(summary);
-    setLastRefreshed(new Date());
-    setLoading(false);
+    try {
+      const summary = await fetchOwnerSummary();
+      setData(summary);
+      setError(null);
+      setLastRefreshed(new Date());
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Impossible de charger le tableau de bord.'));
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -92,6 +101,12 @@ export default function OwnerDashboard({ user, onNavigateToProperties }: OwnerDa
           </button>
         </div>
       </div>
+
+      {error && (
+        <p className="dashboard-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {/* ── KPI Grid ────────────────────────────────────────────── */}
       {loading && !data ? (

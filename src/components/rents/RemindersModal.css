@@ -265,3 +265,18 @@
 .reminder-btn-pdf:hover {
   background-color: var(--color-danger-bg);
 }
+
+.reminder-notice-banner {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.reminder-help-text {
+  margin: 0;
+  align-self: center;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}

@@ -3,13 +3,15 @@ import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { updateRentStatus } from '../../services/rentService';
+import { getApiErrorMessage } from '../../services/apiError';
 import type { RentPayment } from '../../types/rent';
 import './PaymentForm.css';
 
 interface PaymentFormProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: () => void;
+  /** Reçoit l'échéance telle qu'enregistrée par l'API. */
+  onSave: (paidPayment?: RentPayment) => void;
   payment: RentPayment | null;
 }
 
@@ -67,17 +69,17 @@ export default function PaymentForm({ isOpen, onClose, onSave, payment }: Paymen
     setSubmitError('');
 
     try {
-      await updateRentStatus(payment.id, 'payé', {
+      const saved = await updateRentStatus(payment.id, 'payé', {
         amountPaid: Number(amountPaid),
         paymentMethod,
         paymentDate,
         comment: comment.trim() || undefined,
       });
 
-      onSave();
+      onSave(saved);
       onClose();
-    } catch (err: any) {
-      setSubmitError(err.message || "Une erreur est survenue lors de l'enregistrement.");
+    } catch (err: unknown) {
+      setSubmitError(getApiErrorMessage(err, "Une erreur est survenue lors de l'enregistrement."));
     } finally {
       setIsSubmitting(false);
     }

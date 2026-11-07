@@ -646,3 +646,12 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
 }
+
+.alerts-error,
+.dashboard-error {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}

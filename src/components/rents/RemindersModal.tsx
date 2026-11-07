@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
-import { Input } from '../ui/Input';
 import { fetchReminders, createReminder, updateReminderStatus } from '../../services/rentService';
 import { generateMiseEnDemeurePDF } from '../../services/pdfGenerator';
-import type { RentPayment, RentReminder } from '../../types/rent';
+import { getApiErrorMessage } from '../../services/apiError';
+import type { ReminderStatus, ReminderType, RentPayment, RentReminder } from '../../types/rent';
 import './RemindersModal.css';
 
 interface RemindersModalProps {
@@ -17,73 +17,59 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
   const [reminders, setReminders] = useState<RentReminder[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // New reminder form state
-  const [type, setType] = useState<'simple' | 'mise_en_demeure'>('simple');
-  const [date, setDate] = useState('');
-  const [status, setStatus] = useState<'envoyé' | 'reçu' | 'payé'>('envoyé');
+  // Type de la prochaine relance : la date et le statut sont fixés par l'API.
+  const [type, setType] = useState<ReminderType>('simple');
 
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Load reminders
-  const loadReminders = async () => {
+  const loadReminders = useCallback(async () => {
     if (!payment) return;
     setLoading(true);
     try {
       const data = await fetchReminders(payment.id);
-      // Sort reminders by date desc
-      setReminders(data.sort((a, b) => b.date.localeCompare(a.date)));
+      setReminders([...data].sort((a, b) => b.date.localeCompare(a.date)));
     } catch (err) {
-      console.error('Erreur lors du chargement des relances', err);
+      setError(getApiErrorMessage(err, 'Impossible de charger les relances.'));
     } finally {
       setLoading(false);
     }
-  };
+  }, [payment]);
 
   useEffect(() => {
     if (isOpen && payment) {
-      loadReminders();
-      setDate(new Date().toISOString().split('T')[0]);
       setType('simple');
-      setStatus('envoyé');
       setError('');
+      setNotice('');
+      void loadReminders();
     }
-  }, [isOpen, payment]);
+  }, [isOpen, payment, loadReminders]);
 
   const handleAddReminder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!payment) return;
 
-    if (!date) {
-      setError('La date de relance est requise');
-      return;
-    }
-
     setIsSubmitting(true);
     setError('');
+    setNotice('');
 
     try {
-      await createReminder({
-        rentId: payment.id,
-        type,
-        date,
-        status,
-      });
-
-      // Reload
+      const created = await createReminder(payment.id, type);
+      setNotice(
+        created.emailDelivered === false
+          ? "Relance enregistrée, mais l'e-mail n'a pas pu être envoyé au locataire."
+          : 'Relance envoyée par e-mail au locataire.',
+      );
       await loadReminders();
-
-      // Reset form but keep date as today
-      setType('simple');
-      setStatus('envoyé');
-    } catch (err: any) {
-      setError(err.message || 'Impossible de créer la relance');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, "Impossible d'envoyer la relance."));
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleUpdateReminderStatus = async (id: string, newStatus: 'envoyé' | 'reçu' | 'payé') => {
+  const handleUpdateReminderStatus = async (id: string, newStatus: ReminderStatus) => {
     try {
       await updateReminderStatus(id, newStatus);
       // Local state update for immediate feedback
@@ -98,7 +84,7 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
     generateMiseEnDemeurePDF(payment, reminder.date);
   };
 
-  const getTypeLabel = (t: 'simple' | 'mise_en_demeure') => {
+  const getTypeLabel = (t: ReminderType) => {
     return t === 'simple' ? 'Relance simple' : 'Mise en demeure';
   };
 
@@ -132,8 +118,17 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
         {/* Section 1: Form to Add Reminder */}
         <form onSubmit={handleAddReminder} className="reminder-add-form">
           <h3 className="reminder-section-title">Nouvelle relance</h3>
-          {error && <div className="reminder-error-banner">⚠️ {error}</div>}
+          {error && (
+            <div className="reminder-error-banner" role="alert">
+              ⚠️ {error}
+            </div>
+          )}
 
+          {notice && (
+            <div className="reminder-notice-banner" role="status">
+              {notice}
+            </div>
+          )}
           <div className="reminder-form-grid">
             <div className="reminder-form-field">
               <label htmlFor="reminder-type-select" className="reminder-field-label">
@@ -142,51 +137,28 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
               <select
                 id="reminder-type-select"
                 value={type}
-                onChange={(e) => setType(e.target.value as any)}
+                onChange={(e) => setType(e.target.value as ReminderType)}
                 className="reminder-select"
               >
                 <option value="simple">Relance simple</option>
                 <option value="mise_en_demeure">Mise en demeure</option>
               </select>
             </div>
-
-            <div className="reminder-form-field">
-              <Input
-                label="Date d'envoi"
-                id="reminder-date-input"
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-              />
-            </div>
-
-            <div className="reminder-form-field">
-              <label htmlFor="reminder-status-select" className="reminder-field-label">
-                Statut
-              </label>
-              <select
-                id="reminder-status-select"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as any)}
-                className="reminder-select"
-              >
-                <option value="envoyé">Envoyé</option>
-                <option value="reçu">Reçu</option>
-                <option value="payé">Payé</option>
-              </select>
-            </div>
+            <p className="reminder-help-text">
+              La relance est envoyée par e-mail au locataire et datée d&apos;aujourd&apos;hui.
+            </p>
           </div>
 
           <div className="reminder-submit-container">
             <Button variant="primary" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Enregistrement...' : 'Enregistrer la relance'}
+              {isSubmitting ? 'Envoi...' : 'Envoyer la relance'}
             </Button>
           </div>
         </form>
 
         {/* Section 2: Reminder Logs History */}
         <div className="reminders-history-section">
-          <h3 className="reminder-section-title">Reminders Logs</h3>
+          <h3 className="reminder-section-title">Historique</h3>
 
           {loading ? (
             <div className="reminders-loading">Chargement de l'historique...</div>
@@ -213,7 +185,9 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
                         <select
                           id={`status-select-${r.id}`}
                           value={r.status}
-                          onChange={(e) => handleUpdateReminderStatus(r.id, e.target.value as any)}
+                          onChange={(e) =>
+                            handleUpdateReminderStatus(r.id, e.target.value as ReminderStatus)
+                          }
                           className={`reminder-status-select reminder-status-select--${r.status}`}
                         >
                           <option value="envoyé">Envoyé</option>

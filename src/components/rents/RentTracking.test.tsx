@@ -11,10 +11,10 @@ vi.mock('../../services/rentService', () => ({
 }));
 
 vi.mock('../../services/propertyService', () => ({
-  MOCK_PROPERTIES: [
+  fetchAllProperties: vi.fn().mockResolvedValue([
     { id: 'prop-1', name: 'Studio meublé' },
     { id: 'prop-2', name: 'Maison avec jardin' },
-  ],
+  ]),
 }));
 
 const mockPayments = [
@@ -133,13 +133,16 @@ describe('RentTracking Component', () => {
       expect(screen.queryByText(/Chargement des loyers/i)).toBeNull();
     });
 
-    const periodFilter = screen.getByLabelText(/Période/i);
-    fireEvent.change(periodFilter, { target: { value: 'Mai 2026' } });
+    // Les options sont les 12 derniers mois, au format AAAA-MM attendu par l'API.
+    const periodFilter = screen.getByLabelText(/Période/i) as HTMLSelectElement;
+    const lastMonth = periodFilter.options[2].value;
+    expect(lastMonth).toMatch(/^\d{4}-\d{2}$/);
+    fireEvent.change(periodFilter, { target: { value: lastMonth } });
 
     await waitFor(() => {
       expect(fetchRents).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          period: 'Mai 2026',
+          period: lastMonth,
         }),
       );
     });
