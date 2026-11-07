@@ -777,3 +777,41 @@
 .console-submit-btn:hover {
   opacity: 0.9;
 }
+
+.incident-error-banner {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.incident-no-lease,
+.incident-closed-note {
+  color: var(--color-text-secondary);
+}
+
+.incident-cancel-btn {
+  align-self: flex-start;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-danger);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-danger);
+  cursor: pointer;
+}
+
+/* Les cartes sont des boutons (accessibilité clavier) : neutraliser le style natif */
+button.incident-card-item {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+button.incident-card-item:focus-visible,
+.incident-cancel-btn:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}

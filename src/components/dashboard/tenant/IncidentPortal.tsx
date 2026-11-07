@@ -1,18 +1,19 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { User } from '../../../types/api';
 import type {
   Incident,
   IncidentStatus,
   IncidentCategory,
   IncidentUrgency,
-  IncidentAttachment,
 } from '../../../types/incident';
-import { MOCK_TENANTS } from '../../../mocks/tenantPortalDemoData';
+import type { PortalLease } from '../../../types/tenantPortal';
 import {
   fetchIncidents,
   createIncident,
   updateIncidentStatus,
 } from '../../../services/incidentService';
+import { fetchPortalOverview } from '../../../services/tenantPortalService';
+import { getApiErrorMessage } from '../../../services/apiError';
 import './IncidentPortal.css';
 
 interface IncidentPortalProps {
@@ -30,9 +31,14 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
   const [urgency, setUrgency] = useState<IncidentUrgency>('moyenne');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [attachments, setAttachments] = useState<IncidentAttachment[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const isTenant = user.role === 'TENANT';
+
+  // Baux en cours du locataire : un signalement porte sur l'un d'eux.
+  const [activeLeases, setActiveLeases] = useState<PortalLease[]>([]);
+  const [leaseId, setLeaseId] = useState('');
 
   // Search/Filters (Owner view)
   const [searchTerm, setSearchTerm] = useState('');
@@ -43,115 +49,94 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
   const [statusComment, setStatusComment] = useState('');
   const [newStatus, setNewStatus] = useState<IncidentStatus>('en_cours');
+  const [updateError, setUpdateError] = useState('');
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const loadIncidents = useCallback(async () => {
+    try {
+      setIncidents(await fetchIncidents());
+      setErrorMsg('');
+    } catch (err) {
+      setErrorMsg(getApiErrorMessage(err, 'Impossible de charger les incidents.'));
+    }
+  }, []);
 
   useEffect(() => {
-    loadIncidents();
-  }, [user]);
-
-  const loadIncidents = async () => {
-    const data = await fetchIncidents();
-    if (user.role === 'TENANT') {
-      // Filter for active tenant
-      const tenant =
-        MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) ||
-        MOCK_TENANTS[0];
-      if (tenant) {
-        setIncidents(data.filter((inc) => inc.tenantId === tenant.id));
-      } else {
-        setIncidents([]);
-      }
-    } else {
-      setIncidents(data);
+    void loadIncidents();
+    if (isTenant) {
+      fetchPortalOverview()
+        .then((overview) => {
+          const running = overview.leases.filter((lease) => lease.status === 'active');
+          setActiveLeases(running);
+          setLeaseId((current) => current || running[0]?.leaseId || '');
+        })
+        .catch((err) => setErrorMsg(getApiErrorMessage(err, 'Impossible de charger votre bail.')));
     }
-  };
-
-  // Handle mock photos upload
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files) return;
-
-    const newAttachments: IncidentAttachment[] = [];
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      // Simulate url via local object URL
-      const mockUrl = URL.createObjectURL(file);
-      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
-
-      newAttachments.push({
-        id: `att-new-${Date.now()}-${i}`,
-        name: file.name,
-        url: mockUrl,
-        size: `${sizeMB} MB`,
-      });
-    }
-
-    setAttachments((prev) => [...prev, ...newAttachments]);
-  };
-
-  const handleRemoveAttachment = (id: string) => {
-    setAttachments((prev) => prev.filter((att) => att.id !== id));
-  };
-
-  const triggerFileInput = () => {
-    fileInputRef.current?.click();
-  };
+  }, [isTenant, loadIncidents]);
 
   // Submit new incident (Tenant)
   const handleSubmitIncident = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !description.trim()) return;
 
+    if (!leaseId) {
+      setErrorMsg('Aucun bail en cours : impossible de signaler un incident.');
+      return;
+    }
+
     setSubmitting(true);
-    const tenant =
-      MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) ||
-      MOCK_TENANTS[0];
-
-    const incidentPayload = {
-      tenantId: tenant?.id || 'tenant-unknown',
-      tenantName: tenant
-        ? `${tenant.firstName} ${tenant.lastName}`
-        : `${user.firstName} ${user.lastName}`,
-      propertyId: tenant?.activeLease?.propertyId || 'prop-unknown',
-      propertyName: tenant?.activeLease?.propertyName || 'Logement Indéfini',
-      title,
-      category,
-      urgency,
-      description,
-      status: 'nouveau' as IncidentStatus,
-      attachments,
-    };
-
-    await createIncident(incidentPayload);
-    setSubmitting(false);
-    setSuccessMsg('Votre incident a bien été enregistré. Votre bailleur a été notifié.');
-
-    // Clear inputs
-    setTitle('');
-    setDescription('');
-    setCategory('plomberie');
-    setUrgency('moyenne');
-    setAttachments([]);
-
-    loadIncidents();
-
-    setTimeout(() => {
-      setSuccessMsg('');
-      setActiveSubTab('followup');
-    }, 3000);
+    setErrorMsg('');
+    try {
+      await createIncident({
+        leaseId,
+        title: title.trim(),
+        category,
+        urgency,
+        description: description.trim(),
+      });
+      setSuccessMsg(
+        'Votre incident a bien été enregistré. Votre bailleur le retrouve dans son espace.',
+      );
+      setTitle('');
+      setDescription('');
+      setCategory('plomberie');
+      setUrgency('moyenne');
+      await loadIncidents();
+      setTimeout(() => {
+        setSuccessMsg('');
+        setActiveSubTab('followup');
+      }, 3000);
+    } catch (err) {
+      setErrorMsg(getApiErrorMessage(err, "Impossible d'enregistrer le signalement."));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // Submit timeline update (Owner / Admin)
   const handleUpdateStatus = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedIncidentId || !statusComment.trim()) return;
+    if (!selectedIncidentId) return;
 
-    const updatedBy = `${user.firstName} ${user.lastName}`;
-    await updateIncidentStatus(selectedIncidentId, newStatus, statusComment, updatedBy);
+    setUpdateError('');
+    try {
+      await updateIncidentStatus(selectedIncidentId, newStatus, statusComment.trim());
+      setStatusComment('');
+      await loadIncidents();
+    } catch (err) {
+      setUpdateError(getApiErrorMessage(err, 'Impossible de mettre à jour cet incident.'));
+    }
+  };
 
-    setStatusComment('');
-    loadIncidents();
+  // Le locataire peut annuler un signalement tant qu'il n'est pas pris en charge.
+  const handleCancelByTenant = async (incidentId: string) => {
+    if (!window.confirm('Annuler ce signalement ?')) return;
+    setUpdateError('');
+    try {
+      await updateIncidentStatus(incidentId, 'annulé', 'Signalement annulé par le locataire.');
+      await loadIncidents();
+    } catch (err) {
+      setUpdateError(getApiErrorMessage(err, "Impossible d'annuler ce signalement."));
+    }
   };
 
   const getStatusBadge = (status: IncidentStatus) => {
@@ -250,137 +235,134 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
       {user.role === 'TENANT' && activeSubTab === 'report' && (
         <div className="incident-form-card">
           <h3 className="incident-card-title">Nouveau Signalement</h3>
-          {successMsg && <div className="incident-success-banner">{successMsg}</div>}
+          {successMsg && (
+            <div className="incident-success-banner" role="status">
+              {successMsg}
+            </div>
+          )}
+          {errorMsg && (
+            <div className="incident-error-banner" role="alert">
+              {errorMsg}
+            </div>
+          )}
 
-          <form onSubmit={handleSubmitIncident} className="incident-form">
-            <div className="incident-form-row">
-              {/* Category selector */}
-              <div className="incident-input-group">
-                <label className="incident-label" htmlFor="incident-category">
-                  Domaine / Catégorie
-                </label>
-                <select
-                  id="incident-category"
-                  className="incident-select"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as IncidentCategory)}
-                >
-                  <option value="plomberie">🚰 Plomberie (Fuite, robinet, canalisation)</option>
-                  <option value="électricité">
-                    ⚡ Électricité (Prise, court-circuit, éclairage)
-                  </option>
-                  <option value="chauffage">🔥 Chauffage / Chauffe-eau</option>
-                  <option value="serrurerie">🔑 Serrurerie / Porte d'entrée</option>
-                  <option value="autre">⚙️ Autre dysfonctionnement</option>
-                </select>
-              </div>
+          {activeLeases.length === 0 ? (
+            <p className="incident-no-lease">
+              Aucun bail en cours n&apos;est associé à votre compte : le signalement sera possible
+              dès que votre propriétaire vous aura enregistré.
+            </p>
+          ) : (
+            <form onSubmit={handleSubmitIncident} className="incident-form">
+              {activeLeases.length > 1 && (
+                <div className="incident-input-group">
+                  <label className="incident-label" htmlFor="incident-lease">
+                    Logement concerné
+                  </label>
+                  <select
+                    id="incident-lease"
+                    className="incident-select"
+                    value={leaseId}
+                    onChange={(e) => setLeaseId(e.target.value)}
+                  >
+                    {activeLeases.map((lease) => (
+                      <option key={lease.leaseId} value={lease.leaseId}>
+                        {lease.propertyName} — {lease.propertyAddress}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
-              {/* Urgency selector */}
-              <div className="incident-input-group">
-                <label className="incident-label">Niveau d'Urgence</label>
-                <div className="urgency-selector">
-                  {(['faible', 'moyenne', 'haute', 'critique'] as IncidentUrgency[]).map(
-                    (level) => (
-                      <label
-                        key={level}
-                        className={`urgency-option urgency-option--${level} ${urgency === level ? 'urgency-option--selected' : ''}`}
-                      >
-                        <input
-                          type="radio"
-                          name="urgency-radio"
-                          value={level}
-                          checked={urgency === level}
-                          onChange={() => setUrgency(level)}
-                          className="urgency-radio-input"
-                        />
-                        <span className="urgency-text">{level.toUpperCase()}</span>
-                      </label>
-                    ),
-                  )}
+              <div className="incident-form-row">
+                {/* Category selector */}
+                <div className="incident-input-group">
+                  <label className="incident-label" htmlFor="incident-category">
+                    Domaine / Catégorie
+                  </label>
+                  <select
+                    id="incident-category"
+                    className="incident-select"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value as IncidentCategory)}
+                  >
+                    <option value="plomberie">🚰 Plomberie (Fuite, robinet, canalisation)</option>
+                    <option value="électricité">
+                      ⚡ Électricité (Prise, court-circuit, éclairage)
+                    </option>
+                    <option value="chauffage">🔥 Chauffage / Chauffe-eau</option>
+                    <option value="serrurerie">🔑 Serrurerie / Porte d'entrée</option>
+                    <option value="autre">⚙️ Autre dysfonctionnement</option>
+                  </select>
+                </div>
+
+                {/* Urgency selector */}
+                <div className="incident-input-group">
+                  <label className="incident-label">Niveau d'Urgence</label>
+                  <div className="urgency-selector">
+                    {(['faible', 'moyenne', 'haute', 'critique'] as IncidentUrgency[]).map(
+                      (level) => (
+                        <label
+                          key={level}
+                          className={`urgency-option urgency-option--${level} ${urgency === level ? 'urgency-option--selected' : ''}`}
+                        >
+                          <input
+                            type="radio"
+                            name="urgency-radio"
+                            value={level}
+                            checked={urgency === level}
+                            onChange={() => setUrgency(level)}
+                            className="urgency-radio-input"
+                          />
+                          <span className="urgency-text">{level.toUpperCase()}</span>
+                        </label>
+                      ),
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Title */}
-            <div className="incident-input-group">
-              <label className="incident-label" htmlFor="incident-title">
-                Objet du signalement
-              </label>
-              <input
-                id="incident-title"
-                type="text"
-                className="incident-text-input"
-                placeholder="Ex: Fuite d'eau importante sous la baignoire, radiateur bruyant..."
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                required
-              />
-            </div>
-
-            {/* Description */}
-            <div className="incident-input-group">
-              <label className="incident-label" htmlFor="incident-desc">
-                Description détaillée
-              </label>
-              <textarea
-                id="incident-desc"
-                className="incident-textarea"
-                placeholder="Décrivez précisément le problème (quand s'est-il produit, impacts éventuels, etc.). Plus de détails facilitent l'intervention de l'artisan."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={5}
-                required
-              />
-            </div>
-
-            {/* Photos Upload attachments */}
-            <div className="incident-input-group">
-              <label className="incident-label">Photos jointes</label>
-              <div className="upload-dropzone" onClick={triggerFileInput}>
-                <span className="upload-icon">📷</span>
-                <p className="upload-text">Cliquez pour ajouter des photos de l'incident</p>
-                <span className="upload-subtext">Formats acceptés : JPG, PNG (Max 5MB)</span>
+              {/* Title */}
+              <div className="incident-input-group">
+                <label className="incident-label" htmlFor="incident-title">
+                  Objet du signalement
+                </label>
                 <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  ref={fileInputRef}
-                  onChange={handlePhotoUpload}
-                  style={{ display: 'none' }}
+                  id="incident-title"
+                  type="text"
+                  className="incident-text-input"
+                  placeholder="Ex: Fuite d'eau importante sous la baignoire, radiateur bruyant..."
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  required
                 />
               </div>
 
-              {/* Attachments preview grid */}
-              {attachments.length > 0 && (
-                <div className="attachments-preview-grid">
-                  {attachments.map((att) => (
-                    <div key={att.id} className="attachment-preview-card">
-                      <img src={att.url} alt={att.name} className="attachment-preview-img" />
-                      <div className="attachment-preview-info">
-                        <span className="attachment-preview-name">{att.name}</span>
-                        <span className="attachment-preview-size">{att.size}</span>
-                      </div>
-                      <button
-                        type="button"
-                        className="attachment-remove-btn"
-                        onClick={() => handleRemoveAttachment(att.id)}
-                        title="Supprimer la photo"
-                      >
-                        ❌
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+              {/* Description */}
+              <div className="incident-input-group">
+                <label className="incident-label" htmlFor="incident-desc">
+                  Description détaillée
+                </label>
+                <textarea
+                  id="incident-desc"
+                  className="incident-textarea"
+                  placeholder="Décrivez précisément le problème (quand s'est-il produit, impacts éventuels, etc.). Plus de détails facilitent l'intervention de l'artisan."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={5}
+                  minLength={10}
+                  maxLength={3000}
+                  required
+                />
+              </div>
 
-            {/* Form actions */}
-            <div className="incident-form-actions">
-              <button type="submit" disabled={submitting} className="incident-submit-btn">
-                {submitting ? 'Enregistrement...' : '🚀 Envoyer le signalement'}
-              </button>
-            </div>
-          </form>
+              {/* Form actions */}
+              <div className="incident-form-actions">
+                <button type="submit" disabled={submitting} className="incident-submit-btn">
+                  {submitting ? 'Enregistrement...' : '🚀 Envoyer le signalement'}
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       )}
 
@@ -394,6 +376,12 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                 ? "Mes demandes d'intervention"
                 : "Demandes d'interventions locataires"}
             </h3>
+
+            {errorMsg && activeSubTab === 'followup' && (
+              <div className="incident-error-banner" role="alert">
+                {errorMsg}
+              </div>
+            )}
 
             {/* Filters (Owner/Admin only) */}
             {user.role !== 'TENANT' && (
@@ -410,7 +398,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                   <select
                     className="owner-filter-select"
                     value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as any)}
+                    onChange={(e) => setStatusFilter(e.target.value as IncidentStatus | 'all')}
                   >
                     <option value="all">Tous les statuts</option>
                     <option value="nouveau">Nouveau</option>
@@ -422,7 +410,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                   <select
                     className="owner-filter-select"
                     value={urgencyFilter}
-                    onChange={(e) => setUrgencyFilter(e.target.value as any)}
+                    onChange={(e) => setUrgencyFilter(e.target.value as IncidentUrgency | 'all')}
                   >
                     <option value="all">Toutes urgences</option>
                     <option value="faible">Faible</option>
@@ -439,12 +427,15 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
             ) : (
               <div className="incidents-cards-list">
                 {filteredIncidents.map((inc) => (
-                  <div
+                  <button
+                    type="button"
                     key={inc.id}
                     className={`incident-card-item ${selectedIncidentId === inc.id ? 'incident-card-item--selected' : ''}`}
+                    aria-pressed={selectedIncidentId === inc.id}
                     onClick={() => {
                       setSelectedIncidentId(inc.id);
-                      setNewStatus(inc.status);
+                      setNewStatus(inc.status === 'nouveau' ? 'en_cours' : inc.status);
+                      setUpdateError('');
                     }}
                   >
                     <div className="card-item-header">
@@ -463,7 +454,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                       {getUrgencyBadge(inc.urgency)}
                       <span className="card-item-date">{formatDate(inc.createdAt)}</span>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -529,7 +520,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                         </div>
                         <div className="step-content">
                           <div className="step-meta">
-                            <span className="step-date">{evt.date}</span>
+                            <span className="step-date">{formatDate(evt.date)}</span>
                             <span className="step-updater">Mis à jour par {evt.updatedBy}</span>
                           </div>
                           <p className="step-comment">{evt.comment}</p>
@@ -543,51 +534,76 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                 </div>
 
                 {/* Status modifier console (Owner / Admin) */}
-                {user.role !== 'TENANT' && (
-                  <div className="owner-status-console">
-                    <h4 className="section-title">Mettre à jour l'intervention</h4>
-
-                    <form onSubmit={handleUpdateStatus} className="status-update-form">
-                      <div className="form-row">
-                        <div className="input-group">
-                          <label htmlFor="new-status-select" className="console-label">
-                            Nouveau Statut
-                          </label>
-                          <select
-                            id="new-status-select"
-                            className="console-select"
-                            value={newStatus}
-                            onChange={(e) => setNewStatus(e.target.value as IncidentStatus)}
-                          >
-                            <option value="nouveau">Nouveau</option>
-                            <option value="en_cours">En cours (Intervention programmée)</option>
-                            <option value="résolu">Résolu (Problème réparé)</option>
-                            <option value="annulé">Annulé</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      <div className="input-group">
-                        <label htmlFor="console-comment" className="console-label">
-                          Commentaire / Informations complémentaires
-                        </label>
-                        <textarea
-                          id="console-comment"
-                          className="console-textarea"
-                          placeholder="Ex: Artisan mandaté pour passage le 30/06 à 10h. Devis validé..."
-                          value={statusComment}
-                          onChange={(e) => setStatusComment(e.target.value)}
-                          rows={3}
-                          required
-                        />
-                      </div>
-
-                      <button type="submit" className="console-submit-btn">
-                        📝 Enregistrer la mise à jour
-                      </button>
-                    </form>
+                {updateError && (
+                  <div className="incident-error-banner" role="alert">
+                    {updateError}
                   </div>
                 )}
+
+                {isTenant && selectedIncident.status === 'nouveau' && (
+                  <button
+                    type="button"
+                    className="incident-cancel-btn"
+                    onClick={() => void handleCancelByTenant(selectedIncident.id)}
+                  >
+                    Annuler ma demande
+                  </button>
+                )}
+
+                {!isTenant &&
+                  (selectedIncident.status === 'résolu' ||
+                    selectedIncident.status === 'annulé') && (
+                    <p className="incident-closed-note">
+                      Incident clos : il n&apos;est plus modifiable.
+                    </p>
+                  )}
+
+                {!isTenant &&
+                  selectedIncident.status !== 'résolu' &&
+                  selectedIncident.status !== 'annulé' && (
+                    <div className="owner-status-console">
+                      <h4 className="section-title">Mettre à jour l'intervention</h4>
+
+                      <form onSubmit={handleUpdateStatus} className="status-update-form">
+                        <div className="form-row">
+                          <div className="input-group">
+                            <label htmlFor="new-status-select" className="console-label">
+                              Nouveau Statut
+                            </label>
+                            <select
+                              id="new-status-select"
+                              className="console-select"
+                              value={newStatus}
+                              onChange={(e) => setNewStatus(e.target.value as IncidentStatus)}
+                            >
+                              <option value="en_cours">En cours (Intervention programmée)</option>
+                              <option value="résolu">Résolu (Problème réparé)</option>
+                              <option value="annulé">Annulé</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="input-group">
+                          <label htmlFor="console-comment" className="console-label">
+                            Commentaire / Informations complémentaires
+                          </label>
+                          <textarea
+                            id="console-comment"
+                            className="console-textarea"
+                            placeholder="Ex: Artisan mandaté pour passage le 30/06 à 10h. Devis validé..."
+                            value={statusComment}
+                            onChange={(e) => setStatusComment(e.target.value)}
+                            rows={3}
+                            maxLength={1000}
+                          />
+                        </div>
+
+                        <button type="submit" className="console-submit-btn">
+                          📝 Enregistrer la mise à jour
+                        </button>
+                      </form>
+                    </div>
+                  )}
               </div>
             ) : (
               <div className="details-panel-empty">
