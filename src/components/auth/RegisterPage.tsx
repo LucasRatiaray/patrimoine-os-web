@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Button } from '../ui/Button';
+import GoogleSignInButton from './GoogleSignInButton';
 import { Input } from '../ui/Input';
 import { Card, CardFooter } from '../ui/Card';
 import { apiClient } from '../../services/apiClient';
@@ -313,7 +314,14 @@ export default function RegisterPage({ onNavigateToRegisterSuccess }: RegisterPa
             </div>
           </div>
 
-          <CardFooter style={{ borderTop: 'none', padding: 'var(--spacing-md) var(--spacing-lg)' }}>
+          <CardFooter
+            style={{
+              borderTop: 'none',
+              padding: 'var(--spacing-md) var(--spacing-lg)',
+              flexDirection: 'column',
+              gap: 'var(--spacing-sm)',
+            }}
+          >
             <Button
               type="submit"
               variant="primary"
@@ -322,6 +330,10 @@ export default function RegisterPage({ onNavigateToRegisterSuccess }: RegisterPa
             >
               {isSubmitting ? 'Création en cours…' : 'Créer mon compte'}
             </Button>
+            <GoogleSignInButton
+              role={role === 'OWNER' ? 'OWNER' : 'TENANT'}
+              label={`S’inscrire avec Google (${role === 'OWNER' ? 'propriétaire' : 'locataire'})`}
+            />
           </CardFooter>
         </form>
       </Card>

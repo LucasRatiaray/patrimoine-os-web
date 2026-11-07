@@ -4,6 +4,7 @@ import { apiClient } from '../../services/apiClient';
 import { Card, CardFooter } from '../ui/Card';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
+import GoogleSignInButton from './GoogleSignInButton';
 import type { User, UserRole } from '../../types/api';
 import './LoginPage.css';
 
@@ -431,16 +432,19 @@ export default function LoginPage({
                 Retour aux identifiants
               </Button>
             ) : (
-              <div className="register-redirect">
-                Nouveau sur PatrimoineOS ?{' '}
-                <button
-                  type="button"
-                  className="inline-redirect-btn"
-                  onClick={onNavigateToRegister}
-                >
-                  Créer un compte
-                </button>
-              </div>
+              <>
+                <GoogleSignInButton />
+                <div className="register-redirect">
+                  Nouveau sur PatrimoineOS ?{' '}
+                  <button
+                    type="button"
+                    className="inline-redirect-btn"
+                    onClick={onNavigateToRegister}
+                  >
+                    Créer un compte
+                  </button>
+                </div>
+              </>
             )}
           </CardFooter>
         </form>
