@@ -1,4 +1,4 @@
-import React, { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Card, CardFooter } from '../ui/Card';
 import { Button } from '../ui/Button';
 
@@ -26,7 +26,9 @@ export default class ErrorBoundary extends Component<Props, State> {
     // Logging d'observabilité & transmission Sentry / Datadog
     console.error('[Observabilité - ErrorBoundary] Erreur capturée :', error, errorInfo);
 
-    const sentry = (window as unknown as { Sentry?: { captureException: (err: unknown, ctx: unknown) => void } }).Sentry;
+    const sentry = (
+      window as unknown as { Sentry?: { captureException: (err: unknown, ctx: unknown) => void } }
+    ).Sentry;
     if (sentry) {
       sentry.captureException(error, { extra: errorInfo });
     }
@@ -118,18 +120,10 @@ export default class ErrorBoundary extends Component<Props, State> {
                 padding: '0 var(--spacing-xl) var(--spacing-xl)',
               }}
             >
-              <Button
-                variant="primary"
-                style={{ width: '100%' }}
-                onClick={this.handleReload}
-              >
+              <Button variant="primary" style={{ width: '100%' }} onClick={this.handleReload}>
                 Rafraîchir la page
               </Button>
-              <Button
-                variant="outline"
-                style={{ width: '100%' }}
-                onClick={this.handleGoHome}
-              >
+              <Button variant="outline" style={{ width: '100%' }} onClick={this.handleGoHome}>
                 Retour à l'accueil
               </Button>
             </CardFooter>
