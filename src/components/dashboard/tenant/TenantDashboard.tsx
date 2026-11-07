@@ -2,10 +2,15 @@ import { useState, useEffect } from 'react';
 import type { User } from '../../../types/api';
 import type { RentPayment, RentReminder, RentStatus } from '../../../types/rent';
 import type { Tenant } from '../../../types/tenant';
-import { MOCK_TENANTS } from '../../../mocks/tenantPortalDemoData';
-import { MOCK_RENTS } from '../../../mocks/tenantPortalDemoData';
-import { MOCK_REMINDERS } from '../../../mocks/tenantPortalDemoData';
+import type { PortalLease, PortalOverview } from '../../../types/tenantPortal';
 import { generateQuittancePDF } from '../../../services/pdfGenerator';
+import {
+  fetchMyReminders,
+  fetchMyRents,
+  fetchPortalOverview,
+  landlordOf,
+} from '../../../services/tenantPortalService';
+import { getApiErrorMessage } from '../../../services/apiError';
 import './TenantDashboard.css';
 
 interface TenantDashboardProps {
@@ -14,46 +19,70 @@ interface TenantDashboardProps {
 
 export default function TenantDashboard({ user }: TenantDashboardProps) {
   const [tenant, setTenant] = useState<Tenant | null>(null);
+  const [leases, setLeases] = useState<PortalLease[]>([]);
   const [rents, setRents] = useState<RentPayment[]>([]);
   const [reminders, setReminders] = useState<RentReminder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Find the tenant matching user's email
-    // Fallback to Alice Martin if not found
-    const currentTenant =
-      MOCK_TENANTS.find((t) => t.email.toLowerCase() === user.email.toLowerCase()) ||
-      MOCK_TENANTS[0];
+    let cancelled = false;
 
-    setTenant(currentTenant);
+    const load = async () => {
+      setLoading(true);
+      try {
+        const [overview, myRents, myReminders] = await Promise.all([
+          fetchPortalOverview(),
+          fetchMyRents(),
+          fetchMyReminders(),
+        ]);
+        if (cancelled) return;
+        setTenant(overview.linked ? toTenant(overview) : null);
+        setLeases(overview.leases);
+        setRents(myRents);
+        setReminders(myReminders);
+        setError(null);
+      } catch (err) {
+        if (!cancelled) {
+          setError(getApiErrorMessage(err, 'Impossible de charger votre espace locataire.'));
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
 
-    if (currentTenant) {
-      // Load rents for this tenant
-      const tenantRents = MOCK_RENTS.filter((r) => r.tenantId === currentTenant.id);
-      // Sort desc by due date
-      tenantRents.sort((a, b) => b.dueDate.localeCompare(a.dueDate));
-      setRents(tenantRents);
-
-      // Load reminders associated with this tenant's rents
-      const rentIds = tenantRents.map((r) => r.id);
-      const tenantReminders = MOCK_REMINDERS.filter((rem) => rentIds.includes(rem.rentId));
-      setReminders(tenantReminders);
-    }
-    setLoading(false);
+    void load();
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   if (loading) {
     return <div className="tenant-dashboard-loading">Chargement de votre espace locataire...</div>;
   }
 
+  if (error) {
+    return (
+      <div className="tenant-dashboard-empty" role="alert">
+        <h3>Espace locataire indisponible</h3>
+        <p>{error}</p>
+      </div>
+    );
+  }
+
   if (!tenant) {
     return (
       <div className="tenant-dashboard-empty">
         <h3>Espace Locataire non configuré</h3>
-        <p>Aucun dossier de location n'est associé à cette adresse e-mail ({user.email}).</p>
+        <p>
+          Aucun dossier de location n&apos;est associé à cette adresse e-mail ({user.email}).
+          Demandez à votre propriétaire de vous enregistrer avec cette adresse.
+        </p>
       </div>
     );
   }
+
+  const activeLandlord = leases.find((lease) => lease.status === 'active');
 
   // Next payment / Alert calculations
   const unpaidRent = rents.find((r) => r.status === 'en retard' || r.status === 'impayé');
@@ -65,7 +94,7 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
   );
 
   const handleDownloadReceipt = (rent: RentPayment) => {
-    generateQuittancePDF(rent);
+    generateQuittancePDF(rent, landlordOf(rent, leases));
   };
 
   const getStatusBadgeClass = (status: RentStatus) => {
@@ -283,7 +312,19 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
               <div className="lease-specs-grid">
                 <div className="lease-spec-item">
                   <span className="spec-label">Bailleur</span>
-                  <span className="spec-value">Jean Dupont (owner@example.com)</span>
+                  <span className="spec-value">
+                    {activeLandlord ? (
+                      <>
+                        {activeLandlord.ownerName} (
+                        <a href={`mailto:${activeLandlord.ownerEmail}`}>
+                          {activeLandlord.ownerEmail}
+                        </a>
+                        )
+                      </>
+                    ) : (
+                      'Non renseigné'
+                    )}
+                  </span>
                 </div>
                 <div className="lease-spec-item">
                   <span className="spec-label">Durée du bail</span>
@@ -292,13 +333,13 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
                 <div className="lease-spec-item">
                   <span className="spec-label">Dépôt de garantie</span>
                   <span className="spec-value">
-                    {formatCurrency(tenant.activeLease.monthlyRent)} (Payé)
+                    {formatCurrency(tenant.activeLease.securityDeposit ?? 0)}
                   </span>
                 </div>
                 <div className="lease-spec-item">
                   <span className="spec-label">Entretien & Dépannage</span>
                   <span className="spec-value">
-                    Contactez le propriétaire pour tout incident technique.
+                    Signalez tout problème technique depuis la page « Incidents ».
                   </span>
                 </div>
               </div>
@@ -308,4 +349,38 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
       </div>
     </div>
   );
+}
+
+/** Adapte la vue du portail au modèle `Tenant` utilisé par l'affichage. */
+function toTenant(overview: PortalOverview): Tenant {
+  const active = overview.leases.find((lease) => lease.status === 'active');
+
+  return {
+    id: 'me',
+    ...overview.profile,
+    status: active ? 'active' : 'inactive',
+    activeLease: active
+      ? {
+          leaseId: active.leaseId,
+          propertyId: active.propertyId,
+          propertyName: active.propertyName,
+          propertyAddress: active.propertyAddress,
+          monthlyRent: active.monthlyRent,
+          charges: active.charges,
+          leaseStart: active.leaseStart,
+          leaseEnd: active.leaseEnd,
+          leaseDuration: active.leaseDuration,
+          securityDeposit: active.deposit,
+        }
+      : undefined,
+    previousLeases: overview.leases
+      .filter((lease) => lease.status === 'ended')
+      .map((lease) => ({
+        leaseId: lease.leaseId,
+        propertyId: lease.propertyId,
+        propertyName: lease.propertyName,
+        leaseStart: lease.leaseStart,
+        leaseEnd: lease.terminatedAt ?? lease.leaseEnd ?? '',
+      })),
+  };
 }
