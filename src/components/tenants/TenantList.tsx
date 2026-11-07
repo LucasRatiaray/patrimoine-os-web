@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
-import { fetchTenants } from '../../services/tenantService';
+import { deleteTenant, fetchTenants } from '../../services/tenantService';
+import { getApiErrorMessage } from '../../services/apiError';
 import type { Tenant } from '../../types/tenant';
 import LeaseForm from '../properties/LeaseForm';
+import TenantForm from './TenantForm';
+import TerminateLeaseModal from './TerminateLeaseModal';
 import './TenantList.css';
 
 interface TenantListProps {
@@ -17,6 +20,10 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
   const [isLeaseFormOpen, setIsLeaseFormOpen] = useState(false);
   const [leaseFormTenantId, setLeaseFormTenantId] = useState<string | undefined>(undefined);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [isTenantFormOpen, setIsTenantFormOpen] = useState(false);
+  const [editedTenant, setEditedTenant] = useState<Tenant | null>(null);
+  const [isTerminateOpen, setIsTerminateOpen] = useState(false);
 
   // Debounce search input
   useEffect(() => {
@@ -30,16 +37,18 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
   useEffect(() => {
     const loadTenants = async () => {
       setLoading(true);
-      const data = await fetchTenants(search);
-      setTenants(data);
-      if (data.length > 0) {
-        // Automatically select the first tenant in the list on load if current selection is not there
+      try {
+        const data = await fetchTenants(search);
+        setTenants(data);
+        setError(null);
+        // Garde la sélection courante si elle existe toujours, sinon le premier
         const stillExists = selectedTenant ? data.find((t) => t.id === selectedTenant.id) : null;
-        setSelectedTenant(stillExists || data[0]);
-      } else {
-        setSelectedTenant(null);
+        setSelectedTenant(stillExists || data[0] || null);
+      } catch (err) {
+        setError(getApiErrorMessage(err, 'Impossible de charger les locataires.'));
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
     loadTenants();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -78,6 +87,35 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
     setRefreshKey((prev) => prev + 1);
   };
 
+  const handleOpenCreate = () => {
+    setEditedTenant(null);
+    setIsTenantFormOpen(true);
+  };
+
+  const handleOpenEdit = (tenant: Tenant) => {
+    setEditedTenant(tenant);
+    setIsTenantFormOpen(true);
+  };
+
+  const handleTenantSaved = (tenant: Tenant) => {
+    setSelectedTenant(tenant);
+    setRefreshKey((prev) => prev + 1);
+  };
+
+  const handleDelete = async (tenant: Tenant) => {
+    const confirmed = window.confirm(
+      `Supprimer la fiche de ${tenant.firstName} ${tenant.lastName} ? L'historique des baux est conservé.`,
+    );
+    if (!confirmed) return;
+    try {
+      await deleteTenant(tenant.id);
+      setSelectedTenant(null);
+      setRefreshKey((prev) => prev + 1);
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Impossible de supprimer ce locataire.'));
+    }
+  };
+
   return (
     <div className="tenants-container">
       {/* Search & Header bar */}
@@ -88,7 +126,16 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
             Suivez les occupants, consultez leurs coordonnées et accédez à l'historique des baux.
           </p>
         </div>
+        <button type="button" className="btn-add-tenant" onClick={handleOpenCreate}>
+          + Ajouter un locataire
+        </button>
       </div>
+
+      {error && (
+        <div className="tenants-error-banner" role="alert">
+          {error}
+        </div>
+      )}
 
       <div className="tenants-split-layout">
         {/* Left pane: Search + List */}
@@ -137,7 +184,11 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
               <div className="tenants-empty-state">
                 <span className="empty-state-icon">👤</span>
                 <h3>Aucun locataire trouvé</h3>
-                <p>Modifiez vos critères de recherche pour trouver un occupant.</p>
+                <p>
+                  {searchInput
+                    ? 'Modifiez vos critères de recherche pour trouver un occupant.'
+                    : 'Ajoutez votre premier locataire pour pouvoir lui assigner un bail.'}
+                </p>
                 {searchInput && (
                   <button className="reset-filters-btn" onClick={() => setSearchInput('')}>
                     Réinitialiser la recherche
@@ -147,10 +198,12 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
             ) : (
               <div className="tenant-cards-list">
                 {tenants.map((tenant) => (
-                  <div
+                  <button
+                    type="button"
                     key={tenant.id}
                     className={`tenant-card ${selectedTenant?.id === tenant.id ? 'tenant-card--active' : ''}`}
                     onClick={() => setSelectedTenant(tenant)}
+                    aria-pressed={selectedTenant?.id === tenant.id}
                   >
                     <div className="tenant-avatar-wrapper">
                       <div className="tenant-avatar">
@@ -176,7 +229,7 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                         )}
                       </span>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -201,6 +254,28 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                     {getStatusLabel(selectedTenant.status)}
                   </span>
                 </div>
+                <div className="profile-actions">
+                  <button
+                    type="button"
+                    className="btn-profile-action"
+                    onClick={() => handleOpenEdit(selectedTenant)}
+                  >
+                    ✏️ Modifier
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-profile-action btn-profile-action--danger"
+                    onClick={() => void handleDelete(selectedTenant)}
+                    disabled={selectedTenant.status === 'active'}
+                    title={
+                      selectedTenant.status === 'active'
+                        ? 'Résiliez le bail en cours avant de supprimer ce locataire'
+                        : undefined
+                    }
+                  >
+                    🗑️ Supprimer
+                  </button>
+                </div>
               </div>
 
               {/* Profile Body Sections */}
@@ -220,9 +295,16 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                     </div>
                     <div className="contact-detail-item">
                       <span className="contact-label">Téléphone</span>
-                      <a href={`tel:${selectedTenant.phone}`} className="contact-value link-phone">
-                        📞 {selectedTenant.phone}
-                      </a>
+                      {selectedTenant.phone ? (
+                        <a
+                          href={`tel:${selectedTenant.phone}`}
+                          className="contact-value link-phone"
+                        >
+                          📞 {selectedTenant.phone}
+                        </a>
+                      ) : (
+                        <span className="contact-value">Non renseigné</span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -271,6 +353,13 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                       >
                         Consulter le bail & le bien →
                       </button>
+                      <button
+                        type="button"
+                        className="btn-terminate-lease"
+                        onClick={() => setIsTerminateOpen(true)}
+                      >
+                        Résilier le bail
+                      </button>
                     </div>
                   ) : (
                     <div className="no-active-lease-banner">
@@ -293,7 +382,7 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                     <h3 className="profile-section-title">Historique des baux</h3>
                     <div className="previous-leases-list">
                       {selectedTenant.previousLeases.map((lease, index) => (
-                        <div key={index} className="previous-lease-item">
+                        <div key={lease.leaseId ?? index} className="previous-lease-item">
                           <div className="prev-lease-info">
                             <span className="prev-property-name">{lease.propertyName}</span>
                             <span className="prev-lease-dates">
@@ -332,6 +421,19 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
         }}
         onSave={handleLeaseSaved}
         preselectedTenantId={leaseFormTenantId}
+      />
+      <TenantForm
+        isOpen={isTenantFormOpen}
+        onClose={() => setIsTenantFormOpen(false)}
+        onSaved={handleTenantSaved}
+        tenant={editedTenant}
+      />
+      <TerminateLeaseModal
+        isOpen={isTerminateOpen}
+        onClose={() => setIsTerminateOpen(false)}
+        onTerminated={handleLeaseSaved}
+        tenantName={selectedTenant ? `${selectedTenant.firstName} ${selectedTenant.lastName}` : ''}
+        lease={selectedTenant?.activeLease ?? null}
       />
     </div>
   );

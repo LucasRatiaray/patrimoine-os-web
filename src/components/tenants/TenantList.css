@@ -616,3 +616,84 @@
   filter: brightness(1.1);
   transform: translateY(-1px);
 }
+
+.btn-add-tenant {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--color-brand);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-add-tenant:focus-visible,
+.btn-profile-action:focus-visible,
+.btn-terminate-lease:focus-visible,
+.tenant-card:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* La carte est un bouton (accessibilité clavier) : neutraliser le style natif */
+button.tenant-card {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.tenants-error-banner,
+.tenant-form-error {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.profile-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.btn-profile-action {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.btn-profile-action--danger {
+  color: var(--color-danger);
+}
+
+.btn-profile-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-terminate-lease {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-danger);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-danger);
+  cursor: pointer;
+}
+
+.tenant-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tenant-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
