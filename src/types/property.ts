@@ -25,6 +25,8 @@ export interface Property {
     lng: number;
   };
   description: string;
+  /** Annonce publiée : les candidats peuvent déposer un dossier tant que le bien est libre */
+  listed?: boolean;
   tenantName?: string;
   leaseStart?: string;
   leaseDuration?: string;

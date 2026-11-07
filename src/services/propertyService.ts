@@ -15,6 +15,7 @@ export type PropertyInput = Pick<
   | 'imageUrl'
   | 'photos'
   | 'coordinates'
+  | 'listed'
 >;
 
 const isRemoteUrl = (url: string | undefined): url is string =>
@@ -36,6 +37,7 @@ export function toPropertyInput(property: Partial<Property>): Partial<PropertyIn
     dpe: property.dpe,
     description: property.description,
     coordinates: property.coordinates,
+    listed: property.listed,
   };
 
   if (property.photos !== undefined) {

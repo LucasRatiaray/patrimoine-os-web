@@ -51,6 +51,7 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
   const [address, setAddress] = useState('');
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<PropertyStatus>('libre');
+  const [listed, setListed] = useState(false);
   const [monthlyRent, setMonthlyRent] = useState('');
   const [charges, setCharges] = useState('');
   const [deposit, setDeposit] = useState('');
@@ -75,6 +76,7 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
         setAddress(property.address);
         setDescription(property.description);
         setStatus(property.status);
+        setListed(property.listed ?? false);
         setMonthlyRent(String(property.monthlyRent));
         setCharges(String(property.charges));
         setDeposit(String(property.deposit));
@@ -123,6 +125,7 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
         setAddress('');
         setDescription('');
         setStatus('libre');
+        setListed(false);
         setMonthlyRent('');
         setCharges('');
         setDeposit('');
@@ -270,6 +273,8 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
       address,
       description,
       status,
+      // Seul un bien libre peut être proposé aux candidats.
+      listed: status === 'libre' && listed,
       monthlyRent: parseFloat(monthlyRent),
       charges: parseFloat(charges),
       deposit: parseFloat(deposit),
@@ -567,6 +572,18 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
                   </label>
                 ))}
               </div>
+              {status === 'libre' && (
+                <label className="listing-toggle">
+                  <input
+                    type="checkbox"
+                    checked={listed}
+                    onChange={(e) => setListed(e.target.checked)}
+                  />
+                  <span>
+                    Publier l&apos;annonce : les candidats peuvent déposer un dossier pour ce bien
+                  </span>
+                </label>
+              )}
             </div>
           </div>
         </fieldset>
