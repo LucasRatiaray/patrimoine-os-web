@@ -1,18 +1,22 @@
 import { jsPDF } from 'jspdf';
 import type { RentPayment } from '../types/rent';
-import { MOCK_PROPERTIES } from '../mocks/tenantPortalDemoData';
 
-export function generateQuittancePDF(payment: RentPayment) {
+/** Bailleur imprimé sur les courriers (quittance, mise en demeure). */
+export interface Landlord {
+  name: string;
+  email: string;
+}
+
+export function generateQuittancePDF(payment: RentPayment, landlord: Landlord) {
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
     format: 'a4',
   });
 
-  // Load property details to get exact Rent / Charges breakdown
-  const property = MOCK_PROPERTIES.find((p) => p.id === payment.propertyId);
-  const charges = property ? property.charges : 0;
-  const rentHC = property ? property.monthlyRent : payment.amount;
+  // Ventilation fournie par l'API : la quittance distingue loyer et charges.
+  const charges = payment.charges ?? 0;
+  const rentHC = payment.amount - charges;
 
   // Set font
   doc.setFont('Helvetica', 'normal');
@@ -38,9 +42,8 @@ export function generateQuittancePDF(payment: RentPayment) {
   doc.setFont('Helvetica', 'bold');
   doc.text('PROPRIÉTAIRE / BAILLEUR :', 20, 55);
   doc.setFont('Helvetica', 'normal');
-  doc.text('Jean Dupont', 20, 62);
-  doc.text('owner@example.com', 20, 68);
-  doc.text('Paris, France', 20, 74);
+  doc.text(landlord.name, 20, 62);
+  doc.text(landlord.email, 20, 68);
 
   // LOCATAIRE (Right column)
   doc.setFont('Helvetica', 'bold');
@@ -98,7 +101,7 @@ export function generateQuittancePDF(payment: RentPayment) {
   let textY = 160;
   const maxWidth = 170;
 
-  const declarationText = `Je soussigné Jean Dupont, propriétaire du logement désigné ci-dessus, déclare avoir reçu de la part du locataire la somme mentionnée de ${payment.amount.toFixed(2)} € (dont ${charges.toFixed(2)} € de provisions pour charges) au titre du loyer et des charges pour la période du loyer de ${payment.period}.\n\nCette quittance annule tous reçus antérieurs et ne peut servir de titre de paiement que pour la période indiquée ci-dessus.`;
+  const declarationText = `Je soussigné(e) ${landlord.name}, propriétaire du logement désigné ci-dessus, déclare avoir reçu de la part du locataire la somme mentionnée de ${payment.amount.toFixed(2)} € (dont ${charges.toFixed(2)} € de provisions pour charges) au titre du loyer et des charges pour la période du loyer de ${payment.period}.\n\nCette quittance annule tous reçus antérieurs et ne peut servir de titre de paiement que pour la période indiquée ci-dessus.`;
 
   const splitText = doc.splitTextToSize(declarationText, maxWidth);
   doc.text(splitText, textX, textY);
@@ -106,7 +109,7 @@ export function generateQuittancePDF(payment: RentPayment) {
   // Signature area
   textY += 35;
   doc.text(
-    `Fait à Paris, le ${payment.paymentDate ? formatDateString(payment.paymentDate) : formatDateString(new Date().toISOString().split('T')[0])}`,
+    `Fait le ${payment.paymentDate ? formatDateString(payment.paymentDate) : formatDateString(new Date().toISOString().split('T')[0])}`,
     20,
     textY,
   );
@@ -130,7 +133,11 @@ function formatDateString(dateStr: string): string {
   return dateStr;
 }
 
-export function generateMiseEnDemeurePDF(payment: RentPayment, dateStr: string) {
+export function generateMiseEnDemeurePDF(
+  payment: RentPayment,
+  dateStr: string,
+  landlord: Landlord,
+) {
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -161,9 +168,8 @@ export function generateMiseEnDemeurePDF(payment: RentPayment, dateStr: string) 
   doc.setFont('Helvetica', 'bold');
   doc.text('EXPÉDITEUR (BAILLEUR) :', 20, 55);
   doc.setFont('Helvetica', 'normal');
-  doc.text('Jean Dupont', 20, 61);
-  doc.text('owner@example.com', 20, 67);
-  doc.text('Paris, France', 20, 73);
+  doc.text(landlord.name, 20, 61);
+  doc.text(landlord.email, 20, 67);
 
   // LOCATAIRE (Right column)
   doc.setFont('Helvetica', 'bold');
@@ -219,7 +225,7 @@ export function generateMiseEnDemeurePDF(payment: RentPayment, dateStr: string) 
 
   // Signature Block
   const textY = 220;
-  doc.text('Fait à Paris,', 20, textY);
+  doc.text(`Fait le ${formatDateString(dateStr)},`, 20, textY);
   doc.setFont('Helvetica', 'bold');
   doc.text('Signature du Bailleur :', 140, textY);
 

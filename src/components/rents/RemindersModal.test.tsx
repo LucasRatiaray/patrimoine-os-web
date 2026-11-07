@@ -132,6 +132,10 @@ describe('RemindersModal Component', () => {
     const downloadBtn = screen.getByRole('button', { name: /Lettre PDF/i });
     fireEvent.click(downloadBtn);
 
-    expect(generateMiseEnDemeurePDF).toHaveBeenCalledWith(mockPayment, '2026-06-15');
+    expect(generateMiseEnDemeurePDF).toHaveBeenCalledWith(
+      mockPayment,
+      '2026-06-15',
+      expect.objectContaining({ name: expect.any(String), email: expect.any(String) }),
+    );
   });
 });

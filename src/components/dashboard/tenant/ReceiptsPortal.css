@@ -292,3 +292,11 @@
   background-color: var(--color-info-bg);
   color: var(--color-info);
 }
+
+.receipts-error-banner {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}

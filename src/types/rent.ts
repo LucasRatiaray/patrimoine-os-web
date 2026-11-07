@@ -14,6 +14,8 @@ export interface RentPayment {
   propertyAddress: string;
   /** Loyer + charges */
   amount: number;
+  /** Part des charges incluse dans le montant (quittance) */
+  charges?: number;
   dueDate: string; // YYYY-MM-DD
   status: RentStatus;
   period: string; // ex. « Juin 2026 »

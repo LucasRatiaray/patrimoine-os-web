@@ -11,9 +11,66 @@ export const apiClient = axios.create({
   },
 });
 
+const AUTH_ROUTES = [
+  '/auth/login',
+  '/auth/refresh',
+  '/auth/signup',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/verify-email',
+  '/auth/resend-verification',
+  '/auth/magic-link',
+];
+
+const isAuthRoute = (url: string | undefined) => AUTH_ROUTES.some((route) => url?.includes(route));
+
+/** Un seul renouvellement à la fois : les requêtes concurrentes attendent le même. */
+let refreshInFlight: Promise<string> | null = null;
+
+/**
+ * Obtient un nouveau jeton d'accès à partir du refresh token (cookie httpOnly,
+ * ou valeur stockée pour les clients mobiles). Déconnecte en cas d'échec.
+ */
+export function refreshAccessToken(): Promise<string> {
+  refreshInFlight ??= (async () => {
+    const { refreshToken, logout, setAccessToken } = useAuthStore.getState();
+    try {
+      const response = await axios.post<{ accessToken: string; refreshToken?: string }>(
+        `${API_URL}/auth/refresh`,
+        { refreshToken: refreshToken || undefined },
+        { withCredentials: true },
+      );
+
+      const newAccessToken = response.data.accessToken;
+      setAccessToken(newAccessToken);
+      useAuthStore.setState({ refreshToken: response.data.refreshToken || refreshToken || null });
+      return newAccessToken;
+    } catch (refreshError) {
+      logout();
+      throw refreshError;
+    }
+  })().finally(() => {
+    refreshInFlight = null;
+  });
+
+  return refreshInFlight;
+}
+
 apiClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    const token = useAuthStore.getState().accessToken;
+  async (config: InternalAxiosRequestConfig) => {
+    let token = useAuthStore.getState().accessToken;
+
+    // Le jeton d'accès n'est gardé qu'en mémoire : après un rechargement de page,
+    // l'utilisateur est encore connecté mais sans jeton. On le renouvelle avant
+    // la requête plutôt que d'essuyer un 401 sur chaque appel.
+    if (!token && useAuthStore.getState().user && !isAuthRoute(config.url)) {
+      try {
+        token = await refreshAccessToken();
+      } catch {
+        // Session expirée : la requête part sans jeton et l'appelant gère le 401.
+      }
+    }
+
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -22,87 +79,24 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-let isRefreshing = false;
-let failedQueue: Array<{
-  resolve: (token: string) => void;
-  reject: (error: unknown) => void;
-}> = [];
-
-const processQueue = (error: unknown, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
-    if (token) {
-      prom.resolve(token);
-    } else {
-      prom.reject(error);
-    }
-  });
-  failedQueue = [];
-};
-
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
 
-    const isAuthRoute =
-      originalRequest?.url?.includes('/auth/login') ||
-      originalRequest?.url?.includes('/auth/refresh') ||
-      originalRequest?.url?.includes('/auth/signup') ||
-      originalRequest?.url?.includes('/auth/forgot-password') ||
-      originalRequest?.url?.includes('/auth/reset-password') ||
-      originalRequest?.url?.includes('/auth/verify-email') ||
-      originalRequest?.url?.includes('/auth/magic-link');
-
     if (
       error.response?.status === 401 &&
       originalRequest &&
       !originalRequest._retry &&
-      !isAuthRoute
+      !isAuthRoute(originalRequest.url)
     ) {
-      if (isRefreshing) {
-        return new Promise<string>((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            if (originalRequest.headers) {
-              originalRequest.headers.Authorization = `Bearer ${token}`;
-            }
-            return apiClient(originalRequest);
-          })
-          .catch((err) => Promise.reject(err));
-      }
-
       originalRequest._retry = true;
-      isRefreshing = true;
+      const newAccessToken = await refreshAccessToken();
 
-      const { refreshToken, logout, setAccessToken } = useAuthStore.getState();
-
-      try {
-        const response = await axios.post<{ accessToken: string; refreshToken?: string }>(
-          `${API_URL}/auth/refresh`,
-          { refreshToken: refreshToken || undefined },
-          { withCredentials: true },
-        );
-
-        const newAccessToken = response.data.accessToken;
-        const newRefreshToken = response.data.refreshToken || refreshToken || null;
-
-        setAccessToken(newAccessToken);
-        useAuthStore.setState({ refreshToken: newRefreshToken });
-
-        processQueue(null, newAccessToken);
-        isRefreshing = false;
-
-        if (originalRequest.headers) {
-          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-        }
-        return apiClient(originalRequest);
-      } catch (refreshError) {
-        processQueue(refreshError, null);
-        isRefreshing = false;
-        logout();
-        return Promise.reject(refreshError);
+      if (originalRequest.headers) {
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
       }
+      return apiClient(originalRequest);
     }
 
     return Promise.reject(error);
