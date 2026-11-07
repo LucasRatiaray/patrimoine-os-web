@@ -1,12 +1,30 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import CandidatePortal from './CandidatePortal';
-import { resetMockApplications } from '../../../services/candidateService';
+import {
+  fetchApplications,
+  fetchListings,
+  submitApplication,
+  updateApplicationStatus,
+} from '../../../services/candidateService';
 import type { User } from '../../../types/api';
+import type { CandidateApplication, Listing } from '../../../types/candidate';
+
+vi.mock('../../../services/candidateService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../services/candidateService')>();
+  return {
+    ...actual,
+    fetchApplications: vi.fn(),
+    fetchListings: vi.fn(),
+    submitApplication: vi.fn(),
+    updateApplicationStatus: vi.fn(),
+    downloadApplicationDocument: vi.fn(),
+  };
+});
 
 const mockTenantUser: User = {
-  id: 'tenant-3',
+  id: 'user-3',
   email: 'marc.lefebvre@email.com',
   firstName: 'Marc',
   lastName: 'Lefebvre',
@@ -18,21 +36,59 @@ const mockTenantUser: User = {
 };
 
 const mockOwnerUser: User = {
+  ...mockTenantUser,
   id: 'user-2',
   email: 'owner@example.com',
   firstName: 'Jean',
   lastName: 'Dupont',
   role: 'OWNER',
-  status: 'ACTIVE',
-  isEmailVerified: true,
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
+};
+
+const listing: Listing = {
+  id: 'prop-1',
+  name: 'Appartement T3 centre-ville',
+  address: '24 Rue de la République, 69002 Lyon',
+  monthlyRent: 1000,
+  charges: 100,
+  deposit: 1000,
+  dpe: 'C',
+  description: '',
+  photos: [],
+  ownerFirstName: 'Jean',
+};
+
+const application: CandidateApplication = {
+  id: 'cand-1',
+  propertyId: 'prop-1',
+  propertyName: 'Appartement T3 centre-ville',
+  propertyAddress: listing.address,
+  propertyRent: 1000,
+  propertyCharges: 100,
+  applicantName: 'Marc Lefebvre',
+  applicantEmail: 'marc.lefebvre@email.com',
+  occupation: 'Ingénieur Logiciel',
+  monthlyIncome: 3500,
+  status: 'pending',
+  submittedAt: '2026-06-20T10:00:00Z',
+  documentsPurged: false,
+  documents: [
+    {
+      id: 'doc-1',
+      category: 'identity',
+      name: 'CNI_MarcLefebvre.pdf',
+      mimeType: 'application/pdf',
+      size: 1_400_000,
+      uploadedAt: '2026-06-20T09:45:00Z',
+      url: '/applications/cand-1/documents/doc-1',
+    },
+  ],
 };
 
 describe('CandidatePortal Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    resetMockApplications();
+    vi.mocked(fetchListings).mockResolvedValue([listing]);
+    vi.mocked(fetchApplications).mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -42,86 +98,83 @@ describe('CandidatePortal Component', () => {
   it('renders candidate form and alerts error on empty submit', async () => {
     render(<CandidatePortal user={mockTenantUser} />);
 
-    // Renders section title
     expect(await screen.findByText('Soumettre un dossier de location')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: /Envoyer ma candidature/i }));
 
-    // Find submit button
-    const submitBtn = screen.getByRole('button', { name: /Envoyer ma candidature/i });
-    expect(submitBtn).toBeDefined();
-
-    // Trigger submit on empty form
-    fireEvent.click(submitBtn);
-
-    // Should display validation error
     expect(await screen.findByText(/Veuillez sélectionner un bien immobilier/i)).toBeDefined();
+    expect(submitApplication).not.toHaveBeenCalled();
   });
 
-  it('allows candidate to fill form, upload required files and submit', async () => {
-    const { container } = render(<CandidatePortal user={mockTenantUser} />);
+  it('submits the application with the required documents', async () => {
+    vi.mocked(submitApplication).mockResolvedValue(application);
+    render(<CandidatePortal user={mockTenantUser} />);
 
-    // Wait for available properties select to render
-    await screen.findByText('Soumettre un dossier de location');
-    const select = container.querySelector('#property-select') as HTMLSelectElement;
-    expect(select).toBeDefined();
+    fireEvent.change(await screen.findByLabelText(/Bien immobilier convoité/i), {
+      target: { value: 'prop-1' },
+    });
+    fireEvent.change(screen.getByLabelText(/Situation \*/i), {
+      target: { value: 'Chef de projet' },
+    });
+    fireEvent.change(screen.getByLabelText(/Revenus nets mensuels/i), {
+      target: { value: '3200' },
+    });
 
-    // Select first property option
-    fireEvent.change(select, { target: { value: 'prop-1' } });
-
-    // Fill occupation and income
-    const occupationInput = screen.getByPlaceholderText(/Ex: CDI Ingénieur/i) as HTMLInputElement;
-    const incomeInput = screen.getByPlaceholderText(/Ex: 2500/i) as HTMLInputElement;
-
-    fireEvent.change(occupationInput, { target: { value: 'Chef de projet' } });
-    fireEvent.change(incomeInput, { target: { value: '3200' } });
-
-    // Simulate file uploads (Identity & Residence)
-    // We target file inputs by selecting all hidden inputs
-    const fileInputs = container.querySelectorAll('.file-hidden-input');
-    expect(fileInputs.length).toBe(4);
-
-    const fakeIdentityFile = new File(['hello'], 'id_card.png', { type: 'image/png' });
-    const fakeResidenceFile = new File(['world'], 'utility_bill.pdf', { type: 'application/pdf' });
-
-    // Dispatch files change
-    fireEvent.change(fileInputs[0], { target: { files: [fakeIdentityFile] } });
-    fireEvent.change(fileInputs[1], { target: { files: [fakeResidenceFile] } });
-
-    // Wait for files display in UI
+    const identity = new File(['id'], 'id_card.png', { type: 'image/png' });
+    const residence = new File(['bill'], 'utility_bill.pdf', { type: 'application/pdf' });
+    fireEvent.change(screen.getByLabelText("Pièce d'identité"), { target: { files: [identity] } });
+    fireEvent.change(screen.getByLabelText('Justificatif de domicile'), {
+      target: { files: [residence] },
+    });
     expect(await screen.findByText('id_card.png')).toBeDefined();
-    expect(await screen.findByText('utility_bill.pdf')).toBeDefined();
 
-    // Submit form
-    const submitBtn = screen.getByRole('button', { name: /Envoyer ma candidature/i });
-    fireEvent.click(submitBtn);
+    fireEvent.click(screen.getByRole('button', { name: /Envoyer ma candidature/i }));
 
-    // Verify success banner is shown
-    expect(await screen.findByText(/Votre dossier a été soumis avec succès/i)).toBeDefined();
+    expect(await screen.findByText(/Votre dossier a été transmis/i)).toBeDefined();
+    expect(submitApplication).toHaveBeenCalledWith(
+      { propertyId: 'prop-1', occupation: 'Chef de projet', monthlyIncome: 3200 },
+      { identity, residence },
+    );
+  });
+
+  it('refuses a document that is neither an image nor a PDF', async () => {
+    render(<CandidatePortal user={mockTenantUser} />);
+
+    fireEvent.change(await screen.findByLabelText("Pièce d'identité"), {
+      target: { files: [new File(['x'], 'notes.txt', { type: 'text/plain' })] },
+    });
+
+    expect((await screen.findByRole('alert')).textContent).toMatch(/notes\.txt/);
+    expect(screen.queryByText('notes.txt')).toBeNull();
+  });
+
+  it('lets the candidate withdraw a pending application', async () => {
+    vi.mocked(fetchApplications).mockResolvedValue([application]);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<CandidatePortal user={mockTenantUser} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Retirer mon dossier/i }));
+
+    await waitFor(() => {
+      expect(updateApplicationStatus).toHaveBeenCalledWith('cand-1', 'withdrawn');
+    });
   });
 
   it('renders landlord dashboard list and supports status approvals', async () => {
+    vi.mocked(fetchApplications).mockResolvedValue([application]);
     render(<CandidatePortal user={mockOwnerUser} />);
 
-    // Wait for landlord list view
     expect(await screen.findByText('Gestion des candidatures')).toBeDefined();
+    expect(screen.getByText('>= 3x Loyer')).toBeDefined();
 
-    // Verify default mock item (Marc Lefebvre) is present
-    expect(screen.getByText('Marc Lefebvre')).toBeDefined();
-
-    // Click on Marc Lefebvre to show detail drawer
-    const card = screen.getByText('Marc Lefebvre').closest('.candidate-app-card');
-    expect(card).toBeDefined();
-    fireEvent.click(card!);
-
-    // Detail drawer shows documents and actions
+    fireEvent.click(screen.getByRole('button', { name: /Marc Lefebvre/ }));
     expect(await screen.findByText('Détails de la candidature')).toBeDefined();
     expect(screen.getByText(/CNI_MarcLefebvre.pdf/i)).toBeDefined();
 
-    // Click on "Accepter le dossier"
-    const acceptBtn = screen.getByRole('button', { name: /Accepter le dossier/i });
-    expect(acceptBtn).toBeDefined();
-    fireEvent.click(acceptBtn);
+    vi.mocked(updateApplicationStatus).mockResolvedValue({ ...application, status: 'accepted' });
+    vi.mocked(fetchApplications).mockResolvedValue([{ ...application, status: 'accepted' }]);
+    fireEvent.click(screen.getByRole('button', { name: /Accepter le dossier/i }));
 
-    // Verification that status label updates
     expect(await screen.findByText(/Dossier traité : candidature acceptée/i)).toBeDefined();
+    expect(updateApplicationStatus).toHaveBeenCalledWith('cand-1', 'accepted');
   });
 });

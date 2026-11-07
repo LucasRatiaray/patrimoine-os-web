@@ -1,109 +1,91 @@
-import type { CandidateApplication, CandidateStatus } from '../types/candidate';
+import { apiClient } from './apiClient';
+import { ATTACHMENT_LIMITS, fetchAttachmentBlob } from './incidentService';
+import type {
+  CandidateApplication,
+  CandidateDocument,
+  CandidateDocumentCategory,
+  Listing,
+} from '../types/candidate';
 
-const DEFAULT_APPLICATIONS: CandidateApplication[] = [
-  {
-    id: 'cand-1',
-    tenantId: 'tenant-3', // Marc Lefebvre
-    tenantName: 'Marc Lefebvre',
-    tenantEmail: 'marc.lefebvre@email.com',
-    propertyId: 'prop-1',
-    propertyName: 'Appartement T3 centre-ville',
-    monthlyIncome: 3500,
-    occupation: 'Ingénieur Logiciel',
-    status: 'pending',
-    submittedAt: '2026-06-20T10:00:00Z',
-    comment: 'Dossier complet. Je suis très intéressé par cet appartement proche de mon travail.',
-    documents: [
-      {
-        id: 'doc-cand-1-1',
-        category: 'identity',
-        name: 'CNI_MarcLefebvre.pdf',
-        size: '1.4 MB',
-        uploadedAt: '2026-06-20T09:45:00Z',
-      },
-      {
-        id: 'doc-cand-1-2',
-        category: 'residence',
-        name: 'Facture_EDF_MarcLefebvre.pdf',
-        size: '850 KB',
-        uploadedAt: '2026-06-20T09:47:00Z',
-      },
-      {
-        id: 'doc-cand-1-3',
-        category: 'professional',
-        name: 'Contrat_Travail_MarcLefebvre.pdf',
-        size: '2.1 MB',
-        uploadedAt: '2026-06-20T09:50:00Z',
-      },
-      {
-        id: 'doc-cand-1-4',
-        category: 'tax',
-        name: 'Avis_Imposition_2025.pdf',
-        size: '1.8 MB',
-        uploadedAt: '2026-06-20T09:55:00Z',
-      },
-    ],
-  },
+export const DOCUMENT_CATEGORIES: readonly CandidateDocumentCategory[] = [
+  'identity',
+  'residence',
+  'professional',
+  'tax',
 ];
 
-const LOCAL_STORAGE_KEY = 'patrimoineos_candidate_applications';
+export const REQUIRED_DOCUMENTS: readonly CandidateDocumentCategory[] = ['identity', 'residence'];
 
-const loadApplicationsFromStorage = (): CandidateApplication[] => {
-  if (typeof window !== 'undefined' && window.localStorage) {
-    const stored = window.localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (stored) {
-      try {
-        return JSON.parse(stored);
-      } catch (e) {
-        console.error('Failed to parse candidate applications', e);
-      }
-    }
-  }
-  return JSON.parse(JSON.stringify(DEFAULT_APPLICATIONS));
-};
-
-export const MOCK_APPLICATIONS: CandidateApplication[] = loadApplicationsFromStorage();
-
-export const saveApplications = () => {
-  if (typeof window !== 'undefined' && window.localStorage) {
-    window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(MOCK_APPLICATIONS));
-  }
-};
-
-export function resetMockApplications() {
-  MOCK_APPLICATIONS.length = 0;
-  MOCK_APPLICATIONS.push(...JSON.parse(JSON.stringify(DEFAULT_APPLICATIONS)));
-  if (typeof window !== 'undefined' && window.localStorage) {
-    window.localStorage.removeItem(LOCAL_STORAGE_KEY);
-  }
+export interface SubmitApplicationInput {
+  propertyId: string;
+  occupation: string;
+  monthlyIncome: number;
+  comment?: string;
 }
 
-export function fetchApplications(): Promise<CandidateApplication[]> {
-  return Promise.resolve([...MOCK_APPLICATIONS]);
+/** Candidat : annonces ouvertes (biens libres publiés). */
+export async function fetchListings(): Promise<Listing[]> {
+  const response = await apiClient.get<Listing[]>('/listings');
+  return response.data;
 }
 
-export function submitApplication(
-  appData: Omit<CandidateApplication, 'id' | 'status' | 'submittedAt'>,
+/** Propriétaire : dossiers reçus sur ses biens ; candidat : ses dossiers. */
+export async function fetchApplications(): Promise<CandidateApplication[]> {
+  const response = await apiClient.get<CandidateApplication[]>('/applications');
+  return response.data;
+}
+
+/** Dépose le dossier et ses justificatifs en une seule requête. */
+export async function submitApplication(
+  input: SubmitApplicationInput,
+  documents: Partial<Record<CandidateDocumentCategory, File>>,
 ): Promise<CandidateApplication> {
-  const newApp: CandidateApplication = {
-    ...appData,
-    id: `cand-${Date.now()}`,
-    status: 'pending',
-    submittedAt: new Date().toISOString(),
-  };
-  MOCK_APPLICATIONS.push(newApp);
-  saveApplications();
-  return Promise.resolve(newApp);
+  const form = new FormData();
+  form.append('propertyId', input.propertyId);
+  form.append('occupation', input.occupation);
+  form.append('monthlyIncome', String(input.monthlyIncome));
+  if (input.comment) form.append('comment', input.comment);
+  for (const category of DOCUMENT_CATEGORIES) {
+    const file = documents[category];
+    if (file) form.append(category, file);
+  }
+
+  const response = await apiClient.post<CandidateApplication>('/applications', form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data;
 }
 
-export function updateApplicationStatus(
+/** Propriétaire : accepte ou refuse ; candidat : retire son dossier. */
+export async function updateApplicationStatus(
   applicationId: string,
-  status: CandidateStatus,
-): Promise<CandidateApplication | null> {
-  const app = MOCK_APPLICATIONS.find((a) => a.id === applicationId);
-  if (!app) return Promise.resolve(null);
+  status: 'accepted' | 'rejected' | 'withdrawn',
+): Promise<CandidateApplication> {
+  const response = await apiClient.put<CandidateApplication>(
+    `/applications/${applicationId}/status`,
+    { status },
+  );
+  return response.data;
+}
 
-  app.status = status;
-  saveApplications();
-  return Promise.resolve({ ...app });
+/** Télécharge un justificatif (le jeton est requis : pas de lien direct). */
+export async function downloadApplicationDocument(document: CandidateDocument): Promise<void> {
+  const blob = await fetchAttachmentBlob(document.url);
+  const objectUrl = URL.createObjectURL(blob);
+  const link = window.document.createElement('a');
+  link.href = objectUrl;
+  link.download = document.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 10_000);
+}
+
+/** Message d'erreur si le justificatif n'est pas accepté par l'API, sinon `null`. */
+export function validateDocument(file: File): string | null {
+  if (!ATTACHMENT_LIMITS.accept.split(',').includes(file.type)) {
+    return `« ${file.name} » n'est ni une image (JPEG, PNG, WebP) ni un PDF.`;
+  }
+  if (file.size > ATTACHMENT_LIMITS.maxBytes) {
+    return `« ${file.name} » dépasse 5 Mo.`;
+  }
+  return null;
 }

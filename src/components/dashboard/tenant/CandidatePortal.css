@@ -890,3 +890,52 @@
   border-radius: var(--radius-md);
   display: block;
 }
+
+/* Cartes de dossiers rendues comme des boutons (accessibles au clavier) */
+.candidate-app-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.candidate-app-card:focus-visible,
+.status-filter-btn:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.doc-download-error {
+  color: var(--color-danger, #dc2626);
+  font-size: var(--font-size-xxs);
+}
+
+.tracking-card-note {
+  margin: var(--spacing-sm) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.btn-withdraw-application {
+  margin-top: var(--spacing-sm);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-xs) var(--spacing-md);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.btn-withdraw-application:hover:not(:disabled) {
+  border-color: var(--color-danger, #dc2626);
+  color: var(--color-danger, #dc2626);
+}
+
+.btn-submit-candidate-form:disabled,
+.btn-action-accept:disabled,
+.btn-action-reject:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
