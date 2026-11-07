@@ -11,9 +11,12 @@ import {
   fetchIncidents,
   createIncident,
   updateIncidentStatus,
+  uploadIncidentAttachments,
+  ATTACHMENT_LIMITS,
 } from '../../../services/incidentService';
 import { fetchPortalOverview } from '../../../services/tenantPortalService';
 import { getApiErrorMessage } from '../../../services/apiError';
+import { AttachmentGallery, AttachmentPicker } from './IncidentAttachments';
 import './IncidentPortal.css';
 
 interface IncidentPortalProps {
@@ -31,6 +34,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
   const [urgency, setUrgency] = useState<IncidentUrgency>('moyenne');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [reportFiles, setReportFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -50,6 +54,11 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
   const [statusComment, setStatusComment] = useState('');
   const [newStatus, setNewStatus] = useState<IncidentStatus>('en_cours');
   const [updateError, setUpdateError] = useState('');
+
+  // Pièces jointes ajoutées après coup (incident ouvert)
+  const [extraFiles, setExtraFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   const loadIncidents = useCallback(async () => {
     try {
@@ -86,18 +95,33 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
     setSubmitting(true);
     setErrorMsg('');
     try {
-      await createIncident({
+      const incident = await createIncident({
         leaseId,
         title: title.trim(),
         category,
         urgency,
         description: description.trim(),
       });
+
+      // L'incident existe même si l'envoi des fichiers échoue : on le signale sans bloquer.
+      let attachmentWarning = '';
+      if (reportFiles.length > 0) {
+        try {
+          await uploadIncidentAttachments(incident.id, reportFiles);
+        } catch (err) {
+          attachmentWarning = ` Les pièces jointes n'ont pas été envoyées (${getApiErrorMessage(
+            err,
+            'erreur inconnue',
+          )}) : vous pouvez les ajouter depuis le suivi.`;
+        }
+      }
+
       setSuccessMsg(
-        'Votre incident a bien été enregistré. Votre bailleur le retrouve dans son espace.',
+        `Votre incident a bien été enregistré. Votre bailleur a été prévenu par e-mail.${attachmentWarning}`,
       );
       setTitle('');
       setDescription('');
+      setReportFiles([]);
       setCategory('plomberie');
       setUrgency('moyenne');
       await loadIncidents();
@@ -124,6 +148,23 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
       await loadIncidents();
     } catch (err) {
       setUpdateError(getApiErrorMessage(err, 'Impossible de mettre à jour cet incident.'));
+    }
+  };
+
+  const handleUploadAttachments = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedIncidentId || extraFiles.length === 0) return;
+
+    setUploading(true);
+    setUploadError('');
+    try {
+      await uploadIncidentAttachments(selectedIncidentId, extraFiles);
+      setExtraFiles([]);
+      await loadIncidents();
+    } catch (err) {
+      setUploadError(getApiErrorMessage(err, "Impossible d'envoyer les pièces jointes."));
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -355,6 +396,13 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                 />
               </div>
 
+              <AttachmentPicker
+                id="incident-files"
+                files={reportFiles}
+                onChange={setReportFiles}
+                disabled={submitting}
+              />
+
               {/* Form actions */}
               <div className="incident-form-actions">
                 <button type="submit" disabled={submitting} className="incident-submit-btn">
@@ -436,6 +484,8 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                       setSelectedIncidentId(inc.id);
                       setNewStatus(inc.status === 'nouveau' ? 'en_cours' : inc.status);
                       setUpdateError('');
+                      setExtraFiles([]);
+                      setUploadError('');
                     }}
                   >
                     <div className="card-item-header">
@@ -485,26 +535,47 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                   <p className="details-description">{selectedIncident.description}</p>
                 </div>
 
-                {/* Attachments preview */}
-                {selectedIncident.attachments.length > 0 && (
-                  <div className="details-section">
-                    <h4 className="section-title">Photos de l'incident</h4>
-                    <div className="details-attachments-row">
-                      {selectedIncident.attachments.map((att) => (
-                        <a
-                          key={att.id}
-                          href={att.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="details-attachment-thumb"
-                        >
-                          <img src={att.url} alt={att.name} />
-                          <span className="thumb-size">{att.size}</span>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                {/* Pièces jointes */}
+                <div className="details-section">
+                  <h4 className="section-title">
+                    Photos et documents ({selectedIncident.attachments.length})
+                  </h4>
+                  {selectedIncident.attachments.length > 0 ? (
+                    <AttachmentGallery attachments={selectedIncident.attachments} />
+                  ) : (
+                    <p className="details-description">Aucune pièce jointe.</p>
+                  )}
+
+                  {selectedIncident.status !== 'résolu' &&
+                    selectedIncident.status !== 'annulé' &&
+                    selectedIncident.attachments.length < ATTACHMENT_LIMITS.perIncident && (
+                      <form onSubmit={handleUploadAttachments} className="attachment-upload-form">
+                        <AttachmentPicker
+                          id="incident-extra-files"
+                          files={extraFiles}
+                          onChange={setExtraFiles}
+                          alreadyAttached={selectedIncident.attachments.length}
+                          disabled={uploading}
+                        />
+                        {uploadError && (
+                          <div className="incident-error-banner" role="alert">
+                            {uploadError}
+                          </div>
+                        )}
+                        {extraFiles.length > 0 && (
+                          <button
+                            type="submit"
+                            className="attachment-upload-btn"
+                            disabled={uploading}
+                          >
+                            {uploading
+                              ? 'Envoi en cours...'
+                              : `Envoyer ${extraFiles.length} fichier(s)`}
+                          </button>
+                        )}
+                      </form>
+                    )}
+                </div>
 
                 {/* Interventions stepper timeline updates */}
                 <div className="details-section">
