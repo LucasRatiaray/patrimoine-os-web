@@ -13,7 +13,9 @@ describe('LegalPages Component', () => {
     render(<LegalPages onBack={handleBack} />);
 
     expect(screen.getByText(/Informations Légales & Conformité RGPD/i)).toBeDefined();
-    expect(screen.getByRole('heading', { name: /Conditions Générales d’Utilisation \(CGU\)/i })).toBeDefined();
+    expect(
+      screen.getByRole('heading', { name: /Conditions Générales d’Utilisation \(CGU\)/i }),
+    ).toBeDefined();
     expect(screen.getByText(/Article 1\. Objet et champ d’application/i)).toBeDefined();
 
     const backBtn = screen.getByRole('button', { name: /Retour à l’application/i });

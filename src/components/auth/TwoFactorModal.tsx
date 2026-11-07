@@ -99,9 +99,7 @@ export default function TwoFactorModal({
       }, 1500);
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string } } };
-      setError(
-        axiosErr.response?.data?.message || 'Code d’authentification incorrect.',
-      );
+      setError(axiosErr.response?.data?.message || 'Code d’authentification incorrect.');
     } finally {
       setIsSubmitting(false);
     }
@@ -248,7 +246,11 @@ export default function TwoFactorModal({
                 <Button
                   type="submit"
                   variant="outline"
-                  style={{ flex: 1, borderColor: 'var(--color-danger)', color: 'var(--color-danger)' }}
+                  style={{
+                    flex: 1,
+                    borderColor: 'var(--color-danger)',
+                    color: 'var(--color-danger)',
+                  }}
                   disabled={isSubmitting || code.length !== 6}
                 >
                   {isSubmitting ? 'Désactivation...' : 'Désactiver la 2FA'}

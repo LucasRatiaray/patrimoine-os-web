@@ -82,9 +82,7 @@ describe('ResetPasswordPage Component', () => {
     const submitBtn = screen.getByRole('button', { name: /Enregistrer le nouveau mot de passe/i });
     fireEvent.click(submitBtn);
 
-    expect(
-      screen.getByText(/Le mot de passe doit contenir au moins 12 caractères/i),
-    ).toBeDefined();
+    expect(screen.getByText(/Le mot de passe doit contenir au moins 12 caractères/i)).toBeDefined();
     expect(screen.getByText(/Les mots de passe ne correspondent pas/i)).toBeDefined();
   });
 

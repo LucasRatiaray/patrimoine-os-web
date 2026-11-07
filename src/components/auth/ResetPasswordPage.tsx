@@ -69,8 +69,7 @@ export default function ResetPasswordPage({
     e.preventDefault();
     if (!token) {
       setErrors({
-        general:
-          'Jeton de réinitialisation manquant ou invalide. Veuillez refaire une demande.',
+        general: 'Jeton de réinitialisation manquant ou invalide. Veuillez refaire une demande.',
       });
       return;
     }
@@ -91,8 +90,7 @@ export default function ResetPasswordPage({
         setErrors({ general: axiosError.response.data.message });
       } else {
         setErrors({
-          general:
-            'Le lien est invalide ou a expiré. Veuillez demander un nouveau lien.',
+          general: 'Le lien est invalide ou a expiré. Veuillez demander un nouveau lien.',
         });
       }
     } finally {
@@ -142,7 +140,8 @@ export default function ResetPasswordPage({
             <div style={{ fontSize: '48px', marginBottom: 'var(--spacing-md)' }}>🎉</div>
             <h1 className="login-title">Mot de passe mis à jour !</h1>
             <p className="login-subtitle">
-              Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter à votre compte.
+              Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter à
+              votre compte.
             </p>
             <Button
               type="button"

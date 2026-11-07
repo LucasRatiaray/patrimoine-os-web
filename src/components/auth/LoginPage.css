@@ -186,7 +186,8 @@
 }
 
 @keyframes pulse-magic {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
   }
   50% {
@@ -207,4 +208,3 @@
   color: var(--color-text-secondary);
   line-height: 1.5;
 }
-

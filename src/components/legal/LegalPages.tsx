@@ -99,8 +99,12 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
               style={{
                 background: 'none',
                 border: 'none',
-                borderBottom: isActive ? '2px solid var(--color-brand, #3b82f6)' : '2px solid transparent',
-                color: isActive ? 'var(--color-brand, #3b82f6)' : 'var(--color-text-secondary, #64748b)',
+                borderBottom: isActive
+                  ? '2px solid var(--color-brand, #3b82f6)'
+                  : '2px solid transparent',
+                color: isActive
+                  ? 'var(--color-brand, #3b82f6)'
+                  : 'var(--color-text-secondary, #64748b)',
                 fontWeight: isActive ? 700 : 500,
                 fontSize: 'var(--font-size-sm, 14px)',
                 padding: '10px 16px',
@@ -131,34 +135,54 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
                 Article 1. Objet et champ d’application
               </h3>
               <p>
-                Les présentes Conditions Générales d’Utilisation régissent l’accès et l’utilisation de la plateforme <strong>PatrimoineOS</strong>, éditée dans le cadre du projet annuel de gestion locative et immobilière. Toute connexion et inscription implique l’acceptation sans réserve des présentes CGU.
+                Les présentes Conditions Générales d’Utilisation régissent l’accès et l’utilisation
+                de la plateforme <strong>PatrimoineOS</strong>, éditée dans le cadre du projet
+                annuel de gestion locative et immobilière. Toute connexion et inscription implique
+                l’acceptation sans réserve des présentes CGU.
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
                 Article 2. Inscription et sécurité des accès
               </h3>
               <p>
-                L’accès aux services de gestion locative, transmission de quittances et signatures électroniques nécessite la création d’un compte utilisateur. Conformément aux recommandations de la CNIL :
+                L’accès aux services de gestion locative, transmission de quittances et signatures
+                électroniques nécessite la création d’un compte utilisateur. Conformément aux
+                recommandations de la CNIL :
               </p>
               <ul>
-                <li>Le mot de passe doit comporter un minimum de 12 caractères intégrant majuscules, minuscules, chiffres et caractères spéciaux.</li>
-                <li>Le mot de passe expire automatiquement tous les 60 jours et doit être renouvelé.</li>
-                <li>Le compte fait l’objet d’un verrouillage temporaire en cas de tentatives d’authentification infructueuses répétées.</li>
-                <li>L’utilisateur peut activer une double authentification (TOTP 2FA) par application d’authentification pour renforcer ses accès.</li>
+                <li>
+                  Le mot de passe doit comporter un minimum de 12 caractères intégrant majuscules,
+                  minuscules, chiffres et caractères spéciaux.
+                </li>
+                <li>
+                  Le mot de passe expire automatiquement tous les 60 jours et doit être renouvelé.
+                </li>
+                <li>
+                  Le compte fait l’objet d’un verrouillage temporaire en cas de tentatives
+                  d’authentification infructueuses répétées.
+                </li>
+                <li>
+                  L’utilisateur peut activer une double authentification (TOTP 2FA) par application
+                  d’authentification pour renforcer ses accès.
+                </li>
               </ul>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
                 Article 3. Responsabilité de l’utilisateur
               </h3>
               <p>
-                L’utilisateur est seul responsable de la confidentialité de ses identifiants. Toute action réalisée depuis son compte est présumée avoir été effectuée par lui. En cas de perte, vol ou utilisation non autorisée, l’utilisateur doit réinitialiser son mot de passe sans délai.
+                L’utilisateur est seul responsable de la confidentialité de ses identifiants. Toute
+                action réalisée depuis son compte est présumée avoir été effectuée par lui. En cas
+                de perte, vol ou utilisation non autorisée, l’utilisateur doit réinitialiser son mot
+                de passe sans délai.
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
                 Article 4. Disponibilité du service
               </h3>
               <p>
-                PatrimoineOS s’efforce de maintenir la plateforme disponible 24h/24 et 7j/7, sous réserve des opérations de maintenance programmées et de force majeure.
+                PatrimoineOS s’efforce de maintenir la plateforme disponible 24h/24 et 7j/7, sous
+                réserve des opérations de maintenance programmées et de force majeure.
               </p>
             </article>
           )}
@@ -176,11 +200,18 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
                 Article 1. Services proposés
               </h3>
               <p>
-                PatrimoineOS propose des formules de services numériques dédiées aux propriétaires et gestionnaires de biens immobiliers :
+                PatrimoineOS propose des formules de services numériques dédiées aux propriétaires
+                et gestionnaires de biens immobiliers :
               </p>
               <ul>
-                <li>Gestion automatisée des loyers et génération instantanée de quittances certifiées PDF.</li>
-                <li>Signature électronique de baux et états des lieux (intégrations DocuSign / Yousign).</li>
+                <li>
+                  Gestion automatisée des loyers et génération instantanée de quittances certifiées
+                  PDF.
+                </li>
+                <li>
+                  Signature électronique de baux et états des lieux (intégrations DocuSign /
+                  Yousign).
+                </li>
                 <li>Module de messagerie instantanée sécurisée propriétaire - locataire.</li>
                 <li>Outils d’alertes automatisées par SMS et email (Twilio / Mailpit).</li>
               </ul>
@@ -189,21 +220,27 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
                 Article 2. Tarification et modalités de paiement
               </h3>
               <p>
-                Les tarifs des abonnements sont indiqués en euros toutes taxes comprises (TTC). Le règlement s’effectue par prélèvement bancaire SEPA ou carte bancaire sécurisée. Les factures sont mises à disposition dans l’espace gestionnaire.
+                Les tarifs des abonnements sont indiqués en euros toutes taxes comprises (TTC). Le
+                règlement s’effectue par prélèvement bancaire SEPA ou carte bancaire sécurisée. Les
+                factures sont mises à disposition dans l’espace gestionnaire.
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
                 Article 3. Droit de rétractation
               </h3>
               <p>
-                Conformément à l’article L. 221-18 du Code de la consommation, le client consommateur dispose d’un délai de quatorze (14) jours francs à compter de la souscription pour exercer son droit de rétractation sans avoir à motiver sa décision.
+                Conformément à l’article L. 221-18 du Code de la consommation, le client
+                consommateur dispose d’un délai de quatorze (14) jours francs à compter de la
+                souscription pour exercer son droit de rétractation sans avoir à motiver sa
+                décision.
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
                 Article 4. Résiliation
               </h3>
               <p>
-                Les abonnements sans engagement peuvent être résiliés à tout moment directement depuis l’espace utilisateur avec effet au terme de la période mensuelle en cours.
+                Les abonnements sans engagement peuvent être résiliés à tout moment directement
+                depuis l’espace utilisateur avec effet au terme de la période mensuelle en cours.
               </p>
             </article>
           )}
@@ -214,24 +251,41 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
                 Politique de Confidentialité & Protection des Données (RGPD)
               </h2>
               <p style={{ color: 'var(--color-text-muted, #64748b)', fontSize: '13px' }}>
-                Conformité Règlement Général sur la Protection des Données (UE 2016/679) & Loi Informatique et Libertés
+                Conformité Règlement Général sur la Protection des Données (UE 2016/679) & Loi
+                Informatique et Libertés
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '24px' }}>
                 1. Responsable de Traitement et Délégué à la Protection des Données (DPO)
               </h3>
               <p>
-                Le responsable du traitement des données est l’équipe de développement du projet PatrimoineOS. Pour toute question relative à vos données personnelles, vous pouvez contacter notre Délégué à la Protection des Données (DPO) à l’adresse : <strong>dpo@patrimoine-os.fr</strong>.
+                Le responsable du traitement des données est l’équipe de développement du projet
+                PatrimoineOS. Pour toute question relative à vos données personnelles, vous pouvez
+                contacter notre Délégué à la Protection des Données (DPO) à l’adresse :{' '}
+                <strong>dpo@patrimoine-os.fr</strong>.
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
                 2. Données personnelles collectées
               </h3>
-              <p>Dans le cadre de l’exécution du service, nous collectons les données strictement nécessaires :</p>
+              <p>
+                Dans le cadre de l’exécution du service, nous collectons les données strictement
+                nécessaires :
+              </p>
               <ul>
-                <li><strong>Identité et contact :</strong> Nom, prénom, adresse e-mail, numéro de téléphone, rôle (Propriétaire / Locataire).</li>
-                <li><strong>Sécurité des comptes :</strong> Empreinte chiffrée (hash) du mot de passe (Argon2id/bcrypt), secret TOTP pour la 2FA (chiffré), horodatages des connexions et adresse IP d’accès.</li>
-                <li><strong>Données locatives :</strong> Adresses des biens, baux, montants des loyers, quittances et historiques de paiement.</li>
+                <li>
+                  <strong>Identité et contact :</strong> Nom, prénom, adresse e-mail, numéro de
+                  téléphone, rôle (Propriétaire / Locataire).
+                </li>
+                <li>
+                  <strong>Sécurité des comptes :</strong> Empreinte chiffrée (hash) du mot de passe
+                  (Argon2id/bcrypt), secret TOTP pour la 2FA (chiffré), horodatages des connexions
+                  et adresse IP d’accès.
+                </li>
+                <li>
+                  <strong>Données locatives :</strong> Adresses des biens, baux, montants des
+                  loyers, quittances et historiques de paiement.
+                </li>
               </ul>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
@@ -239,17 +293,34 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
               </h3>
               <p>Vous disposez des droits fondamentaux suivants :</p>
               <ul>
-                <li><strong>Droit d’accès et de rectification (Art. 15 & 16 RGPD) :</strong> Consultez et mettez à jour vos données à tout moment depuis votre profil.</li>
-                <li><strong>Droit à la portabilité (Art. 20 RGPD) :</strong> Téléchargez l’intégralité de vos données personnelles sous format JSON structuré directement via le bouton « Exporter mes données ».</li>
-                <li><strong>Droit à l’effacement (Droit à l’oubli - Art. 17 RGPD) :</strong> Demandez la suppression irrévocable de votre compte et de toutes vos données associées.</li>
-                <li><strong>Droit de réclamation :</strong> Vous avez le droit d’introduire une réclamation auprès de la Commission Nationale de l’Informatique et des Libertés (CNIL - cnil.fr).</li>
+                <li>
+                  <strong>Droit d’accès et de rectification (Art. 15 & 16 RGPD) :</strong> Consultez
+                  et mettez à jour vos données à tout moment depuis votre profil.
+                </li>
+                <li>
+                  <strong>Droit à la portabilité (Art. 20 RGPD) :</strong> Téléchargez l’intégralité
+                  de vos données personnelles sous format JSON structuré directement via le bouton «
+                  Exporter mes données ».
+                </li>
+                <li>
+                  <strong>Droit à l’effacement (Droit à l’oubli - Art. 17 RGPD) :</strong> Demandez
+                  la suppression irrévocable de votre compte et de toutes vos données associées.
+                </li>
+                <li>
+                  <strong>Droit de réclamation :</strong> Vous avez le droit d’introduire une
+                  réclamation auprès de la Commission Nationale de l’Informatique et des Libertés
+                  (CNIL - cnil.fr).
+                </li>
               </ul>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
                 4. Politique de conservation et sécurité
               </h3>
               <p>
-                Les données sont hébergées au sein de l’Union Européenne avec sauvegardes redondantes (politique 3-2-1). Les mots de passe et secrets 2FA sont hachés ou chiffrés. En cas d’inactivité prolongée supérieure à 36 mois, le compte est archivé puis supprimé.
+                Les données sont hébergées au sein de l’Union Européenne avec sauvegardes
+                redondantes (politique 3-2-1). Les mots de passe et secrets 2FA sont hachés ou
+                chiffrés. En cas d’inactivité prolongée supérieure à 36 mois, le compte est archivé
+                puis supprimé.
               </p>
             </article>
           )}
@@ -260,7 +331,8 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
                 Contactez l’Équipe & le Délégué à la Protection des Données
               </h2>
               <p style={{ color: 'var(--color-text-secondary, #64748b)', marginBottom: '24px' }}>
-                Une question sur vos données personnelles, un problème technique ou une demande d’exercice de vos droits RGPD ? Remplissez le formulaire ci-dessous.
+                Une question sur vos données personnelles, un problème technique ou une demande
+                d’exercice de vos droits RGPD ? Remplissez le formulaire ci-dessous.
               </p>
 
               <div
@@ -283,7 +355,13 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
                   <div style={{ fontSize: '14px', color: 'var(--color-text-secondary, #475569)' }}>
                     support@patrimoine-os.fr
                   </div>
-                  <div style={{ fontSize: '12px', color: 'var(--color-text-muted, #94a3b8)', marginTop: '4px' }}>
+                  <div
+                    style={{
+                      fontSize: '12px',
+                      color: 'var(--color-text-muted, #94a3b8)',
+                      marginTop: '4px',
+                    }}
+                  >
                     Réponse sous 24 à 48h ouvrées
                   </div>
                 </div>
@@ -300,7 +378,13 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
                   <div style={{ fontSize: '14px', color: 'var(--color-text-secondary, #475569)' }}>
                     dpo@patrimoine-os.fr
                   </div>
-                  <div style={{ fontSize: '12px', color: 'var(--color-text-muted, #94a3b8)', marginTop: '4px' }}>
+                  <div
+                    style={{
+                      fontSize: '12px',
+                      color: 'var(--color-text-muted, #94a3b8)',
+                      marginTop: '4px',
+                    }}
+                  >
                     Exercice de vos droits (accès, rectification, effacement)
                   </div>
                 </div>
@@ -323,8 +407,8 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
                     Message transmis avec succès !
                   </h3>
                   <p style={{ margin: 0, fontSize: '14px' }}>
-                    Votre demande a été enregistrée. Notre DPO / équipe technique vous répondra à l’adresse{' '}
-                    <strong>{contactEmail}</strong> dans les plus brefs délais.
+                    Votre demande a été enregistrée. Notre DPO / équipe technique vous répondra à
+                    l’adresse <strong>{contactEmail}</strong> dans les plus brefs délais.
                   </p>
                   <Button
                     variant="outline"
@@ -339,7 +423,10 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
                   </Button>
                 </div>
               ) : (
-                <form onSubmit={handleContactSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <form
+                  onSubmit={handleContactSubmit}
+                  style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+                >
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                     <Input
                       label="Votre nom complet"
@@ -385,7 +472,9 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
                         fontSize: 'var(--font-size-sm, 14px)',
                       }}
                     >
-                      <option value="rgpd">Exercice des droits RGPD (Portabilité / Suppression)</option>
+                      <option value="rgpd">
+                        Exercice des droits RGPD (Portabilité / Suppression)
+                      </option>
                       <option value="technique">Support technique & accès aux services</option>
                       <option value="gestion">Question sur les baux ou les quittances</option>
                       <option value="autre">Autre demande</option>

@@ -38,10 +38,7 @@ describe('AnalyticsService', () => {
   });
 
   it('dispatches to window.plausible and window._paq when available', () => {
-    localStorage.setItem(
-      'cookie_consent',
-      JSON.stringify({ necessary: true, analytics: true }),
-    );
+    localStorage.setItem('cookie_consent', JSON.stringify({ necessary: true, analytics: true }));
 
     const plausibleMock = vi.fn();
     window.plausible = plausibleMock;
@@ -57,10 +54,7 @@ describe('AnalyticsService', () => {
   });
 
   it('clears event buffer properly', () => {
-    localStorage.setItem(
-      'cookie_consent',
-      JSON.stringify({ analytics: true }),
-    );
+    localStorage.setItem('cookie_consent', JSON.stringify({ analytics: true }));
 
     analytics.trackEvent('Test', 'test_action');
     expect(analytics.getRecentEvents()).toHaveLength(1);
