@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
@@ -23,6 +23,38 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
   const [deletePassword, setDeletePassword] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  // Compte sans mot de passe (créé avec Google) : confirmation par lien e-mail.
+  const [hasPassword, setHasPassword] = useState(true);
+  const [emailLinkSent, setEmailLinkSent] = useState(false);
+  const [isSendingLink, setIsSendingLink] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    apiClient
+      .get<{ hasPassword?: boolean }>('/auth/me')
+      .then((response) => {
+        if (!cancelled) setHasPassword(response.data.hasPassword !== false);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
+  const handleSendDeletionLink = async () => {
+    setIsSendingLink(true);
+    setDeleteError(null);
+    try {
+      await apiClient.post('/auth/me/delete-account/request-email');
+      setEmailLinkSent(true);
+    } catch (err) {
+      setDeleteError(getApiErrorMessage(err, 'Impossible d’envoyer le lien. Réessayez plus tard.'));
+    } finally {
+      setIsSendingLink(false);
+    }
+  };
 
   const handleExportData = async () => {
     setIsExporting(true);
@@ -67,8 +99,11 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
       window.location.href = '/login';
     } catch (err: unknown) {
       const axiosErr = err as {
-        response?: { data?: { message?: string | string[] } };
+        response?: { data?: { message?: string | string[]; code?: string } };
       };
+      if (axiosErr.response?.data?.code === 'PASSWORD_NOT_SET') {
+        setHasPassword(false);
+      }
       const msg =
         axiosErr.response?.data?.message ||
         'Erreur lors de la suppression du compte. Veuillez vérifier votre mot de passe.';
@@ -233,15 +268,39 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
                   ⚠️ {deleteError}
                 </div>
               )}
-              <Input
-                label="Confirmez avec votre mot de passe"
-                type="password"
-                placeholder="Votre mot de passe actuel"
-                value={deletePassword}
-                onChange={(e) => setDeletePassword(e.target.value)}
-                required
-                autoFocus
-              />
+              {emailLinkSent ? (
+                <p style={{ margin: 0, fontSize: '13px' }} role="status">
+                  📧 Un lien de confirmation, valable 30 minutes, a été envoyé à{' '}
+                  <strong>{user.email}</strong>. Votre compte ne sera supprimé qu’après avoir
+                  confirmé depuis ce lien.
+                </p>
+              ) : hasPassword ? (
+                <>
+                  <Input
+                    label="Confirmez avec votre mot de passe"
+                    type="password"
+                    placeholder="Votre mot de passe actuel"
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    required
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    className="inline-redirect-btn"
+                    style={{ alignSelf: 'flex-start', fontSize: '12px' }}
+                    onClick={() => void handleSendDeletionLink()}
+                    disabled={isSendingLink}
+                  >
+                    Confirmer plutôt par un lien envoyé par e-mail
+                  </button>
+                </>
+              ) : (
+                <p style={{ margin: 0, fontSize: '13px' }}>
+                  Votre compte a été créé avec Google et n’a pas de mot de passe : confirmez la
+                  suppression depuis un lien envoyé à <strong>{user.email}</strong>.
+                </p>
+              )}
               <div
                 style={{
                   display: 'flex',
@@ -258,22 +317,42 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
                     setShowDeleteConfirm(false);
                     setDeletePassword('');
                     setDeleteError(null);
+                    setEmailLinkSent(false);
                   }}
                 >
-                  Annuler
+                  {emailLinkSent ? 'Fermer' : 'Annuler'}
                 </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={isDeleting || !deletePassword}
-                  style={{
-                    backgroundColor: 'var(--color-danger, #ef4444)',
-                    color: '#ffffff',
-                    border: 'none',
-                  }}
-                >
-                  {isDeleting ? 'Suppression en cours...' : 'Confirmer la suppression irrévocable'}
-                </Button>
+                {hasPassword && !emailLinkSent && (
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={isDeleting || !deletePassword}
+                    style={{
+                      backgroundColor: 'var(--color-danger, #ef4444)',
+                      color: '#ffffff',
+                      border: 'none',
+                    }}
+                  >
+                    {isDeleting
+                      ? 'Suppression en cours...'
+                      : 'Confirmer la suppression irrévocable'}
+                  </Button>
+                )}
+                {!hasPassword && !emailLinkSent && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={isSendingLink}
+                    onClick={() => void handleSendDeletionLink()}
+                    style={{
+                      backgroundColor: 'var(--color-danger, #ef4444)',
+                      color: '#ffffff',
+                      border: 'none',
+                    }}
+                  >
+                    {isSendingLink ? 'Envoi en cours...' : 'Recevoir le lien de confirmation'}
+                  </Button>
+                )}
               </div>
             </form>
           )}
