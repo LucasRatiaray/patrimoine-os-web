@@ -58,7 +58,6 @@ export default function PropertyList({
 
   // Form states
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
   const [formProperty, setFormProperty] = useState<Property | null>(null);
 
   // Lease Form states
@@ -269,37 +268,26 @@ export default function PropertyList({
   };
 
   const handleOpenCreateForm = () => {
-    setFormMode('create');
     setFormProperty(null);
     setIsFormOpen(true);
   };
 
   const handleOpenEditForm = () => {
     if (selectedProperty) {
-      setFormMode('edit');
       setFormProperty(selectedProperty);
       setIsFormOpen(true);
     }
   };
 
-  const handleSaveProperty = async (propData: Property) => {
-    try {
-      setIsFormOpen(false);
-      setLoading(true);
-      if (formMode === 'create') {
-        const newProp = await createProperty(propData);
-        setSelectedProperty(newProp);
-        setViewMode('detail');
-      } else {
-        const updatedProp = await updateProperty(propData.id, propData);
-        setSelectedProperty(updatedProp);
-      }
-      setRefreshKey((prev) => prev + 1);
-    } catch (err) {
-      alert(getApiErrorMessage(err, "Une erreur est survenue lors de l'enregistrement."));
-    } finally {
-      setLoading(false);
-    }
+  /** Création ou modification ; le formulaire envoie ensuite les fichiers. */
+  const handleSaveProperty = (propData: Property): Promise<Property> =>
+    propData.id ? updateProperty(propData.id, propData) : createProperty(propData);
+
+  const handlePropertySaved = (saved: Property) => {
+    setIsFormOpen(false);
+    setSelectedProperty(saved);
+    setViewMode('detail');
+    setRefreshKey((prev) => prev + 1);
   };
 
   const handleOpenLeaseForm = (propertyId?: string) => {
@@ -725,14 +713,23 @@ export default function PropertyList({
               onEdit={handleOpenEditForm}
               onDelete={handleDeleteProperty}
               onRentOut={() => handleOpenLeaseForm(selectedProperty.id)}
+              onPropertyChange={(updated) => {
+                setSelectedProperty(updated);
+                setRefreshKey((prev) => prev + 1);
+              }}
             />
           )}
         </div>
       )}
       <PropertyForm
         isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
+        onClose={() => {
+          setIsFormOpen(false);
+          // Un envoi interrompu a pu enregistrer le bien : la liste est relue.
+          setRefreshKey((prev) => prev + 1);
+        }}
         onSave={handleSaveProperty}
+        onSaved={handlePropertySaved}
         property={formProperty}
       />
       <LeaseForm
