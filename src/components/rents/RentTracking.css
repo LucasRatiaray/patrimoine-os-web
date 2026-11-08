@@ -355,7 +355,7 @@
 
 .rent-btn-action--collect {
   background-color: var(--color-success);
-  color: #ffffff;
+  color: var(--color-on-success);
   border: none;
 }
 

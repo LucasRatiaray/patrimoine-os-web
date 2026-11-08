@@ -103,7 +103,7 @@ export default function ResetPasswordPage({
       <div className="login-container">
         <Card className="login-card">
           <div style={{ padding: 'var(--spacing-lg)' }}>
-            <h1 className="login-title">Lien invalide</h1>
+            <h2 className="login-title">Lien invalide</h2>
             <p className="login-subtitle">
               Aucun jeton de réinitialisation n'a été trouvé dans l'URL.
             </p>
@@ -138,7 +138,7 @@ export default function ResetPasswordPage({
         <Card className="login-card">
           <div style={{ padding: 'var(--spacing-lg)', textAlign: 'center' }}>
             <div style={{ fontSize: '48px', marginBottom: 'var(--spacing-md)' }}>🎉</div>
-            <h1 className="login-title">Mot de passe mis à jour !</h1>
+            <h2 className="login-title">Mot de passe mis à jour !</h2>
             <p className="login-subtitle">
               Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter à
               votre compte.
@@ -162,7 +162,7 @@ export default function ResetPasswordPage({
       <Card className="login-card">
         <form onSubmit={handleSubmit} noValidate>
           <div style={{ padding: 'var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg)' }}>
-            <h1 className="login-title">Nouveau mot de passe</h1>
+            <h2 className="login-title">Nouveau mot de passe</h2>
             <p className="login-subtitle">
               {email ? `Pour le compte ${email}` : 'Choisissez un mot de passe robuste.'}
             </p>

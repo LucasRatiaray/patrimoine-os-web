@@ -62,7 +62,7 @@
 }
 
 .tenant-alert-banner--success .alert-text {
-  color: #15803d;
+  color: var(--color-text-primary);
 }
 
 .tenant-alert-banner--warning {
@@ -75,7 +75,7 @@
 }
 
 .tenant-alert-banner--warning .alert-text {
-  color: #1e40af;
+  color: var(--color-text-primary);
 }
 
 .tenant-alert-banner--danger {
@@ -88,7 +88,7 @@
 }
 
 .tenant-alert-banner--danger .alert-text {
-  color: #991b1b;
+  color: var(--color-text-primary);
 }
 
 .alert-icon {

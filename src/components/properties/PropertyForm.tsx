@@ -489,6 +489,7 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
           >
             <div>
               <label
+                htmlFor="property-dpe"
                 className="ui-input-label"
                 style={{
                   fontSize: 'var(--font-size-xs)',
@@ -501,7 +502,12 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
               >
                 Classe Énergétique (DPE)
               </label>
-              <select className="form-select" value={dpe} onChange={(e) => setDpe(e.target.value)}>
+              <select
+                id="property-dpe"
+                className="form-select"
+                value={dpe}
+                onChange={(e) => setDpe(e.target.value)}
+              >
                 {['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((letter) => (
                   <option key={letter} value={letter}>
                     Classe {letter} ({getDpeKwh(letter)} kWh/m²)

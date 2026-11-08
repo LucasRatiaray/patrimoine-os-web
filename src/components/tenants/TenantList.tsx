@@ -121,7 +121,7 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
       {/* Search & Header bar */}
       <div className="tenants-header-section">
         <div>
-          <h1 className="tenants-page-title">Gestion des Locataires</h1>
+          <h2 className="tenants-page-title">Gestion des Locataires</h2>
           <p className="tenants-page-subtitle">
             Suivez les occupants, consultez leurs coordonnées et accédez à l'historique des baux.
           </p>

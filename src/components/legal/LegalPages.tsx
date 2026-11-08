@@ -46,7 +46,7 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
         }}
       >
         <div>
-          <h1
+          <h2
             style={{
               fontSize: 'var(--font-size-2xl, 24px)',
               fontWeight: 800,
@@ -55,7 +55,7 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
             }}
           >
             Informations Légales & Conformité RGPD
-          </h1>
+          </h2>
           <p
             style={{
               fontSize: 'var(--font-size-sm, 14px)',

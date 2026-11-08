@@ -70,9 +70,9 @@ export default function OwnerDashboard({ user, onNavigateToProperties }: OwnerDa
       {/* ── Page header ─────────────────────────────────────────── */}
       <div className="dashboard-page-header">
         <div>
-          <h1 className="dashboard-greeting">
+          <h2 className="dashboard-greeting">
             {greeting}, {user.firstName} 👋
-          </h1>
+          </h2>
           <p className="dashboard-subtitle">
             Voici l'état de votre patrimoine au{' '}
             {lastRefreshed.toLocaleDateString('fr-FR', {

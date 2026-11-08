@@ -5,21 +5,26 @@
   --color-brand: #4f46e5;
   --color-brand-hover: #4338ca;
   --color-brand-bg: #eef2ff;
+  /* Texte posé sur la couleur de marque (boutons principaux). */
+  --color-on-brand: #ffffff;
 
-  --color-success: #10b981;
-  --color-success-hover: #059669;
+  /* Teintes foncées : lisibles en texte sur fond clair (WCAG AA, ≥ 4,5:1). */
+  --color-success: #047857;
+  --color-success-hover: #065f46;
+  --color-on-success: #ffffff;
   --color-success-bg: #ecfdf5;
 
-  --color-warning: #f59e0b;
-  --color-warning-hover: #d97706;
+  --color-warning: #b45309;
+  --color-warning-hover: #92400e;
   --color-warning-bg: #fef3c7;
 
-  --color-danger: #ef4444;
-  --color-danger-hover: #dc2626;
+  --color-danger: #b91c1c;
+  --color-danger-hover: #991b1b;
+  --color-on-danger: #ffffff;
   --color-danger-bg: #fef2f2;
 
-  --color-info: #3b82f6;
-  --color-info-hover: #2563eb;
+  --color-info: #1d4ed8;
+  --color-info-hover: #1e40af;
   --color-info-bg: #eff6ff;
 
   --color-bg-page: #f3f4f6;
@@ -28,7 +33,7 @@
 
   --color-text-primary: #111827;
   --color-text-secondary: #4b5563;
-  --color-text-muted: #9ca3af;
+  --color-text-muted: #5b6472;
 
   --color-border: #e5e7eb;
   --color-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
@@ -71,25 +76,31 @@
 
 /* Dark Theme Variables Override */
 [data-theme='dark'] {
-  --color-brand: #6366f1;
-  --color-brand-hover: #4f46e5;
+  /* Marque éclaircie pour rester lisible en texte sur fond sombre ; le texte
+     des boutons de marque passe en foncé. */
+  --color-brand: #818cf8;
+  --color-brand-hover: #a5b4fc;
   --color-brand-bg: #1e1b4b;
+  --color-on-brand: #0b0f19;
 
+  /* Teintes claires sur fonds très sombres : lisibles en badge (≥ 4,5:1). */
   --color-success: #34d399;
-  --color-success-hover: #10b981;
-  --color-success-bg: #064e3b;
+  --color-success-hover: #6ee7b7;
+  --color-success-bg: #022c22;
+  --color-on-success: #0b0f19;
 
   --color-warning: #fbbf24;
-  --color-warning-hover: #f59e0b;
-  --color-warning-bg: #78350f;
+  --color-warning-hover: #fcd34d;
+  --color-warning-bg: #451a03;
 
   --color-danger: #f87171;
-  --color-danger-hover: #ef4444;
-  --color-danger-bg: #7f1d1d;
+  --color-danger-hover: #fca5a5;
+  --color-on-danger: #0b0f19;
+  --color-danger-bg: #450a0a;
 
   --color-info: #60a5fa;
-  --color-info-hover: #3b82f6;
-  --color-info-bg: #1e3a8a;
+  --color-info-hover: #93c5fd;
+  --color-info-bg: #172554;
 
   --color-bg-page: #0b0f19;
   --color-bg-card: #151e2e;
@@ -97,7 +108,7 @@
 
   --color-text-primary: #f9fafb;
   --color-text-secondary: #d1d5db;
-  --color-text-muted: #6b7280;
+  --color-text-muted: #9ca3af;
 
   --color-border: #243049;
   --color-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
@@ -231,6 +242,36 @@ code {
   color: var(--color-brand) !important;
 }
 
+/* Focus clavier toujours visible (WCAG 2.4.7), y compris là où un style
+   de composant a retiré le contour. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-brand) !important;
+  outline-offset: 2px;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+/* Lien d'évitement : invisible jusqu'à ce qu'il reçoive le focus. */
+.skip-link {
+  position: absolute;
+  top: var(--spacing-sm);
+  left: var(--spacing-sm);
+  z-index: 1000;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
 .ui-button:focus-visible {
   outline: 2px solid var(--color-brand) !important;
   outline-offset: 2px !important;
@@ -299,5 +340,17 @@ code {
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
+  }
+}
+
+/* Respecte le réglage système « réduire les animations ». */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

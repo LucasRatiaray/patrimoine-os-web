@@ -181,8 +181,8 @@
 
 /* Urgency theme coloring rules */
 .urgency-option--faible {
-  border-color: #cbd5e1;
-  color: #64748b;
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
 }
 .urgency-option--faible.urgency-option--selected {
   background-color: #f1f5f9;
@@ -191,8 +191,8 @@
 }
 
 .urgency-option--moyenne {
-  border-color: #fef08a;
-  color: #ca8a04;
+  border-color: var(--color-warning);
+  color: var(--color-warning);
 }
 .urgency-option--moyenne.urgency-option--selected {
   background-color: #fef9c3;
@@ -201,8 +201,12 @@
 }
 
 .urgency-option--haute {
-  border-color: #fed7aa;
-  color: #ea580c;
+  border-color: #fdba74;
+  color: #c2410c;
+}
+
+[data-theme='dark'] .urgency-option--haute {
+  color: #fb923c;
 }
 .urgency-option--haute.urgency-option--selected {
   background-color: #ffedd5;
@@ -211,8 +215,8 @@
 }
 
 .urgency-option--critique {
-  border-color: #fecaca;
-  color: #dc2626;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
 }
 .urgency-option--critique.urgency-option--selected {
   background-color: #fee2e2;
@@ -311,7 +315,7 @@
 
 .incident-submit-btn {
   background-color: var(--color-brand);
-  color: white;
+  color: var(--color-on-brand);
   border: none;
   padding: var(--spacing-md) var(--spacing-xl);
   border-radius: var(--radius-md);
@@ -395,7 +399,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background-color: var(--color-bg-card);
-  outline: none;
+  color: var(--color-text-primary);
 }
 
 .incidents-empty-state {
@@ -517,8 +521,8 @@
 }
 
 .urgency--critical {
-  background-color: #fee2e2;
-  color: #dc2626;
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
 }
 
 /* Details Panel Column (Right) */
@@ -763,7 +767,7 @@
 
 .console-submit-btn {
   background-color: var(--color-brand);
-  color: white;
+  color: var(--color-on-brand);
   border: none;
   padding: var(--spacing-sm) var(--spacing-md);
   border-radius: var(--radius-md);
@@ -904,7 +908,7 @@ button.incident-card-item:focus-visible,
 .attachment-upload-btn {
   align-self: flex-start;
   background-color: var(--color-brand);
-  color: white;
+  color: var(--color-on-brand);
   border: none;
   padding: var(--spacing-sm) var(--spacing-lg);
   border-radius: var(--radius-md);

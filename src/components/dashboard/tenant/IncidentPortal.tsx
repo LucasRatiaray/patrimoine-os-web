@@ -238,7 +238,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
       {/* Page Header */}
       <div className="incident-portal-header">
         <div>
-          <h1 className="incident-portal-title">Gestion des Incidents & Interventions</h1>
+          <h2 className="incident-portal-title">Gestion des Incidents & Interventions</h2>
           <p className="incident-portal-subtitle">
             Signalez une panne ou un dysfonctionnement dans votre logement et suivez la résolution
             de l'intervention.
@@ -445,6 +445,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                 <div className="owner-filters-row">
                   <select
                     className="owner-filter-select"
+                    aria-label="Filtrer par statut"
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value as IncidentStatus | 'all')}
                   >
@@ -457,6 +458,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
 
                   <select
                     className="owner-filter-select"
+                    aria-label="Filtrer par urgence"
                     value={urgencyFilter}
                     onChange={(e) => setUrgencyFilter(e.target.value as IncidentUrgency | 'all')}
                   >

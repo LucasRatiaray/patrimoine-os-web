@@ -62,7 +62,7 @@
 
 .header-btn--primary {
   background-color: var(--color-brand);
-  color: #fff;
+  color: var(--color-on-brand);
   border: none;
 }
 
@@ -416,7 +416,7 @@
 
 .alert-remind-btn:hover:not(:disabled) {
   background-color: var(--color-danger);
-  color: #fff;
+  color: var(--color-on-danger);
 }
 
 .alert-remind-btn:disabled {

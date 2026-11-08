@@ -265,7 +265,7 @@ export default function App() {
             <button
               style={{
                 backgroundColor: 'var(--color-brand)',
-                color: 'white',
+                color: 'var(--color-on-brand)',
                 border: 'none',
                 padding: 'var(--spacing-sm) var(--spacing-md)',
                 borderRadius: 'var(--radius-md)',
@@ -644,7 +644,7 @@ export default function App() {
                 <button
                   style={{
                     backgroundColor: 'var(--color-brand)',
-                    color: 'white',
+                    color: 'var(--color-on-brand)',
                     border: 'none',
                     padding: 'var(--spacing-sm) var(--spacing-md)',
                     borderRadius: 'var(--radius-md)',
@@ -912,7 +912,7 @@ export default function App() {
                     <button
                       style={{
                         backgroundColor: 'var(--color-brand)',
-                        color: 'white',
+                        color: 'var(--color-on-brand)',
                         border: 'none',
                         padding: 'var(--spacing-sm) var(--spacing-md)',
                         borderRadius: 'var(--radius-md)',
