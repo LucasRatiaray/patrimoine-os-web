@@ -7,6 +7,7 @@ import LoginPage from './components/auth/LoginPage';
 import ForgotPasswordPage from './components/auth/ForgotPasswordPage';
 import EmailVerificationPage from './components/auth/EmailVerificationPage';
 import ResetPasswordPage from './components/auth/ResetPasswordPage';
+import OAuthCallbackPage from './components/auth/OAuthCallbackPage';
 import MagicLinkPage from './components/auth/MagicLinkPage';
 import OwnerDashboard from './components/dashboard/owner/OwnerDashboard';
 import PropertyList from './components/properties/PropertyList';
@@ -47,6 +48,7 @@ export default function App() {
     | 'reset-password'
     | 'verify-email'
     | 'magic-link'
+    | 'oauth-callback'
     | 'cgu'
     | 'cgv'
     | 'privacy'
@@ -61,6 +63,7 @@ export default function App() {
     if (path === '/register') return 'register';
     if (path === '/register-success') return 'register-success';
     if (path === '/magic-link') return 'magic-link';
+    if (path === '/oauth/callback') return 'oauth-callback';
     if (path === '/forgot-password') {
       if (search.get('token')) return 'reset-password';
       return 'forgot-password';
@@ -98,6 +101,7 @@ export default function App() {
     | 'reset-password'
     | 'verify-email'
     | 'magic-link'
+    | 'oauth-callback'
     | 'cgu'
     | 'cgv'
     | 'privacy'
@@ -144,7 +148,8 @@ export default function App() {
         activeTab === 'register-success' ||
         activeTab === 'forgot-password' ||
         activeTab === 'reset-password' ||
-        activeTab === 'magic-link'
+        activeTab === 'magic-link' ||
+        activeTab === 'oauth-callback'
       ) {
         setActiveTab('dashboard');
         if (window.location.pathname !== '/') {
@@ -173,6 +178,8 @@ export default function App() {
         setActiveTab('reset-password');
       } else if (path === '/magic-link') {
         setActiveTab('magic-link');
+      } else if (path === '/oauth/callback') {
+        setActiveTab('oauth-callback');
       } else if (path === '/verify-email') {
         setActiveTab('verify-email');
       } else if (path === '/design-system') {
@@ -231,6 +238,7 @@ export default function App() {
       | 'reset-password'
       | 'verify-email'
       | 'magic-link'
+      | 'oauth-callback'
       | 'cgu'
       | 'cgv'
       | 'privacy'
@@ -555,6 +563,11 @@ export default function App() {
           <ResetPasswordPage
             onNavigateToLogin={() => handleTabChange('login')}
             onNavigateToForgotPassword={() => handleTabChange('forgot-password')}
+          />
+        ) : activeTab === 'oauth-callback' ? (
+          <OAuthCallbackPage
+            onLoginSuccess={() => handleTabChange('dashboard')}
+            onNavigateToLogin={() => handleTabChange('login')}
           />
         ) : activeTab === 'magic-link' ? (
           <MagicLinkPage
