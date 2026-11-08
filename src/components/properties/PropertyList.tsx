@@ -386,7 +386,7 @@ export default function PropertyList({
           {/* ── Page Header ─────────────────────────────────────────── */}
           <div className="property-page-header">
             <div>
-              <h1 className="property-page-title">Biens Immobiliers</h1>
+              <h2 className="property-page-title">Biens Immobiliers</h2>
               <p className="property-page-subtitle">
                 Gérez votre patrimoine, suivez le statut de location et accédez aux contrats.
               </p>

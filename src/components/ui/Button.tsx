@@ -26,7 +26,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const variantStyles: Record<string, React.CSSProperties> = {
       primary: {
         backgroundColor: 'var(--color-brand)',
-        color: '#FFFFFF',
+        color: 'var(--color-on-brand)',
       },
       secondary: {
         backgroundColor: 'var(--color-brand-bg)',
@@ -39,7 +39,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       },
       danger: {
         backgroundColor: 'var(--color-danger)',
-        color: '#FFFFFF',
+        color: 'var(--color-on-danger)',
       },
       ghost: {
         backgroundColor: 'transparent',

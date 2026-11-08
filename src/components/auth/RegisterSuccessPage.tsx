@@ -52,7 +52,7 @@ export default function RegisterSuccessPage({ onNavigateToLogin }: RegisterSucce
             <span className="rs-icon">✉️</span>
           </div>
 
-          <h1 className="rs-title">Vérifiez votre e-mail</h1>
+          <h2 className="rs-title">Vérifiez votre e-mail</h2>
 
           <p className="rs-subtitle">
             Un e-mail de confirmation a été envoyé à{' '}

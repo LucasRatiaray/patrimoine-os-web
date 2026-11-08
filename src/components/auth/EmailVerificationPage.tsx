@@ -98,7 +98,7 @@ export default function EmailVerificationPage({ onNavigateToLogin }: EmailVerifi
             <span className="verify-status-icon verify-icon-spinner" aria-hidden="true">
               ⏳
             </span>
-            <h1 className="verify-title">Vérification en cours…</h1>
+            <h2 className="verify-title">Vérification en cours…</h2>
             <p className="verify-subtitle">
               Nous vérifions votre adresse e-mail, merci de patienter.
             </p>
@@ -111,7 +111,7 @@ export default function EmailVerificationPage({ onNavigateToLogin }: EmailVerifi
             <span className="verify-status-icon verify-icon-success" aria-hidden="true">
               ✅
             </span>
-            <h1 className="verify-title">E-mail vérifié !</h1>
+            <h2 className="verify-title">E-mail vérifié !</h2>
             <p className="verify-subtitle">
               Votre adresse e-mail a bien été confirmée. Vous pouvez maintenant vous connecter à
               votre espace PatrimoineOS.
@@ -129,7 +129,7 @@ export default function EmailVerificationPage({ onNavigateToLogin }: EmailVerifi
             <span className="verify-status-icon verify-icon-error" aria-hidden="true">
               ❌
             </span>
-            <h1 className="verify-title">Lien invalide ou expiré</h1>
+            <h2 className="verify-title">Lien invalide ou expiré</h2>
             <p className="verify-subtitle">{errorMessage}</p>
             <div className="verify-help-text" role="note">
               Le lien de vérification est valable <strong>24 heures</strong>. Si votre lien a
@@ -173,7 +173,7 @@ export default function EmailVerificationPage({ onNavigateToLogin }: EmailVerifi
             <span className="verify-status-icon verify-icon-error" aria-hidden="true">
               ⚠️
             </span>
-            <h1 className="verify-title">Lien manquant</h1>
+            <h2 className="verify-title">Lien manquant</h2>
             <p className="verify-subtitle">
               Aucun token de vérification n'a été trouvé dans l'URL. Utilisez le lien envoyé dans
               votre e-mail de confirmation.

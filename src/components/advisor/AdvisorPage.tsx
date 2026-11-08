@@ -142,7 +142,7 @@ export default function AdvisorPage() {
     <div className="advisor-container">
       {/* Description Header */}
       <div className="advisor-header-section">
-        <h1 className="advisor-main-title">Patrimoine Advisor</h1>
+        <h2 className="advisor-main-title">Patrimoine Advisor</h2>
         <p className="advisor-main-subtitle">
           Analysez en temps réel les rendements de vos biens, simulez les charges et identifiez les
           loyers hors marché.

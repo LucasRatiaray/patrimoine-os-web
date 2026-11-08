@@ -198,9 +198,9 @@ export default function LoginPage({
       <Card className="login-card">
         <form onSubmit={handleLoginSubmit} noValidate>
           <div style={{ padding: 'var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg)' }}>
-            <h1 className="login-title">
+            <h2 className="login-title">
               {isTwoFactorStep ? 'Double Authentification' : 'Connexion'}
-            </h1>
+            </h2>
             <p className="login-subtitle">
               {isTwoFactorStep
                 ? 'Saisissez le code à 6 chiffres affiché sur votre application Google Authenticator ou Microsoft Authenticator.'

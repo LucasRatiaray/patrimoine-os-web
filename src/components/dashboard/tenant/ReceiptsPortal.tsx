@@ -126,7 +126,7 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
     <div className="receipts-portal-container">
       {/* Header */}
       <div className="receipts-portal-header">
-        <h1 className="receipts-portal-title">Quittances & Historique des Paiements</h1>
+        <h2 className="receipts-portal-title">Quittances & Historique des Paiements</h2>
         <p className="receipts-portal-subtitle">
           {user.role === 'TENANT'
             ? "Accédez à toutes vos quittances de loyer émises et suivez l'état de vos règlements."

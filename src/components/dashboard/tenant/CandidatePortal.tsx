@@ -315,7 +315,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                   >
                     <div className="app-card-header">
                       <div>
-                        <h4 className="candidate-name">{app.applicantName}</h4>
+                        <h3 className="candidate-name">{app.applicantName}</h3>
                         <span className="candidate-job">{app.occupation}</span>
                       </div>
                       <span className={`cand-badge ${STATUS_CLASSES[app.status]}`}>
@@ -488,7 +488,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
     <div className="candidate-portal-container-style">
       <div className="candidate-portal-grid-layout">
         <div className="candidate-form-card">
-          <h3 className="portal-section-title">Soumettre un dossier de location</h3>
+          <h2 className="portal-section-title">Soumettre un dossier de location</h2>
           <p className="portal-section-desc">
             Constituez votre dossier de location en renseignant vos revenus et en chargeant les
             justificatifs exigés. Seuls les justificatifs autorisés par la réglementation vous sont
@@ -576,9 +576,9 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
             </div>
 
             <div className="form-attachments-section">
-              <h4 className="attachments-title">
+              <h3 className="attachments-title">
                 Pièces justificatives (PDF, JPG, PNG ou WebP, 5 Mo maximum)
-              </h4>
+              </h3>
 
               <div className="attachments-upload-grid">
                 {UPLOAD_SLOTS.map(({ category, hint }) => {
@@ -632,7 +632,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
         </div>
 
         <div className="candidate-tracking-pane">
-          <h3 className="portal-section-title">Suivi de mes candidatures</h3>
+          <h2 className="portal-section-title">Suivi de mes candidatures</h2>
           <p className="portal-section-desc">
             Retrouvez ci-dessous le statut de vos dossiers déposés auprès des bailleurs.
           </p>
@@ -649,7 +649,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
               {applications.map((app) => (
                 <div key={app.id} className="tracking-status-card">
                   <div className="tracking-card-header">
-                    <h4>{app.propertyName}</h4>
+                    <h3>{app.propertyName}</h3>
                     <span className={`cand-badge ${STATUS_CLASSES[app.status]}`}>
                       {STATUS_LABELS[app.status]}
                     </span>

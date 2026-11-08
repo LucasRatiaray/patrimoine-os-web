@@ -138,7 +138,7 @@ export default function MagicLinkPage({ onLoginSuccess, onNavigateToLogin }: Mag
             <span className="magic-link-status-icon magic-link-icon-spinner" aria-hidden="true">
               ⏳
             </span>
-            <h1 className="magic-link-title">Connexion magique en cours…</h1>
+            <h2 className="magic-link-title">Connexion magique en cours…</h2>
             <p className="magic-link-subtitle">
               Nous validons votre lien de connexion sécurisé, merci de patienter.
             </p>
@@ -151,7 +151,7 @@ export default function MagicLinkPage({ onLoginSuccess, onNavigateToLogin }: Mag
             <span className="magic-link-status-icon" aria-hidden="true">
               🔐
             </span>
-            <h1 className="magic-link-title">Double Authentification</h1>
+            <h2 className="magic-link-title">Double Authentification</h2>
             <p className="magic-link-subtitle">
               Votre compte est sécurisé par la 2FA. Veuillez saisir votre code TOTP à 6 chiffres.
             </p>
@@ -186,7 +186,7 @@ export default function MagicLinkPage({ onLoginSuccess, onNavigateToLogin }: Mag
             <span className="magic-link-status-icon" aria-hidden="true">
               ✨
             </span>
-            <h1 className="magic-link-title">Connexion réussie !</h1>
+            <h2 className="magic-link-title">Connexion réussie !</h2>
             <p className="magic-link-subtitle">
               Bienvenue sur PatrimoineOS. Votre session sécurisée est active.
             </p>
@@ -202,7 +202,7 @@ export default function MagicLinkPage({ onLoginSuccess, onNavigateToLogin }: Mag
             <span className="magic-link-status-icon" aria-hidden="true">
               ❌
             </span>
-            <h1 className="magic-link-title">Lien invalide ou expiré</h1>
+            <h2 className="magic-link-title">Lien invalide ou expiré</h2>
             <p className="magic-link-subtitle">{errorMessage}</p>
             <div className="magic-link-error-badge" role="note">
               Pour des raisons de sécurité, les liens magiques sont valables 15 minutes et ne
@@ -217,7 +217,7 @@ export default function MagicLinkPage({ onLoginSuccess, onNavigateToLogin }: Mag
             <span className="magic-link-status-icon" aria-hidden="true">
               ⚠️
             </span>
-            <h1 className="magic-link-title">Lien manquant</h1>
+            <h2 className="magic-link-title">Lien manquant</h2>
             <p className="magic-link-subtitle">
               Aucun jeton de connexion n'a été trouvé dans l'adresse. Veuillez utiliser le lien reçu
               dans votre e-mail.

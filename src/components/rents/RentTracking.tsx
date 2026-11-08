@@ -165,7 +165,7 @@ export default function RentTracking() {
       {/* Header */}
       <div className="rent-tracking-header">
         <div>
-          <h1 className="rent-tracking-title">Suivi des Loyers</h1>
+          <h2 className="rent-tracking-title">Suivi des Loyers</h2>
           <p className="rent-tracking-subtitle">
             Consultez les encaissements, gérez les impayés et générez les quittances de loyer.
           </p>

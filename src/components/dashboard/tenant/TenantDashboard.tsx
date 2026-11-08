@@ -140,7 +140,7 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
       {/* Page Header */}
       <div className="tenant-dashboard-header">
         <div>
-          <h1 className="tenant-dashboard-title">Mon Espace Locataire</h1>
+          <h2 className="tenant-dashboard-title">Mon Espace Locataire</h2>
           <p className="tenant-dashboard-subtitle">
             Consultez votre contrat de bail, téléchargez vos quittances de loyer et suivez vos
             règlements.
@@ -154,7 +154,7 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
           <div className="tenant-alert-banner tenant-alert-banner--danger">
             <span className="alert-icon">🚨</span>
             <div className="alert-content">
-              <h4 className="alert-title">Mise en demeure de payer reçue</h4>
+              <h3 className="alert-title">Mise en demeure de payer reçue</h3>
               <p className="alert-text">
                 Un courrier officiel de mise en demeure a été émis pour le règlement de vos impayés.
                 Veuillez régulariser la situation dans les plus brefs délais afin d'éviter toute
@@ -166,7 +166,7 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
           <div className="tenant-alert-banner tenant-alert-banner--warning">
             <span className="alert-icon">⚠️</span>
             <div className="alert-content">
-              <h4 className="alert-title">Loyer en attente de règlement</h4>
+              <h3 className="alert-title">Loyer en attente de règlement</h3>
               <p className="alert-text">
                 Votre loyer pour la période de <strong>{unpaidRent.period}</strong> (
                 {formatCurrency(unpaidRent.amount)}) est en retard de paiement. Date d'échéance :{' '}
@@ -178,7 +178,7 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
           <div className="tenant-alert-banner tenant-alert-banner--success">
             <span className="alert-icon">✅</span>
             <div className="alert-content">
-              <h4 className="alert-title">Situation à jour</h4>
+              <h3 className="alert-title">Situation à jour</h3>
               <p className="alert-text">
                 Tous vos loyers sont payés. Aucun retard de paiement ou alerte en cours. Merci !
               </p>

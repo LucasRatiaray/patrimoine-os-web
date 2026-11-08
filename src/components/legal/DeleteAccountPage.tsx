@@ -53,7 +53,7 @@ export default function DeleteAccountPage({ onNavigateToLogin }: DeleteAccountPa
                 <span className="magic-link-status-icon" aria-hidden="true">
                   ✅
                 </span>
-                <h1 className="magic-link-title">Compte supprimé</h1>
+                <h2 className="magic-link-title">Compte supprimé</h2>
                 <p className="magic-link-subtitle" role="status">
                   Votre compte et les données qui y étaient rattachées ont été définitivement
                   effacés, conformément à l’Article 17 du RGPD.
@@ -64,7 +64,7 @@ export default function DeleteAccountPage({ onNavigateToLogin }: DeleteAccountPa
                 <span className="magic-link-status-icon" aria-hidden="true">
                   ⚠️
                 </span>
-                <h1 className="magic-link-title">Suppression impossible</h1>
+                <h2 className="magic-link-title">Suppression impossible</h2>
                 <p className="magic-link-subtitle" role="alert">
                   {error} Vous pouvez demander un nouveau lien depuis « Mes données personnelles ».
                 </p>
@@ -74,7 +74,7 @@ export default function DeleteAccountPage({ onNavigateToLogin }: DeleteAccountPa
                 <span className="magic-link-status-icon" aria-hidden="true">
                   🗑️
                 </span>
-                <h1 className="magic-link-title">Supprimer définitivement votre compte ?</h1>
+                <h2 className="magic-link-title">Supprimer définitivement votre compte ?</h2>
                 <p className="magic-link-subtitle">
                   Votre compte, vos données personnelles et les fichiers que vous avez déposés
                   seront effacés. Cette action est irréversible.
@@ -84,7 +84,7 @@ export default function DeleteAccountPage({ onNavigateToLogin }: DeleteAccountPa
                   style={{
                     width: '100%',
                     backgroundColor: 'var(--color-danger, #ef4444)',
-                    color: '#ffffff',
+                    color: 'var(--color-on-danger)',
                     border: 'none',
                   }}
                   disabled={status === 'deleting'}

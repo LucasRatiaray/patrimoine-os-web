@@ -108,7 +108,7 @@ export default function OAuthCallbackPage({
               <span className="magic-link-status-icon magic-link-icon-spinner" aria-hidden="true">
                 ⏳
               </span>
-              <h1 className="magic-link-title">Connexion avec Google…</h1>
+              <h2 className="magic-link-title">Connexion avec Google…</h2>
               <p className="magic-link-subtitle">Nous ouvrons votre session sécurisée.</p>
             </div>
           )}
@@ -118,7 +118,7 @@ export default function OAuthCallbackPage({
               <span className="magic-link-status-icon" aria-hidden="true">
                 🔐
               </span>
-              <h1 className="magic-link-title">Double Authentification</h1>
+              <h2 className="magic-link-title">Double Authentification</h2>
               <p className="magic-link-subtitle">
                 Votre compte est sécurisé par la 2FA. Saisissez votre code TOTP à 6 chiffres.
               </p>
@@ -153,7 +153,7 @@ export default function OAuthCallbackPage({
               <span className="magic-link-status-icon" aria-hidden="true">
                 ⚠️
               </span>
-              <h1 className="magic-link-title">Connexion Google impossible</h1>
+              <h2 className="magic-link-title">Connexion Google impossible</h2>
               <p className="magic-link-subtitle" role="alert">
                 {errorMessage}
               </p>

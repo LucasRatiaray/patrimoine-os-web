@@ -159,9 +159,9 @@ export default function RegisterPage({ onNavigateToRegisterSuccess }: RegisterPa
       <Card className="register-card">
         <form onSubmit={handleSubmit} noValidate>
           <div style={{ padding: 'var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg)' }}>
-            <h1 className="register-title" style={{ fontSize: 'var(--font-size-2xl)' }}>
+            <h2 className="register-title" style={{ fontSize: 'var(--font-size-2xl)' }}>
               Créer votre compte
-            </h1>
+            </h2>
             <p className="register-subtitle">
               Rejoignez PatrimoineOS pour gérer vos locations facilement.
             </p>

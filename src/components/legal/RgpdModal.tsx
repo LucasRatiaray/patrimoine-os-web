@@ -329,7 +329,7 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
                     disabled={isDeleting || !deletePassword}
                     style={{
                       backgroundColor: 'var(--color-danger, #ef4444)',
-                      color: '#ffffff',
+                      color: 'var(--color-on-danger)',
                       border: 'none',
                     }}
                   >
@@ -346,7 +346,7 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
                     onClick={() => void handleSendDeletionLink()}
                     style={{
                       backgroundColor: 'var(--color-danger, #ef4444)',
-                      color: '#ffffff',
+                      color: 'var(--color-on-danger)',
                       border: 'none',
                     }}
                   >

@@ -425,7 +425,7 @@
 
 .btn-consult-lease:hover {
   background-color: var(--color-brand);
-  color: white;
+  color: var(--color-on-brand);
 }
 
 .no-active-lease-banner {
@@ -597,7 +597,7 @@
 
 .btn-assign-lease {
   background-color: var(--color-brand);
-  color: #ffffff;
+  color: var(--color-on-brand);
   border: none;
   padding: var(--spacing-sm) var(--spacing-md);
   border-radius: var(--radius-md);
@@ -622,7 +622,7 @@
   border: none;
   border-radius: 8px;
   background-color: var(--color-brand);
-  color: #fff;
+  color: var(--color-on-brand);
   font-weight: 600;
   cursor: pointer;
 }

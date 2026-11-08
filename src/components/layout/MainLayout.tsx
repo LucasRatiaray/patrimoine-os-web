@@ -63,6 +63,9 @@ interface MainLayoutProps {
   children: React.ReactNode;
 }
 
+/** Pages publiques, indexables (le reste demande une connexion). */
+const INDEXABLE_TABS: string[] = ['login', 'register', 'cgu', 'cgv', 'privacy', 'contact'];
+
 export default function MainLayout({ activeTab, onTabChange, children }: MainLayoutProps) {
   const { theme, toggleTheme } = useThemeStore();
   const { user, logout } = useAuthStore();
@@ -174,13 +177,52 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
         return 'Inscription';
       case 'login':
         return 'Connexion';
+      case 'forgot-password':
+        return 'Mot de passe oublié';
+      case 'reset-password':
+        return 'Nouveau mot de passe';
+      case 'verify-email':
+        return 'Vérification de l’e-mail';
+      case 'magic-link':
+        return 'Connexion par lien magique';
+      case 'register-success':
+        return 'Inscription envoyée';
+      case 'cgu':
+        return 'Conditions générales d’utilisation';
+      case 'cgv':
+        return 'Conditions générales de vente';
+      case 'privacy':
+        return 'Confidentialité & RGPD';
+      case 'contact':
+        return 'Contact & DPO';
+      case 'oauth-callback':
+        return 'Connexion avec Google';
+      case 'delete-account':
+        return 'Suppression du compte';
       default:
         return 'PatrimoineOS';
     }
   };
 
+  // Titre d'onglet par page, et pages privées hors des moteurs de recherche.
+  const pageTitle = getPageTitle();
+  useEffect(() => {
+    document.title = pageTitle === 'PatrimoineOS' ? 'PatrimoineOS' : `${pageTitle} — PatrimoineOS`;
+    let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!robots) {
+      robots = document.createElement('meta');
+      robots.name = 'robots';
+      document.head.appendChild(robots);
+    }
+    robots.content = INDEXABLE_TABS.includes(activeTab) ? 'index, follow' : 'noindex, nofollow';
+  }, [pageTitle, activeTab]);
+
   return (
     <div className="layout-container">
+      {/* Premier élément au clavier : saute la navigation (WCAG 2.4.1). */}
+      <a className="skip-link" href="#main-content">
+        Aller au contenu principal
+      </a>
       {/* Mobile Drawer Overlay */}
       <div
         className={`sidebar-overlay ${sidebarOpen ? 'sidebar-overlay-active' : ''}`}
@@ -213,7 +255,7 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
 
           {/* Navigation Menu */}
           <div className="sidebar-content">
-            <nav className="sidebar-menu">
+            <nav className="sidebar-menu" aria-label="Menu principal">
               <span className="sidebar-menu-title">Menu Principal</span>
 
               {user ? (
@@ -326,7 +368,11 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
 
             {/* Inactive demo items to make the sidebar look realistic and rich */}
             {user && (
-              <nav className="sidebar-menu" style={{ marginTop: 'var(--spacing-md)' }}>
+              <nav
+                className="sidebar-menu"
+                style={{ marginTop: 'var(--spacing-md)' }}
+                aria-label="Gestion locative"
+              >
                 <span className="sidebar-menu-title">Gestion Locative</span>
 
                 {user.role === 'OWNER' || user.role === 'ADMIN' ? (
@@ -437,7 +483,10 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
                   {unreadChatCount > 0 && (
                     <span
                       className="sidebar-nav-item-badge"
-                      style={{ backgroundColor: 'var(--color-danger)', color: 'white' }}
+                      style={{
+                        backgroundColor: 'var(--color-danger)',
+                        color: 'var(--color-on-danger)',
+                      }}
                     >
                       {unreadChatCount}
                     </span>
@@ -660,7 +709,9 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
         </header>
 
         {/* Content Area */}
-        <main className="content-container">{children}</main>
+        <main className="content-container" id="main-content" tabIndex={-1}>
+          {children}
+        </main>
 
         {/* Page Footer */}
         <footer
