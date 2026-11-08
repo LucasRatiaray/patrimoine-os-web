@@ -32,6 +32,8 @@ const mockUser: User = {
 describe('RgpdModal Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Ouverture : le profil indique si le compte a un mot de passe.
+    vi.mocked(apiClient.get).mockResolvedValue({ data: { hasPassword: true } });
   });
 
   afterEach(() => {
@@ -75,6 +77,21 @@ describe('RgpdModal Component', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/injoignable/i);
     expect(screen.queryByText(/Fichier téléchargé avec succès/i)).toBeNull();
     expect(global.URL.createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('confirms deletion of a Google account (no password) with an e-mailed link', async () => {
+    vi.mocked(apiClient.get).mockResolvedValue({ data: { hasPassword: false } });
+    vi.mocked(apiClient.post).mockResolvedValue({ data: {} });
+    render(<RgpdModal isOpen={true} onClose={() => {}} user={mockUser} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Demander la suppression définitive/i }));
+
+    expect(await screen.findByText(/créé avec Google et n’a pas de mot de passe/i)).toBeDefined();
+    expect(screen.queryByLabelText(/Confirmez avec votre mot de passe/i)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Recevoir le lien de confirmation/i }));
+
+    expect(await screen.findByText(/lien de confirmation, valable 30 minutes/i)).toBeDefined();
+    expect(apiClient.post).toHaveBeenCalledWith('/auth/me/delete-account/request-email');
   });
 
   it('displays confirmation form and submits account deletion', async () => {

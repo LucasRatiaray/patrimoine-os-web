@@ -8,6 +8,7 @@ import ForgotPasswordPage from './components/auth/ForgotPasswordPage';
 import EmailVerificationPage from './components/auth/EmailVerificationPage';
 import ResetPasswordPage from './components/auth/ResetPasswordPage';
 import OAuthCallbackPage from './components/auth/OAuthCallbackPage';
+import DeleteAccountPage from './components/legal/DeleteAccountPage';
 import MagicLinkPage from './components/auth/MagicLinkPage';
 import OwnerDashboard from './components/dashboard/owner/OwnerDashboard';
 import PropertyList from './components/properties/PropertyList';
@@ -48,6 +49,7 @@ export default function App() {
     | 'reset-password'
     | 'verify-email'
     | 'magic-link'
+    | 'delete-account'
     | 'oauth-callback'
     | 'cgu'
     | 'cgv'
@@ -63,6 +65,7 @@ export default function App() {
     if (path === '/register') return 'register';
     if (path === '/register-success') return 'register-success';
     if (path === '/magic-link') return 'magic-link';
+    if (path === '/delete-account') return 'delete-account';
     if (path === '/oauth/callback') return 'oauth-callback';
     if (path === '/forgot-password') {
       if (search.get('token')) return 'reset-password';
@@ -101,6 +104,7 @@ export default function App() {
     | 'reset-password'
     | 'verify-email'
     | 'magic-link'
+    | 'delete-account'
     | 'oauth-callback'
     | 'cgu'
     | 'cgv'
@@ -178,6 +182,8 @@ export default function App() {
         setActiveTab('reset-password');
       } else if (path === '/magic-link') {
         setActiveTab('magic-link');
+      } else if (path === '/delete-account') {
+        setActiveTab('delete-account');
       } else if (path === '/oauth/callback') {
         setActiveTab('oauth-callback');
       } else if (path === '/verify-email') {
@@ -238,6 +244,7 @@ export default function App() {
       | 'reset-password'
       | 'verify-email'
       | 'magic-link'
+      | 'delete-account'
       | 'oauth-callback'
       | 'cgu'
       | 'cgv'
@@ -569,6 +576,8 @@ export default function App() {
             onLoginSuccess={() => handleTabChange('dashboard')}
             onNavigateToLogin={() => handleTabChange('login')}
           />
+        ) : activeTab === 'delete-account' ? (
+          <DeleteAccountPage onNavigateToLogin={() => handleTabChange('login')} />
         ) : activeTab === 'magic-link' ? (
           <MagicLinkPage
             onLoginSuccess={() => handleTabChange('dashboard')}
