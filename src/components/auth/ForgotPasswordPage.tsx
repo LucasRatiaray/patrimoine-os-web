@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { apiClient } from '../../services/apiClient';
+import { getApiErrorMessage } from '../../services/apiError';
 import { Card, CardFooter } from '../ui/Card';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
@@ -37,9 +38,9 @@ export default function ForgotPasswordPage({ onNavigateToLogin }: ForgotPassword
     try {
       await apiClient.post('/auth/forgot-password', { email });
       setResetEmailSent(true);
-    } catch {
-      // Offline fallback: simulate successful reset request
-      setResetEmailSent(true);
+    } catch (err) {
+      // Pas de faux succès : sans réponse de l'API, aucun e-mail n'est parti.
+      setError(getApiErrorMessage(err, 'L’envoi a échoué. Veuillez réessayer.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -50,7 +51,7 @@ export default function ForgotPasswordPage({ onNavigateToLogin }: ForgotPassword
       <Card className="login-card">
         <form onSubmit={handleForgotPasswordSubmit} noValidate>
           <div style={{ padding: 'var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg)' }}>
-            <h1 className="login-title">Mot de passe oublié</h1>
+            <h2 className="login-title">Mot de passe oublié</h2>
 
             {resetEmailSent ? (
               <div className="reset-success-container">
