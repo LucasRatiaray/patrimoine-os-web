@@ -28,6 +28,7 @@ interface MainLayoutProps {
     | 'verify-email'
     | 'reset-password'
     | 'magic-link'
+    | 'delete-account'
     | 'oauth-callback'
     | 'cgu'
     | 'cgv'
@@ -52,6 +53,7 @@ interface MainLayoutProps {
       | 'verify-email'
       | 'reset-password'
       | 'magic-link'
+      | 'delete-account'
       | 'oauth-callback'
       | 'cgu'
       | 'cgv'
@@ -193,6 +195,10 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
         return 'Confidentialité & RGPD';
       case 'contact':
         return 'Contact & DPO';
+      case 'oauth-callback':
+        return 'Connexion avec Google';
+      case 'delete-account':
+        return 'Suppression du compte';
       default:
         return 'PatrimoineOS';
     }
