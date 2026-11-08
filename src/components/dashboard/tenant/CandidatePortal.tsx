@@ -18,10 +18,55 @@ import {
 } from '../../../services/candidateService';
 import { formatFileSize } from '../../../services/incidentService';
 import { getApiErrorMessage } from '../../../services/apiError';
+import { useApiFileUrl } from '../../../hooks/useApiFileUrl';
+import type { PropertyFile } from '../../../types/property';
 import './CandidatePortal.css';
 
 interface CandidatePortalProps {
   user: User;
+}
+
+function ListingPhoto({ photo, alt }: { photo: PropertyFile; alt: string }) {
+  const { url } = useApiFileUrl(photo.url);
+  return url ? (
+    <img src={url} alt={alt} className="listing-photo" />
+  ) : (
+    <span className="listing-photo listing-photo--loading" aria-hidden="true" />
+  );
+}
+
+/** Aperçu de l'annonce choisie : photos du bailleur, loyer et description. */
+function ListingPreview({ listing }: { listing: Listing }) {
+  const photos = listing.uploadedPhotos ?? [];
+  const externalPhotos = listing.photos ?? [];
+
+  return (
+    <section className="listing-preview" aria-label={`Annonce : ${listing.name}`}>
+      {(photos.length > 0 || externalPhotos.length > 0) && (
+        <div className="listing-photos">
+          {photos.slice(0, 6).map((photo, i) => (
+            <ListingPhoto key={photo.id} photo={photo} alt={`${listing.name} — photo ${i + 1}`} />
+          ))}
+          {photos.length === 0 &&
+            externalPhotos
+              .slice(0, 6)
+              .map((url, i) => (
+                <img
+                  key={url}
+                  src={url}
+                  alt={`${listing.name} — photo ${i + 1}`}
+                  className="listing-photo"
+                />
+              ))}
+        </div>
+      )}
+      <p className="listing-meta">
+        📍 {listing.address} · {formatEuros(listing.monthlyRent)} + {formatEuros(listing.charges)}{' '}
+        de charges · DPE {listing.dpe} · Bailleur : {listing.ownerFirstName}
+      </p>
+      {listing.description && <p className="listing-description">{listing.description}</p>}
+    </section>
+  );
 }
 
 const STATUS_LABELS: Record<CandidateStatus, string> = {
@@ -530,6 +575,11 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                 ))}
               </select>
             </div>
+
+            {(() => {
+              const selected = listings.find((l) => l.id === selectedPropertyId);
+              return selected ? <ListingPreview listing={selected} /> : null;
+            })()}
 
             <div className="form-row-two-columns">
               <div className="form-group-item">

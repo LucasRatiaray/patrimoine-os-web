@@ -267,6 +267,35 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.file-thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.file-status-pending {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.file-error,
+.form-submit-error {
+  margin: var(--spacing-sm) 0 0 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-danger);
+}
+
+.form-submit-error {
+  margin: 0 0 var(--spacing-md) 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  background-color: var(--color-danger-bg);
+  font-size: var(--font-size-sm);
+}
+
 .file-delete-btn {
   background: none;
   border: none;

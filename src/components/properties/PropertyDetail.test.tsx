@@ -1,8 +1,43 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import PropertyDetail from './PropertyDetail';
-import type { Property } from '../../types/property';
+import type { Property, PropertyFile } from '../../types/property';
+import {
+  deletePropertyFile,
+  downloadFile,
+  fetchFileBlob,
+  uploadPropertyFiles,
+} from '../../services/propertyService';
+
+vi.mock('../../services/propertyService', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../services/propertyService')>()),
+  deletePropertyFile: vi.fn(),
+  downloadFile: vi.fn(),
+  fetchFileBlob: vi.fn(),
+  fetchProperty: vi.fn(),
+  uploadPropertyFiles: vi.fn(),
+}));
+
+const diagnostic: PropertyFile = {
+  id: 'file-doc-1',
+  kind: 'document',
+  name: 'Diagnostic_DPE.pdf',
+  mimeType: 'application/pdf',
+  size: 1258291,
+  addedDate: '2026-01-16T10:00:00.000Z',
+  url: '/properties/prop-1/files/file-doc-1',
+};
+
+const salon: PropertyFile = {
+  id: 'file-photo-1',
+  kind: 'photo',
+  name: 'salon.jpg',
+  mimeType: 'image/jpeg',
+  size: 204800,
+  addedDate: '2026-01-16T09:00:00.000Z',
+  url: '/properties/prop-1/files/file-photo-1',
+};
 
 const mockProperty: Property = {
   id: 'prop-1',
@@ -22,7 +57,7 @@ const mockProperty: Property = {
     'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800',
     'https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800',
   ],
-  documents: [{ id: 'doc-1', name: 'Diagnostic_DPE.pdf', size: '1.2 MB', addedDate: '2026-01-16' }],
+  files: [diagnostic],
   history: [
     {
       id: 'hist-1',
@@ -37,6 +72,9 @@ const mockProperty: Property = {
 describe('PropertyDetail Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(fetchFileBlob).mockResolvedValue(new Blob(['x'], { type: 'application/pdf' }));
+    URL.createObjectURL = vi.fn(() => 'blob:preview');
+    URL.revokeObjectURL = vi.fn();
   });
 
   afterEach(() => {
@@ -96,13 +134,43 @@ describe('PropertyDetail Component', () => {
     expect(mainImg.src).toContain('photo-1505691938895-1758d7feb511');
   });
 
-  it('navigates to docs tab, renders document list, checks preview, and simulates delete', () => {
-    // Mock window alert and window confirm
-    const originalAlert = window.alert;
-    const originalConfirm = window.confirm;
-    window.alert = vi.fn();
-    window.confirm = vi.fn().mockReturnValue(true);
+  it('shows uploaded photos before external ones and uploads new photos', async () => {
+    const onPropertyChange = vi.fn();
+    const withPhoto = { ...mockProperty, files: [salon, diagnostic] };
+    vi.mocked(uploadPropertyFiles).mockResolvedValue({ ...withPhoto, files: [salon, diagnostic] });
+    render(
+      <PropertyDetail
+        property={withPhoto}
+        onClose={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onPropertyChange={onPropertyChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole('tab', { name: /Photos/i }));
 
+    // La photo déposée est chargée avec le jeton, puis affichée en premier.
+    expect(screen.getAllByRole('button', { name: /Afficher la photo/i }).length).toBe(3);
+    await waitFor(() =>
+      expect((screen.getByAltText(/Vue principale/i) as HTMLImageElement).src).toBe('blob:preview'),
+    );
+    expect(fetchFileBlob).toHaveBeenCalledWith(salon.url);
+    expect(screen.getByRole('button', { name: /Supprimer la photo salon.jpg/i })).toBeDefined();
+
+    const input = screen.getByLabelText(/Choisir des photos/i);
+    const photo = new File(['img'], 'chambre.png', { type: 'image/png' });
+    fireEvent.change(input, { target: { files: [photo] } });
+
+    await waitFor(() => expect(onPropertyChange).toHaveBeenCalled());
+    expect(uploadPropertyFiles).toHaveBeenCalledWith(
+      'prop-1',
+      'photo',
+      [photo],
+      expect.any(Function),
+    );
+  });
+
+  it('refuses a PDF in the photo gallery without calling the API', () => {
     render(
       <PropertyDetail
         property={mockProperty}
@@ -111,49 +179,59 @@ describe('PropertyDetail Component', () => {
         onDelete={vi.fn()}
       />,
     );
+    fireEvent.click(screen.getByRole('tab', { name: /Photos/i }));
+    fireEvent.change(screen.getByLabelText(/Choisir des photos/i), {
+      target: { files: [new File(['%PDF'], 'notice.pdf', { type: 'application/pdf' })] },
+    });
 
-    // Click on "Coffre Fort" tab button
-    const docsTabBtn = screen.getByRole('tab', { name: /Coffre Fort/i });
-    fireEvent.click(docsTabBtn);
+    expect(screen.getByRole('alert').textContent).toMatch(/pas une image/i);
+    expect(uploadPropertyFiles).not.toHaveBeenCalled();
+  });
 
-    // Verify upload drop zone instructions are visible
+  it('lists vault documents and previews, downloads and deletes them through the API', async () => {
+    const originalConfirm = window.confirm;
+    window.confirm = vi.fn().mockReturnValue(true);
+    vi.mocked(deletePropertyFile).mockResolvedValue(undefined);
+    vi.mocked(downloadFile).mockResolvedValue(undefined);
+    const onPropertyChange = vi.fn();
+
+    render(
+      <PropertyDetail
+        property={mockProperty}
+        onClose={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onPropertyChange={onPropertyChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('tab', { name: /Coffre Fort/i }));
     expect(screen.getByText(/Formats acceptés/i)).toBeDefined();
-
-    // Verify doc name and metadata
+    expect(screen.queryByText(/pas encore enregistrés/i)).toBeNull();
     expect(screen.getByText('Diagnostic_DPE.pdf')).toBeDefined();
-    expect(screen.getByText(/Taille : 1.2 MB/i)).toBeDefined();
+    expect(screen.getByText(/Taille : 1,2 Mo/i)).toBeDefined();
 
-    // Trigger download mock
-    const downloadBtn = screen.getByRole('button', {
-      name: /Télécharger le document Diagnostic_DPE.pdf/i,
-    });
-    fireEvent.click(downloadBtn);
-    expect(window.alert).toHaveBeenCalledWith(expect.stringContaining('Diagnostic_DPE.pdf'));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Télécharger le document Diagnostic_DPE.pdf/i }),
+    );
+    expect(downloadFile).toHaveBeenCalledWith(diagnostic.url, 'Diagnostic_DPE.pdf');
 
-    // Trigger preview mock
-    const previewBtn = screen.getByRole('button', {
-      name: /Prévisualiser le document Diagnostic_DPE.pdf/i,
-    });
-    fireEvent.click(previewBtn);
+    fireEvent.click(
+      screen.getByRole('button', { name: /Prévisualiser le document Diagnostic_DPE.pdf/i }),
+    );
+    const frame = await screen.findByTitle('Diagnostic_DPE.pdf');
+    expect(frame.getAttribute('src')).toBe('blob:preview');
+    expect(fetchFileBlob).toHaveBeenCalledWith(diagnostic.url);
+    fireEvent.click(screen.getByRole('button', { name: /Fermer l’aperçu/i }));
+    expect(screen.queryByTitle('Diagnostic_DPE.pdf')).toBeNull();
 
-    // Verify preview modal title and iframe source fallback is rendered
-    expect(screen.getAllByText('Diagnostic_DPE.pdf').length).toBeGreaterThan(0);
-    expect(screen.getByText(/Ouvrir dans un nouvel onglet/i)).toBeDefined();
+    fireEvent.click(
+      screen.getByRole('button', { name: /Supprimer le document Diagnostic_DPE.pdf/i }),
+    );
+    await waitFor(() => expect(onPropertyChange).toHaveBeenCalled());
+    expect(deletePropertyFile).toHaveBeenCalledWith('prop-1', 'file-doc-1');
+    expect(onPropertyChange.mock.calls[0][0].files).toEqual([]);
 
-    // Close preview modal
-    const closeBtn = screen.getByRole('button', { name: '✕' });
-    fireEvent.click(closeBtn);
-    expect(screen.queryByText(/Ouvrir dans un nouvel onglet/i)).toBeNull();
-
-    // Trigger delete document
-    const deleteBtn = screen.getByRole('button', {
-      name: /Supprimer le document Diagnostic_DPE.pdf/i,
-    });
-    fireEvent.click(deleteBtn);
-    expect(window.confirm).toHaveBeenCalledWith('Êtes-vous sûr de vouloir supprimer ce document ?');
-
-    // Restore functions
-    window.alert = originalAlert;
     window.confirm = originalConfirm;
   });
 

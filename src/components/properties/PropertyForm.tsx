@@ -2,23 +2,58 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
-import type { Property, PropertyStatus } from '../../types/property';
+import type {
+  Property,
+  PropertyFile,
+  PropertyFileKind,
+  PropertyStatus,
+} from '../../types/property';
+import {
+  deletePropertyFile,
+  formatFileSize,
+  kindForFile,
+  uploadPropertyFiles,
+  validatePropertyFiles,
+} from '../../services/propertyService';
+import { getApiErrorMessage } from '../../services/apiError';
+import { useApiFileUrl } from '../../hooks/useApiFileUrl';
 import './PropertyForm.css';
 
 interface PropertyFormProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (property: Property) => void;
+  /**
+   * Enregistre le bien (création ou modification) et renvoie la version de
+   * l'API ; le formulaire y envoie ensuite les fichiers ajoutés.
+   */
+  onSave: (property: Property) => Promise<Property | void> | void;
+  /** Bien et fichiers enregistrés : le formulaire peut être fermé. */
+  onSaved?: (property: Property) => void;
   property: Property | null; // null for Create, Property for Edit
 }
 
-interface UploadedFile {
+/** Fichier choisi, envoyé à l'API à l'enregistrement du bien. */
+interface PendingFile {
   id: string;
-  name: string;
-  size: number;
-  progress: number;
-  type: 'photo' | 'doc';
-  url?: string;
+  file: File;
+  kind: PropertyFileKind;
+  /** Aperçu local des images */
+  previewUrl?: string;
+  /** Avancement de l'envoi en cours, en pourcentage */
+  progress: number | null;
+}
+
+const KIND_ICON: Record<PropertyFileKind, string> = { photo: '🖼️', document: '📄' };
+
+function SavedFileThumb({ file }: { file: PropertyFile }) {
+  const { url } = useApiFileUrl(file.kind === 'photo' ? file.url : null);
+  return url ? (
+    <img src={url} alt="" className="file-thumb" />
+  ) : (
+    <span className="file-icon" aria-hidden="true">
+      {KIND_ICON[file.kind]}
+    </span>
+  );
 }
 
 function getDpeKwh(letter: string): number {
@@ -48,10 +83,17 @@ function getDpeKwh(letter: string): number {
  */
 const EDITABLE_STATUSES: PropertyStatus[] = ['libre', 'travaux'];
 
-export default function PropertyForm({ isOpen, onClose, onSave, property }: PropertyFormProps) {
+export default function PropertyForm({
+  isOpen,
+  onClose,
+  onSave,
+  onSaved,
+  property,
+}: PropertyFormProps) {
   const isEditMode = !!property;
   const isOccupied = property?.status === 'occupé';
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const pendingRef = useRef<PendingFile[]>([]);
 
   // Form states
   const [name, setName] = useState('');
@@ -64,9 +106,25 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
   const [deposit, setDeposit] = useState('');
   const [dpe, setDpe] = useState('D');
 
-  // Upload states
-  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
+  // Fichiers : ceux déjà enregistrés, ceux à retirer et ceux à envoyer
+  const [savedFiles, setSavedFiles] = useState<PropertyFile[]>([]);
+  const [removedFileIds, setRemovedFileIds] = useState<string[]>([]);
+  const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
+  const [fileError, setFileError] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  /** Bien déjà créé lors d'un envoi interrompu : on le complète au lieu d'en recréer un. */
+  const [savedId, setSavedId] = useState<string | null>(null);
+
+  pendingRef.current = pendingFiles;
+  // Les aperçus locaux sont libérés quand le formulaire disparaît.
+  useEffect(
+    () => () => {
+      pendingRef.current.forEach((f) => f.previewUrl && URL.revokeObjectURL(f.previewUrl));
+    },
+    [],
+  );
 
   // Errors state
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -86,41 +144,7 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
         setDeposit(String(property.deposit));
         const dpeLetter = property.dpe ? property.dpe.charAt(0).toUpperCase() : 'D';
         setDpe(dpeLetter);
-        const initialFiles: UploadedFile[] = [];
-        if (property.photos && property.photos.length > 0) {
-          property.photos.forEach((photo, idx) => {
-            initialFiles.push({
-              id: `file-photo-${idx}`,
-              name: photo.split('/').pop() || `photo_${idx + 1}.jpg`,
-              size: 1200000,
-              progress: 100,
-              type: 'photo',
-              url: photo,
-            });
-          });
-        } else if (property.imageUrl) {
-          initialFiles.push({
-            id: 'file-default',
-            name: 'photo_principale.jpg',
-            size: 1542000,
-            progress: 100,
-            type: 'photo',
-            url: property.imageUrl,
-          });
-        }
-        if (property.documents && property.documents.length > 0) {
-          property.documents.forEach((doc) => {
-            initialFiles.push({
-              id: doc.id,
-              name: doc.name,
-              size: 2400000,
-              progress: 100,
-              type: 'doc',
-              url: doc.url,
-            });
-          });
-        }
-        setUploadedFiles(initialFiles);
+        setSavedFiles(property.files ?? []);
       } else {
         setName('');
         setAddress('');
@@ -131,8 +155,14 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
         setCharges('');
         setDeposit('');
         setDpe('D');
-        setUploadedFiles([]);
+        setSavedFiles([]);
       }
+      pendingRef.current.forEach((f) => f.previewUrl && URL.revokeObjectURL(f.previewUrl));
+      setPendingFiles([]);
+      setRemovedFileIds([]);
+      setFileError('');
+      setSubmitError('');
+      setSavedId(null);
       setErrors({});
       setTouched({});
     }
@@ -224,31 +254,12 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
   };
 
   // Form submit handler
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm()) return;
-
-    // Map current uploadedFiles back to photos array
-    const updatedPhotos = uploadedFiles
-      .filter((f) => f.type === 'photo' && f.progress === 100 && f.url)
-      .map((f) => f.url!);
-
-    // Fallback image url is the first photo or current imageUrl
-    const imageUrl = updatedPhotos[0] || property?.imageUrl;
-
-    // Map current uploadedFiles back to documents array
-    const updatedDocs = uploadedFiles
-      .filter((f) => f.type === 'doc' && f.progress === 100)
-      .map((f) => ({
-        id: f.id,
-        name: f.name,
-        size: (f.size / (1024 * 1024)).toFixed(1) + ' MB',
-        addedDate: new Date().toISOString().split('T')[0],
-        url: f.url,
-      }));
+    if (isSubmitting || !validateForm()) return;
 
     const savedProperty: Property = {
-      id: property?.id || '',
+      id: savedId || property?.id || '',
       name,
       address,
       description,
@@ -260,9 +271,9 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
       deposit: parseFloat(deposit),
       dpe: `${dpe} (${getDpeKwh(dpe)} kWh/m².an)`,
       addedDate: property?.addedDate || new Date().toISOString(),
-      imageUrl,
-      photos: updatedPhotos,
-      documents: updatedDocs,
+      // Photos externes conservées ; les fichiers déposés sont envoyés à part.
+      imageUrl: property?.imageUrl,
+      photos: property?.photos,
       history: property?.history || [
         {
           id: `hist-${Date.now()}`,
@@ -280,37 +291,101 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
       leaseDuration: property?.leaseDuration,
     };
 
-    onSave(savedProperty);
+    setIsSubmitting(true);
+    setSubmitError('');
+    let saved: Property | void;
+    try {
+      saved = await onSave(savedProperty);
+    } catch (err) {
+      setSubmitError(getApiErrorMessage(err, "Une erreur est survenue lors de l'enregistrement."));
+      setIsSubmitting(false);
+      return;
+    }
+    if (!saved) {
+      setIsSubmitting(false);
+      return;
+    }
+
+    const propertyId = saved.id;
+    setSavedId(propertyId);
+    let latest: Property = saved;
+    try {
+      for (const fileId of removedFileIds) {
+        await deletePropertyFile(propertyId, fileId).catch((err: unknown) => {
+          // Déjà supprimé ailleurs : le résultat attendu est atteint.
+          if ((err as { response?: { status?: number } }).response?.status !== 404) throw err;
+        });
+      }
+      setRemovedFileIds([]);
+
+      for (const kind of ['photo', 'document'] as PropertyFileKind[]) {
+        const batch = pendingRef.current.filter((f) => f.kind === kind);
+        if (batch.length === 0) continue;
+        const ids = new Set(batch.map((f) => f.id));
+        latest = await uploadPropertyFiles(
+          propertyId,
+          kind,
+          batch.map((f) => f.file),
+          (progress) =>
+            setPendingFiles((prev) => prev.map((f) => (ids.has(f.id) ? { ...f, progress } : f))),
+        );
+        batch.forEach((f) => f.previewUrl && URL.revokeObjectURL(f.previewUrl));
+        setPendingFiles((prev) => prev.filter((f) => !ids.has(f.id)));
+        setSavedFiles(latest.files ?? []);
+      }
+    } catch (err) {
+      setPendingFiles((prev) => prev.map((f) => ({ ...f, progress: null })));
+      setSubmitError(
+        `Le bien est enregistré, mais certains fichiers n’ont pas pu être envoyés : ${getApiErrorMessage(
+          err,
+          'erreur réseau.',
+        )} Corrigez la liste puis enregistrez à nouveau.`,
+      );
+      setIsSubmitting(false);
+      return;
+    }
+
+    setIsSubmitting(false);
+    onSaved?.(latest);
   };
 
-  // Upload handler logic
+  /** Fichiers d'un type déjà sur le bien ou en attente d'envoi. */
+  const countOfKind = (kind: PropertyFileKind) =>
+    savedFiles.filter((f) => f.kind === kind && !removedFileIds.includes(f.id)).length +
+    pendingFiles.filter((f) => f.kind === kind).length;
+
+  // Upload handler logic : les fichiers sont vérifiés tout de suite, envoyés à l'enregistrement.
   const handleFilesAdded = (filesList: FileList | File[]) => {
-    const items: UploadedFile[] = Array.from(filesList).map((file) => {
-      const isImage = file.type.startsWith('image/');
-      const isPdf = file.type === 'application/pdf';
-      const fileUrl = isImage || isPdf ? URL.createObjectURL(file) : undefined;
-      return {
-        id: `file-${Date.now()}-${Math.random()}`,
-        name: file.name,
-        size: file.size,
-        progress: 0,
-        type: isImage ? 'photo' : 'doc',
-        url: fileUrl,
-      };
-    });
+    const files = Array.from(filesList);
+    const unsupported = files.find((file) => kindForFile(file) === null);
+    if (unsupported) {
+      setFileError(`« ${unsupported.name} » n’est ni une image (JPEG, PNG, WebP) ni un PDF.`);
+      return;
+    }
 
-    setUploadedFiles((prev) => [...prev, ...items]);
+    for (const kind of ['photo', 'document'] as PropertyFileKind[]) {
+      const ofKind = files.filter((file) => kindForFile(file) === kind);
+      const problem = ofKind.length ? validatePropertyFiles(kind, ofKind, countOfKind(kind)) : null;
+      if (problem) {
+        setFileError(problem);
+        return;
+      }
+    }
 
-    items.forEach((item) => {
-      let progress = 0;
-      const interval = setInterval(() => {
-        progress += 20;
-        setUploadedFiles((prev) => prev.map((f) => (f.id === item.id ? { ...f, progress } : f)));
-        if (progress >= 100) {
-          clearInterval(interval);
-        }
-      }, 200);
-    });
+    setFileError('');
+    setPendingFiles((prev) => [
+      ...prev,
+      ...files.map((file) => {
+        const kind = kindForFile(file) as PropertyFileKind;
+        return {
+          id: `pending-${Date.now()}-${Math.random()}`,
+          file,
+          kind,
+          previewUrl: kind === 'photo' ? URL.createObjectURL(file) : undefined,
+          progress: null,
+        };
+      }),
+    ]);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -330,23 +405,29 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
     }
   };
 
-  const deleteFile = (fileId: string) => {
-    setUploadedFiles((prev) => prev.filter((f) => f.id !== fileId));
+  const removePendingFile = (fileId: string) => {
+    setPendingFiles((prev) => {
+      const removed = prev.find((f) => f.id === fileId);
+      if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+      return prev.filter((f) => f.id !== fileId);
+    });
   };
 
-  const formatFileSize = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / 1048576).toFixed(1)} MB`;
-  };
+  const visibleSavedFiles = savedFiles.filter((f) => !removedFileIds.includes(f.id));
 
   const footerActions = (
     <>
       <Button variant="outline" type="button" onClick={onClose}>
         Annuler
       </Button>
-      <Button variant="primary" type="submit" onClick={handleSubmit}>
-        {isEditMode ? 'Enregistrer les modifications' : 'Créer le bien'}
+      <Button variant="primary" type="submit" onClick={handleSubmit} disabled={isSubmitting}>
+        {isSubmitting
+          ? pendingFiles.length > 0
+            ? 'Envoi des fichiers…'
+            : 'Enregistrement…'
+          : isEditMode
+            ? 'Enregistrer les modifications'
+            : 'Créer le bien'}
       </Button>
     </>
   );
@@ -359,6 +440,11 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
       footer={footerActions}
     >
       <form onSubmit={handleSubmit} className="property-form-element" noValidate>
+        {submitError && (
+          <div className="form-submit-error" role="alert">
+            ⚠️ {submitError}
+          </div>
+        )}
         {/* Step 1: General Info */}
         <fieldset className="form-section">
           <legend className="form-section-title">Informations Générales</legend>
@@ -580,62 +666,127 @@ export default function PropertyForm({ isOpen, onClose, onSave, property }: Prop
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
             role="button"
             tabIndex={0}
-            aria-label="Zone de dépôt de fichier. Cliquez ou déposez des fichiers pour les charger."
+            aria-label="Ajouter des photos ou des documents. Cliquez ou déposez des fichiers."
+            aria-describedby="property-files-hint"
           >
             <input
               type="file"
               ref={fileInputRef}
               style={{ display: 'none' }}
               multiple
+              accept="image/jpeg,image/png,image/webp,application/pdf"
               onChange={(e) => {
                 if (e.target.files && e.target.files.length > 0) {
                   handleFilesAdded(e.target.files);
                 }
+                e.target.value = '';
               }}
             />
-            <span className="dropzone-icon">📤</span>
+            <span className="dropzone-icon" aria-hidden="true">
+              📤
+            </span>
             <p className="dropzone-text">
               <strong>Glissez-déposez</strong> des fichiers ici ou <strong>cliquez</strong> pour en
               sélectionner.
             </p>
-            <span className="dropzone-sub">Images, PDF, contrats (Max 5Mo)</span>
+            <span className="dropzone-sub" id="property-files-hint">
+              Images JPEG, PNG ou WebP pour la galerie, PDF pour le coffre-fort — 5 Mo maximum par
+              fichier
+            </span>
           </div>
 
-          {/* Files List */}
-          {uploadedFiles.length > 0 && (
-            <ul className="uploaded-files-list">
-              {uploadedFiles.map((file) => (
+          {fileError && (
+            <p className="file-error" role="alert">
+              ⚠️ {fileError}
+            </p>
+          )}
+
+          {(visibleSavedFiles.length > 0 || pendingFiles.length > 0) && (
+            <ul className="uploaded-files-list" aria-label="Fichiers du bien">
+              {visibleSavedFiles.map((file) => (
                 <li key={file.id} className="uploaded-file-item">
-                  <span className="file-icon">{file.type === 'photo' ? '🖼️' : '📄'}</span>
+                  <SavedFileThumb file={file} />
                   <div className="file-info-container">
                     <div className="file-name-row">
                       <span className="file-name">{file.name}</span>
                       <span className="file-size">{formatFileSize(file.size)}</span>
                     </div>
-                    {file.progress < 100 ? (
-                      <div className="file-progress-track">
+                    <span className="file-status-success">
+                      ✓ {file.kind === 'photo' ? 'Photo' : 'Document'} enregistré
+                      {file.kind === 'photo' ? 'e' : ''}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="file-delete-btn"
+                    onClick={() => setRemovedFileIds((prev) => [...prev, file.id])}
+                    disabled={isSubmitting}
+                    aria-label={`Retirer le fichier ${file.name}`}
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+              {pendingFiles.map((file) => (
+                <li key={file.id} className="uploaded-file-item">
+                  {file.previewUrl ? (
+                    <img src={file.previewUrl} alt="" className="file-thumb" />
+                  ) : (
+                    <span className="file-icon" aria-hidden="true">
+                      {KIND_ICON[file.kind]}
+                    </span>
+                  )}
+                  <div className="file-info-container">
+                    <div className="file-name-row">
+                      <span className="file-name">{file.file.name}</span>
+                      <span className="file-size">{formatFileSize(file.file.size)}</span>
+                    </div>
+                    {file.progress !== null ? (
+                      <div
+                        className="file-progress-track"
+                        role="progressbar"
+                        aria-label={`Envoi de ${file.file.name}`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={file.progress}
+                      >
                         <div
                           className="file-progress-fill"
                           style={{ width: `${file.progress}%` }}
                         />
                       </div>
                     ) : (
-                      <span className="file-status-success">✓ Chargé avec succès</span>
+                      <span className="file-status-pending">
+                        {file.kind === 'photo' ? 'Photo' : 'Document'} envoyé
+                        {file.kind === 'photo' ? 'e' : ''} à l’enregistrement
+                      </span>
                     )}
                   </div>
                   <button
                     type="button"
                     className="file-delete-btn"
-                    onClick={() => deleteFile(file.id)}
-                    aria-label={`Supprimer le fichier ${file.name}`}
+                    onClick={() => removePendingFile(file.id)}
+                    disabled={isSubmitting}
+                    aria-label={`Retirer le fichier ${file.file.name}`}
                   >
                     ✕
                   </button>
                 </li>
               ))}
             </ul>
+          )}
+          {removedFileIds.length > 0 && (
+            <p className="file-status-pending" role="status">
+              {removedFileIds.length} fichier(s) retiré(s) à l’enregistrement.
+            </p>
           )}
         </fieldset>
       </form>

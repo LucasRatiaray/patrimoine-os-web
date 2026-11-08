@@ -1,3 +1,5 @@
+import type { PropertyFile } from './property';
+
 /** Justificatifs admis dans un dossier de location (décret n° 2015-1437). */
 export type CandidateDocumentCategory = 'identity' | 'residence' | 'professional' | 'tax';
 
@@ -50,5 +52,7 @@ export interface Listing {
   description: string;
   imageUrl?: string;
   photos: string[];
+  /** Photos déposées par le bailleur (servies par l'API, authentifiées) */
+  uploadedPhotos: PropertyFile[];
   ownerFirstName: string;
 }

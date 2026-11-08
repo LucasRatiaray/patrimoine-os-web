@@ -9,6 +9,21 @@ export interface ComparisonPhoto {
   date?: string;
 }
 
+export type PropertyFileKind = 'photo' | 'document';
+
+/** Photo de la galerie ou document du coffre-fort, stocké par l'API. */
+export interface PropertyFile {
+  id: string;
+  kind: PropertyFileKind;
+  name: string;
+  mimeType: string;
+  /** Taille en octets */
+  size: number;
+  addedDate: string;
+  /** Route de téléchargement, relative à l'API (authentifiée) */
+  url: string;
+}
+
 export interface Property {
   id: string;
   name: string;
@@ -30,15 +45,11 @@ export interface Property {
   tenantName?: string;
   leaseStart?: string;
   leaseDuration?: string;
+  /** Photos externes (URL publiques) ; les photos déposées sont dans `files`. */
   photos?: string[];
+  /** Photos et documents déposés */
+  files?: PropertyFile[];
   comparisons?: ComparisonPhoto[];
-  documents?: Array<{
-    id: string;
-    name: string;
-    size: string;
-    addedDate: string;
-    url?: string;
-  }>;
   history?: Array<{
     id: string;
     date: string;

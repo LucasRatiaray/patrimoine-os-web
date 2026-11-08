@@ -1,5 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
-import type { Property, PropertyStatus, ComparisonPhoto } from '../../types/property';
+import type {
+  Property,
+  PropertyFile,
+  PropertyFileKind,
+  PropertyStatus,
+  ComparisonPhoto,
+} from '../../types/property';
+import {
+  ACCEPT_ATTRIBUTE,
+  deletePropertyFile,
+  downloadFile,
+  fetchProperty,
+  formatFileSize,
+  uploadPropertyFiles,
+  validatePropertyFiles,
+} from '../../services/propertyService';
+import { getApiErrorMessage } from '../../services/apiError';
+import { useApiFileUrl } from '../../hooks/useApiFileUrl';
 import ComparisonUploadForm from './ComparisonUploadForm';
 import './PropertyDetail.css';
 
@@ -9,6 +26,8 @@ interface PropertyDetailProps {
   onEdit: () => void;
   onDelete: () => void;
   onRentOut?: () => void;
+  /** Le bien a changé (fichiers ajoutés ou supprimés). */
+  onPropertyChange?: (property: Property) => void;
 }
 
 type TabType = 'infos' | 'photos' | 'docs' | 'history';
@@ -19,38 +38,135 @@ const EVENT_ICON: Record<string, string> = {
   incident: '🔧',
 };
 
+/** Photo de la galerie : déposée (servie par l'API) ou URL externe. */
+interface GalleryItem {
+  key: string;
+  file?: PropertyFile;
+  url?: string;
+}
+
+function GalleryImage({
+  item,
+  alt,
+  className,
+}: {
+  item: GalleryItem;
+  alt: string;
+  className: string;
+}) {
+  const { url, failed } = useApiFileUrl(item.file?.url);
+  const src = item.file ? url : item.url;
+  if (!src) {
+    return (
+      <span className={`${className} gallery-img-placeholder`} role="img" aria-label={alt}>
+        {failed ? 'Aperçu indisponible' : 'Chargement…'}
+      </span>
+    );
+  }
+  return <img src={src} alt={alt} className={className} />;
+}
+
+function DocumentPreview({ file, onClose }: { file: PropertyFile; onClose: () => void }) {
+  const { url, failed } = useApiFileUrl(file.url);
+  const isPdf = file.mimeType === 'application/pdf';
+
+  return (
+    <div className="doc-preview-overlay" role="dialog" aria-modal="true" onClick={onClose}>
+      <div className="doc-preview-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="doc-preview-header">
+          <h3 className="doc-preview-title">{file.name}</h3>
+          <div style={{ display: 'flex', gap: 'var(--spacing-sm)' }}>
+            {url && (
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="doc-preview-external-link"
+              >
+                Ouvrir dans un nouvel onglet ↗
+              </a>
+            )}
+            <button
+              className="doc-preview-close-btn"
+              onClick={onClose}
+              aria-label="Fermer l’aperçu"
+              type="button"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div className="doc-preview-body">
+          {!url ? (
+            <p className="doc-preview-status" role="status">
+              {failed ? 'Aperçu indisponible.' : 'Chargement du document…'}
+            </p>
+          ) : isPdf ? (
+            <iframe
+              src={url}
+              title={file.name}
+              width="100%"
+              height="100%"
+              style={{ border: 'none', borderRadius: 'var(--radius-md)' }}
+            />
+          ) : (
+            <div className="doc-preview-image-wrapper">
+              <img src={url} alt={file.name} className="doc-preview-image" />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function PropertyDetail({
   property,
   onClose,
   onEdit,
   onDelete,
   onRentOut,
+  onPropertyChange,
 }: PropertyDetailProps) {
   const [activeTab, setActiveTab] = useState<TabType>('infos');
-  const [mainPhoto, setMainPhoto] = useState<string>('');
+  const [mainPhotoKey, setMainPhotoKey] = useState<string | null>(null);
   const [photoSubTab, setPhotoSubTab] = useState<'general' | 'comparisons'>('general');
   const [localComparisons, setLocalComparisons] = useState<ComparisonPhoto[]>([]);
   const [selectedComparison, setSelectedComparison] = useState<ComparisonPhoto | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
 
-  const [localDocuments, setLocalDocuments] = useState<any[]>([]);
-  const [uploadingFiles, setUploadingFiles] = useState<
-    Array<{ id: string; name: string; size: string; progress: number }>
-  >([]);
+  /** Envoi en cours : type de fichiers et avancement (0-100). */
+  const [upload, setUpload] = useState<{ kind: PropertyFileKind; progress: number } | null>(null);
+  const [fileError, setFileError] = useState<{ kind: PropertyFileKind; message: string } | null>(
+    null,
+  );
   const [isDragOver, setIsDragOver] = useState(false);
-  const [previewDoc, setPreviewDoc] = useState<{
-    url: string;
-    name: string;
-    type: 'pdf' | 'image';
-  } | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<PropertyFile | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+
+  const uploadedPhotos = (property.files ?? []).filter((f) => f.kind === 'photo');
+  const documents = (property.files ?? []).filter((f) => f.kind === 'document');
+  const gallery: GalleryItem[] = [
+    ...uploadedPhotos.map((file) => ({ key: file.id, file })),
+    ...(property.photos ?? []).map((url, i) => ({ key: `url-${i}`, url })),
+  ];
+  const mainPhoto = gallery.find((item) => item.key === mainPhotoKey) ?? gallery[0];
 
   useEffect(() => {
     setLocalComparisons(property.comparisons || []);
-    setLocalDocuments(property.documents || []);
   }, [property]);
+
+  // Nouveau bien affiché : retour à l'onglet Infos, sans message d'un autre bien.
+  useEffect(() => {
+    setActiveTab('infos');
+    setMainPhotoKey(null);
+    setFileError(null);
+    setPreviewDoc(null);
+  }, [property.id]);
 
   const handleSaveComparison = (compData: Omit<ComparisonPhoto, 'id'>) => {
     const newComp: ComparisonPhoto = {
@@ -60,97 +176,96 @@ export default function PropertyDetail({
     const updatedList = [...localComparisons, newComp];
     setLocalComparisons(updatedList);
     setIsUploadOpen(false);
-    // Pas encore d'API pour les fichiers : la comparaison reste locale.
+    // Pas encore d'API pour les comparatifs : ils restent locaux.
   };
 
-  const handleFileUpload = (files: FileList) => {
-    const acceptedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/jpg'];
-    const maxSizeBytes = 5 * 1024 * 1024; // 5 MB
-
-    Array.from(files).forEach((file) => {
-      if (!acceptedTypes.includes(file.type)) {
-        alert(
-          `Le fichier "${file.name}" n'est pas un format accepté. Seuls les PDF et les images (PNG, JPG) sont autorisés.`,
-        );
-        return;
-      }
-      if (file.size > maxSizeBytes) {
-        alert(`Le fichier "${file.name}" dépasse la taille limite de 5 Mo.`);
-        return;
-      }
-
-      const uploadId = `upload-${Date.now()}-${Math.random()}`;
-      const sizeStr = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
-
-      const newUpload = {
-        id: uploadId,
-        name: file.name,
-        size: sizeStr,
-        progress: 0,
-      };
-
-      setUploadingFiles((prev) => [...prev, newUpload]);
-
-      let progress = 0;
-      const interval = setInterval(async () => {
-        progress += 10;
-        setUploadingFiles((prev) =>
-          prev.map((up) => (up.id === uploadId ? { ...up, progress } : up)),
-        );
-
-        if (progress >= 100) {
-          clearInterval(interval);
-
-          const url = URL.createObjectURL(file);
-          const newDoc = {
-            id: `doc-${Date.now()}-${Math.random()}`,
-            name: file.name,
-            size: sizeStr,
-            addedDate: new Date().toISOString().split('T')[0],
-            url: url,
-          };
-
-          setUploadingFiles((prev) => prev.filter((up) => up.id !== uploadId));
-          // Pas encore d'API pour les fichiers : le document reste local.
-          setLocalDocuments((prev) => [...prev, newDoc]);
-        }
-      }, 150);
-    });
-  };
-
-  const handleDeleteDoc = (docId: string) => {
-    const confirmDelete = window.confirm('Êtes-vous sûr de vouloir supprimer ce document ?');
-    if (!confirmDelete) return;
-
-    setLocalDocuments((prev) => prev.filter((d) => d.id !== docId));
-  };
-
-  const handlePreviewDoc = (doc: { name: string; url?: string }) => {
-    let docUrl = doc.url;
-    if (!docUrl) {
-      const isPdf = doc.name.toLowerCase().endsWith('.pdf');
-      docUrl = isPdf
-        ? 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
-        : 'https://images.unsplash.com/photo-1584622781564-1d987f7333c1?auto=format&fit=crop&w=800&q=80';
+  const handleUpload = async (kind: PropertyFileKind, fileList: FileList | File[]) => {
+    const files = Array.from(fileList);
+    if (files.length === 0 || upload) return;
+    const existing = kind === 'photo' ? uploadedPhotos.length : documents.length;
+    const problem = validatePropertyFiles(kind, files, existing);
+    if (problem) {
+      setFileError({ kind, message: problem });
+      return;
     }
-    const isPdf = doc.name.toLowerCase().endsWith('.pdf');
-    setPreviewDoc({
-      url: docUrl,
-      name: doc.name,
-      type: isPdf ? 'pdf' : 'image',
-    });
+
+    setFileError(null);
+    setUpload({ kind, progress: 0 });
+    try {
+      const updated = await uploadPropertyFiles(property.id, kind, files, (progress) =>
+        setUpload({ kind, progress }),
+      );
+      onPropertyChange?.(updated);
+    } catch (err) {
+      setFileError({ kind, message: getApiErrorMessage(err, 'L’envoi a échoué.') });
+      // Un lot a pu passer avant l'erreur : la fiche est relue.
+      fetchProperty(property.id)
+        .then((fresh) => onPropertyChange?.(fresh))
+        .catch(() => undefined);
+    } finally {
+      setUpload(null);
+    }
   };
 
-  // Reset tab to 'infos' and initialize main photo when property changes
-  useEffect(() => {
-    setActiveTab('infos');
-    const defaultPhoto =
-      property.photos && property.photos.length > 0
-        ? property.photos[0]
-        : property.imageUrl ||
-          'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=600&q=80';
-    setMainPhoto(defaultPhoto);
-  }, [property]);
+  const handleDeleteFile = async (file: PropertyFile) => {
+    const label = file.kind === 'photo' ? 'cette photo' : `le document « ${file.name} »`;
+    if (!window.confirm(`Supprimer définitivement ${label} ?`)) return;
+
+    setFileError(null);
+    try {
+      await deletePropertyFile(property.id, file.id);
+      if (previewDoc?.id === file.id) setPreviewDoc(null);
+      onPropertyChange?.({
+        ...property,
+        files: (property.files ?? []).filter((f) => f.id !== file.id),
+      });
+    } catch (err) {
+      setFileError({
+        kind: file.kind,
+        message: getApiErrorMessage(err, 'La suppression a échoué.'),
+      });
+    }
+  };
+
+  const handleDownload = async (file: PropertyFile) => {
+    setFileError(null);
+    try {
+      await downloadFile(file.url, file.name);
+    } catch (err) {
+      setFileError({
+        kind: file.kind,
+        message: getApiErrorMessage(err, 'Le téléchargement a échoué.'),
+      });
+    }
+  };
+
+  const renderUploadFeedback = (kind: PropertyFileKind) => (
+    <>
+      {upload?.kind === kind && (
+        <div className="file-upload-progress">
+          <div className="file-upload-progress-label">
+            <span>Envoi en cours…</span>
+            <span>{upload.progress}%</span>
+          </div>
+          <div
+            className="file-upload-progress-track"
+            role="progressbar"
+            aria-label="Envoi des fichiers"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={upload.progress}
+          >
+            <div className="file-upload-progress-fill" style={{ width: `${upload.progress}%` }} />
+          </div>
+        </div>
+      )}
+      {fileError?.kind === kind && (
+        <p className="file-upload-error" role="alert">
+          ⚠️ {fileError.message}
+        </p>
+      )}
+    </>
+  );
 
   const getStatusBadgeClass = (statusVal: PropertyStatus) => {
     switch (statusVal) {
@@ -192,10 +307,6 @@ export default function PropertyDetail({
       month: 'short',
       year: 'numeric',
     });
-  };
-
-  const handleDownloadDoc = (docName: string) => {
-    alert(`Téléchargement du document "${docName}" lancé.`);
   };
 
   // 1. Info tab component
@@ -286,8 +397,6 @@ export default function PropertyDetail({
 
   // 2. Photos tab component
   const renderPhotosTab = () => {
-    const photosList = property.photos || [];
-
     return (
       <div className="tab-pane-content pane-photos animate-fade-in-tab">
         {/* Photo Sub Navigation */}
@@ -309,35 +418,80 @@ export default function PropertyDetail({
         </div>
 
         {photoSubTab === 'general' ? (
-          photosList.length === 0 ? (
-            <div className="tab-pane-empty">
-              <span className="empty-pane-icon">🖼️</span>
-              <h3>Aucune photo disponible</h3>
-              <p>Ajoutez des images du bien depuis l'outil d'édition pour remplir la galerie.</p>
+          <>
+            <div className="gallery-toolbar">
+              <span className="gallery-count">
+                {uploadedPhotos.length} photo{uploadedPhotos.length > 1 ? 's' : ''} déposée
+                {uploadedPhotos.length > 1 ? 's' : ''} (20 maximum)
+              </span>
+              <button
+                type="button"
+                className="btn-add-comparison"
+                onClick={() => photoInputRef.current?.click()}
+                disabled={upload !== null}
+              >
+                + Ajouter des photos
+              </button>
+              <input
+                type="file"
+                ref={photoInputRef}
+                style={{ display: 'none' }}
+                accept={ACCEPT_ATTRIBUTE.photo}
+                multiple
+                aria-label="Choisir des photos à ajouter"
+                onChange={(e) => {
+                  if (e.target.files) void handleUpload('photo', e.target.files);
+                  e.target.value = '';
+                }}
+              />
             </div>
-          ) : (
-            <>
-              <div className="gallery-main-container">
-                <img
-                  src={mainPhoto}
-                  alt={`${property.name} - Vue principale`}
-                  className="gallery-main-img"
-                />
+            {renderUploadFeedback('photo')}
+
+            {gallery.length === 0 || !mainPhoto ? (
+              <div className="tab-pane-empty">
+                <span className="empty-pane-icon">🖼️</span>
+                <h3>Aucune photo disponible</h3>
+                <p>
+                  Ajoutez des photos JPEG, PNG ou WebP (5 Mo maximum) : elles illustrent aussi
+                  l’annonce quand le bien est publié.
+                </p>
               </div>
-              <div className="gallery-thumbnails-grid">
-                {photosList.map((photo, index) => (
-                  <button
-                    key={index}
-                    className={`gallery-thumb-btn ${mainPhoto === photo ? 'gallery-thumb-btn--active' : ''}`}
-                    onClick={() => setMainPhoto(photo)}
-                    aria-label={`Afficher la photo ${index + 1}`}
-                  >
-                    <img src={photo} alt="Miniature" className="gallery-thumb-img" />
-                  </button>
-                ))}
-              </div>
-            </>
-          )
+            ) : (
+              <>
+                <div className="gallery-main-container">
+                  <GalleryImage
+                    item={mainPhoto}
+                    alt={`${property.name} - Vue principale`}
+                    className="gallery-main-img"
+                  />
+                  {mainPhoto.file && (
+                    <button
+                      type="button"
+                      className="gallery-delete-btn"
+                      onClick={() => mainPhoto.file && void handleDeleteFile(mainPhoto.file)}
+                      aria-label={`Supprimer la photo ${mainPhoto.file.name}`}
+                    >
+                      🗑️ Supprimer
+                    </button>
+                  )}
+                </div>
+                <div className="gallery-thumbnails-grid">
+                  {gallery.map((item, index) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className={`gallery-thumb-btn ${mainPhoto.key === item.key ? 'gallery-thumb-btn--active' : ''}`}
+                      onClick={() => setMainPhotoKey(item.key)}
+                      aria-label={`Afficher la photo ${index + 1}`}
+                      aria-pressed={mainPhoto.key === item.key}
+                    >
+                      <GalleryImage item={item} alt="" className="gallery-thumb-img" />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </>
         ) : (
           /* COMPARISONS SUB-TAB */
           <div className="comparisons-container">
@@ -428,24 +582,29 @@ export default function PropertyDetail({
       e.preventDefault();
       setIsDragOver(false);
       if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        handleFileUpload(e.dataTransfer.files);
+        void handleUpload('document', e.dataTransfer.files);
       }
     };
 
     return (
       <div className="tab-pane-content pane-docs animate-fade-in-tab">
-        <p className="doc-local-notice" role="note">
-          Les documents ajoutés ici ne sont pas encore enregistrés sur le serveur : ils
-          disparaissent au rechargement de la page.
-        </p>
-
         {/* Drag & Drop Upload Zone */}
         <div
           className={`doc-upload-zone ${isDragOver ? 'doc-upload-zone--dragging' : ''}`}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          onClick={() => fileInputRef.current?.click()}
+          onClick={() => upload === null && fileInputRef.current?.click()}
+          onKeyDown={(e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && upload === null) {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          role="button"
+          tabIndex={0}
+          aria-label="Ajouter des documents au coffre-fort. Cliquez ou déposez des fichiers."
+          aria-disabled={upload !== null}
           style={{ cursor: 'pointer' }}
         >
           <span className="upload-zone-icon" style={{ fontSize: '32px', marginBottom: '8px' }}>
@@ -466,79 +625,25 @@ export default function PropertyDetail({
             className="upload-zone-sub"
             style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}
           >
-            Formats acceptés : PDF, PNG, JPG (Max 5 Mo)
+            Formats acceptés : PDF, JPEG, PNG, WebP (5 Mo maximum, 30 documents par bien)
           </span>
           <input
             type="file"
             ref={fileInputRef}
-            onChange={(e) => e.target.files && handleFileUpload(e.target.files)}
+            onChange={(e) => {
+              if (e.target.files) void handleUpload('document', e.target.files);
+              e.target.value = '';
+            }}
             style={{ display: 'none' }}
-            accept=".pdf,image/png,image/jpeg,image/jpg"
+            accept={ACCEPT_ATTRIBUTE.document}
             multiple
           />
         </div>
-
-        {/* Uploading Files Progress Bars */}
-        {uploadingFiles.length > 0 && (
-          <div className="uploading-progress-list" style={{ marginTop: 'var(--spacing-md)' }}>
-            {uploadingFiles.map((file) => (
-              <div
-                key={file.id}
-                className="uploading-progress-item"
-                style={{
-                  border: '1px solid var(--color-border)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '10px 14px',
-                  backgroundColor: 'var(--color-bg-page)',
-                  marginBottom: 'var(--spacing-sm)',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    marginBottom: '6px',
-                    fontSize: '12px',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontWeight: 'var(--font-weight-semibold)',
-                      color: 'var(--color-text-primary)',
-                    }}
-                  >
-                    {file.name}
-                  </span>
-                  <span style={{ color: 'var(--color-text-muted)' }}>
-                    {file.progress}% ({file.size})
-                  </span>
-                </div>
-                <div
-                  style={{
-                    width: '100%',
-                    height: '4px',
-                    backgroundColor: 'var(--color-border)',
-                    borderRadius: '2px',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: `${file.progress}%`,
-                      height: '100%',
-                      backgroundColor: 'var(--color-brand)',
-                      transition: 'width 0.15s ease-out',
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        {renderUploadFeedback('document')}
 
         {/* Completed Documents List */}
         <div className="docs-list-wrapper" style={{ marginTop: 'var(--spacing-md)' }}>
-          {localDocuments.length === 0 && uploadingFiles.length === 0 ? (
+          {documents.length === 0 ? (
             <div
               className="tab-pane-empty"
               style={{
@@ -553,66 +658,43 @@ export default function PropertyDetail({
             </div>
           ) : (
             <ul className="docs-vault-list">
-              {localDocuments.map((doc) => (
+              {documents.map((doc) => (
                 <li key={doc.id} className="doc-vault-item">
                   <span className="doc-vault-icon" aria-hidden="true" style={{ fontSize: '24px' }}>
-                    {doc.name.toLowerCase().endsWith('.pdf') ? '📕' : '🖼️'}
+                    {doc.mimeType === 'application/pdf' ? '📕' : '🖼️'}
                   </span>
                   <div className="doc-vault-info">
                     <span className="doc-vault-name">{doc.name}</span>
                     <span className="doc-vault-meta">
-                      Date d'ajout : {formatDate(doc.addedDate)} · Taille : {doc.size}
+                      Date d'ajout : {formatDate(doc.addedDate)} · Taille :{' '}
+                      {formatFileSize(doc.size)}
                     </span>
                   </div>
-                  <div className="doc-vault-actions" style={{ display: 'flex', gap: '4px' }}>
+                  <div className="doc-vault-actions">
                     <button
                       className="doc-vault-btn doc-vault-btn-preview"
-                      onClick={() => handlePreviewDoc(doc)}
+                      onClick={() => setPreviewDoc(doc)}
                       aria-label={`Prévisualiser le document ${doc.name}`}
                       title="Prévisualiser"
                       type="button"
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        padding: '6px',
-                        fontSize: '16px',
-                        borderRadius: 'var(--radius-sm)',
-                      }}
                     >
                       👁️
                     </button>
                     <button
                       className="doc-vault-btn doc-vault-btn-download"
-                      onClick={() => handleDownloadDoc(doc.name)}
+                      onClick={() => void handleDownload(doc)}
                       aria-label={`Télécharger le document ${doc.name}`}
                       title="Télécharger"
                       type="button"
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        padding: '6px',
-                        fontSize: '16px',
-                        borderRadius: 'var(--radius-sm)',
-                      }}
                     >
                       📥
                     </button>
                     <button
                       className="doc-vault-btn doc-vault-btn-delete"
-                      onClick={() => handleDeleteDoc(doc.id)}
+                      onClick={() => void handleDeleteFile(doc)}
                       aria-label={`Supprimer le document ${doc.name}`}
                       title="Supprimer"
                       type="button"
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        padding: '6px',
-                        fontSize: '16px',
-                        borderRadius: 'var(--radius-sm)',
-                      }}
                     >
                       🗑️
                     </button>
@@ -800,78 +882,7 @@ export default function PropertyDetail({
       />
 
       {/* ── Document Preview Modal ───────────────────────────────── */}
-      {previewDoc && (
-        <div
-          className="doc-preview-overlay"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setPreviewDoc(null)}
-        >
-          <div className="doc-preview-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="doc-preview-header">
-              <h3 className="doc-preview-title">{previewDoc.name}</h3>
-              <div style={{ display: 'flex', gap: 'var(--spacing-sm)' }}>
-                <a
-                  href={previewDoc.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="doc-preview-external-link"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    fontSize: '12px',
-                    color: 'var(--color-brand)',
-                    textDecoration: 'none',
-                    border: '1px solid var(--color-border)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '4px 10px',
-                    backgroundColor: 'var(--color-bg-card)',
-                  }}
-                >
-                  Ouvrir dans un nouvel onglet ↗
-                </a>
-                <button className="doc-preview-close-btn" onClick={() => setPreviewDoc(null)}>
-                  ✕
-                </button>
-              </div>
-            </div>
-
-            <div className="doc-preview-body">
-              {previewDoc.type === 'pdf' ? (
-                <iframe
-                  src={previewDoc.url}
-                  title={previewDoc.name}
-                  width="100%"
-                  height="100%"
-                  style={{ border: 'none', borderRadius: 'var(--radius-md)' }}
-                />
-              ) : (
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    height: '100%',
-                    width: '100%',
-                    overflow: 'auto',
-                  }}
-                >
-                  <img
-                    src={previewDoc.url}
-                    alt={previewDoc.name}
-                    style={{
-                      maxWidth: '100%',
-                      maxHeight: '100%',
-                      objectFit: 'contain',
-                      borderRadius: 'var(--radius-md)',
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {previewDoc && <DocumentPreview file={previewDoc} onClose={() => setPreviewDoc(null)} />}
     </div>
   );
 }

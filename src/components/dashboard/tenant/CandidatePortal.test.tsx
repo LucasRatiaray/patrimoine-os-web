@@ -8,6 +8,7 @@ import {
   submitApplication,
   updateApplicationStatus,
 } from '../../../services/candidateService';
+import { fetchFileBlob } from '../../../services/propertyService';
 import type { User } from '../../../types/api';
 import type { CandidateApplication, Listing } from '../../../types/candidate';
 
@@ -22,6 +23,11 @@ vi.mock('../../../services/candidateService', async (importOriginal) => {
     downloadApplicationDocument: vi.fn(),
   };
 });
+
+vi.mock('../../../services/propertyService', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../services/propertyService')>()),
+  fetchFileBlob: vi.fn(),
+}));
 
 const mockTenantUser: User = {
   id: 'user-3',
@@ -54,6 +60,7 @@ const listing: Listing = {
   dpe: 'C',
   description: '',
   photos: [],
+  uploadedPhotos: [],
   ownerFirstName: 'Jean',
 };
 
@@ -103,6 +110,39 @@ describe('CandidatePortal Component', () => {
 
     expect(await screen.findByText(/Veuillez sélectionner un bien immobilier/i)).toBeDefined();
     expect(submitApplication).not.toHaveBeenCalled();
+  });
+
+  it('previews the chosen listing with the photos uploaded by the owner', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:listing-photo');
+    URL.revokeObjectURL = vi.fn();
+    vi.mocked(fetchFileBlob).mockResolvedValue(new Blob(['img'], { type: 'image/jpeg' }));
+    vi.mocked(fetchListings).mockResolvedValue([
+      {
+        ...listing,
+        description: 'Lumineux, proche du métro',
+        uploadedPhotos: [
+          {
+            id: 'ph-1',
+            kind: 'photo',
+            name: 'salon.jpg',
+            mimeType: 'image/jpeg',
+            size: 1000,
+            addedDate: '2026-06-01T00:00:00Z',
+            url: '/listings/prop-1/photos/ph-1',
+          },
+        ],
+      },
+    ]);
+    render(<CandidatePortal user={mockTenantUser} />);
+
+    fireEvent.change(await screen.findByLabelText(/Bien immobilier convoité/i), {
+      target: { value: 'prop-1' },
+    });
+
+    expect(screen.getByText('Lumineux, proche du métro')).toBeDefined();
+    const photo = (await screen.findByAltText(/photo 1/i)) as HTMLImageElement;
+    expect(photo.src).toBe('blob:listing-photo');
+    expect(fetchFileBlob).toHaveBeenCalledWith('/listings/prop-1/photos/ph-1');
   });
 
   it('submits the application with the required documents', async () => {
