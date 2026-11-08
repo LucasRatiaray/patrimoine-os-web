@@ -1,4 +1,5 @@
 import type {
+  ComparisonDraft,
   Property,
   FetchPropertiesParams,
   PaginatedProperties,
@@ -210,3 +211,36 @@ export function formatFileSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} Mo`;
 }
+
+// --- Comparatifs avant/après ---
+
+export const MAX_COMPARISONS_PER_PROPERTY = 20;
+
+/** Enregistre un comparatif et ses deux photos ; renvoie le bien à jour. */
+export async function createComparison(
+  propertyId: string,
+  draft: ComparisonDraft,
+  onProgress?: (percent: number) => void,
+): Promise<Property> {
+  const form = new FormData();
+  form.append('title', draft.title);
+  form.append('category', draft.category);
+  if (draft.date) form.append('doneOn', draft.date);
+  form.append('before', draft.before);
+  form.append('after', draft.after);
+
+  const response = await apiClient.post<Property>(`/properties/${propertyId}/comparisons`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress: (event) => {
+      if (event.total) onProgress?.(Math.round((event.loaded / event.total) * 100));
+    },
+  });
+  return response.data;
+}
+
+export async function deleteComparison(propertyId: string, comparisonId: string): Promise<void> {
+  await apiClient.delete(`/properties/${propertyId}/comparisons/${comparisonId}`);
+}
+
+/** Les images servies par l'API demandent le jeton ; les URL externes non. */
+export const isApiFileUrl = (url: string) => url.startsWith('/');

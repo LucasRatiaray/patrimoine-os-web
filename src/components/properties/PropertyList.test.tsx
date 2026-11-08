@@ -36,7 +36,9 @@ vi.mock('leaflet', () => {
 });
 
 // Mock the property service calls
-vi.mock('../../services/propertyService', () => ({
+vi.mock('../../services/propertyService', async (importOriginal) => ({
+  // Constantes et utilitaires réels ; seuls les appels réseau sont simulés.
+  ...(await importOriginal<typeof import('../../services/propertyService')>()),
   fetchProperties: vi.fn().mockResolvedValue({
     properties: [
       {

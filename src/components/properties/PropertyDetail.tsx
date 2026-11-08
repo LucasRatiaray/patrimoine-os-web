@@ -4,10 +4,15 @@ import type {
   PropertyFile,
   PropertyFileKind,
   PropertyStatus,
+  ComparisonDraft,
   ComparisonPhoto,
 } from '../../types/property';
 import {
   ACCEPT_ATTRIBUTE,
+  MAX_COMPARISONS_PER_PROPERTY,
+  createComparison,
+  deleteComparison,
+  isApiFileUrl,
   deletePropertyFile,
   downloadFile,
   fetchProperty,
@@ -64,6 +69,36 @@ function GalleryImage({
     );
   }
   return <img src={src} alt={alt} className={className} />;
+}
+
+/** Image d'un comparatif : route de l'API (chargée avec le jeton) ou URL externe. */
+function ComparisonImage({
+  url,
+  alt,
+  className,
+  style,
+}: {
+  url: string;
+  alt: string;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  const apiUrl = isApiFileUrl(url) ? url : null;
+  const { url: blobUrl, failed } = useApiFileUrl(apiUrl);
+  const src = apiUrl ? blobUrl : url;
+  if (!src) {
+    return (
+      <span
+        className={`${className ?? ''} gallery-img-placeholder`}
+        style={style}
+        role="img"
+        aria-label={alt}
+      >
+        {failed ? 'Aperçu indisponible' : 'Chargement…'}
+      </span>
+    );
+  }
+  return <img src={src} alt={alt} className={className} style={style} />;
 }
 
 function DocumentPreview({ file, onClose }: { file: PropertyFile; onClose: () => void }) {
@@ -132,7 +167,6 @@ export default function PropertyDetail({
   const [activeTab, setActiveTab] = useState<TabType>('infos');
   const [mainPhotoKey, setMainPhotoKey] = useState<string | null>(null);
   const [photoSubTab, setPhotoSubTab] = useState<'general' | 'comparisons'>('general');
-  const [localComparisons, setLocalComparisons] = useState<ComparisonPhoto[]>([]);
   const [selectedComparison, setSelectedComparison] = useState<ComparisonPhoto | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -144,6 +178,7 @@ export default function PropertyDetail({
   );
   const [isDragOver, setIsDragOver] = useState(false);
   const [previewDoc, setPreviewDoc] = useState<PropertyFile | null>(null);
+  const [comparisonError, setComparisonError] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -156,28 +191,44 @@ export default function PropertyDetail({
   ];
   const mainPhoto = gallery.find((item) => item.key === mainPhotoKey) ?? gallery[0];
 
-  useEffect(() => {
-    setLocalComparisons(property.comparisons || []);
-  }, [property]);
-
   // Nouveau bien affiché : retour à l'onglet Infos, sans message d'un autre bien.
   useEffect(() => {
     setActiveTab('infos');
     setMainPhotoKey(null);
     setFileError(null);
     setPreviewDoc(null);
+    setComparisonError('');
+    setSelectedComparison(null);
   }, [property.id]);
 
-  const handleSaveComparison = (compData: Omit<ComparisonPhoto, 'id'>) => {
-    const newComp: ComparisonPhoto = {
-      ...compData,
-      id: `comp-${Date.now()}`,
-    };
-    const updatedList = [...localComparisons, newComp];
-    setLocalComparisons(updatedList);
+  const comparisons = property.comparisons ?? [];
+
+  /** L'erreur éventuelle remonte au formulaire, qui l'affiche. */
+  const handleSaveComparison = async (draft: ComparisonDraft) => {
+    const updated = await createComparison(property.id, draft);
     setIsUploadOpen(false);
-    // Pas encore d'API pour les comparatifs : ils restent locaux.
+    setComparisonError('');
+    onPropertyChange?.(updated);
   };
+
+  const handleDeleteComparison = async (comparison: ComparisonPhoto) => {
+    if (!window.confirm(`Supprimer définitivement le comparatif « ${comparison.title} » ?`)) {
+      return;
+    }
+    setComparisonError('');
+    try {
+      await deleteComparison(property.id, comparison.id);
+      if (selectedComparison?.id === comparison.id) setSelectedComparison(null);
+      onPropertyChange?.({
+        ...property,
+        comparisons: comparisons.filter((c) => c.id !== comparison.id),
+      });
+    } catch (err) {
+      setComparisonError(getApiErrorMessage(err, 'La suppression a échoué.'));
+    }
+  };
+
+  const canAddComparison = comparisons.length < MAX_COMPARISONS_PER_PROPERTY;
 
   const handleUpload = async (kind: PropertyFileKind, fileList: FileList | File[]) => {
     const files = Array.from(fileList);
@@ -413,7 +464,7 @@ export default function PropertyDetail({
             onClick={() => setPhotoSubTab('comparisons')}
             type="button"
           >
-            Comparatif Travaux ({localComparisons.length})
+            Comparatif Travaux ({comparisons.length})
           </button>
         </div>
 
@@ -501,12 +552,23 @@ export default function PropertyDetail({
                 className="btn-add-comparison"
                 onClick={() => setIsUploadOpen(true)}
                 type="button"
+                disabled={!canAddComparison}
+                title={
+                  canAddComparison
+                    ? undefined
+                    : `Limite de ${MAX_COMPARISONS_PER_PROPERTY} comparatifs atteinte`
+                }
               >
                 + Nouveau comparatif
               </button>
             </div>
+            {comparisonError && (
+              <p className="file-upload-error" role="alert">
+                ⚠️ {comparisonError}
+              </p>
+            )}
 
-            {localComparisons.length === 0 ? (
+            {comparisons.length === 0 ? (
               <div
                 className="tab-pane-empty"
                 style={{
@@ -531,31 +593,45 @@ export default function PropertyDetail({
               </div>
             ) : (
               <div className="comparisons-grid">
-                {localComparisons.map((comp) => (
+                {comparisons.map((comp) => (
                   <div key={comp.id} className="comparison-card">
                     <div className="comparison-card-images">
                       <div className="comparison-thumb-box">
-                        <img src={comp.beforeUrl} alt="Avant" />
+                        <ComparisonImage url={comp.beforeUrl} alt={`${comp.title} — avant`} />
                         <span className="thumb-label">Avant</span>
                       </div>
                       <div className="comparison-thumb-box">
-                        <img src={comp.afterUrl} alt="Après" />
+                        <ComparisonImage url={comp.afterUrl} alt={`${comp.title} — après`} />
                         <span className="thumb-label">Après</span>
                       </div>
                     </div>
                     <div className="comparison-card-body">
                       <span className="comparison-card-category">{comp.category}</span>
                       <h4 className="comparison-card-title">{comp.title}</h4>
-                      <button
-                        className="comparison-view-btn"
-                        onClick={() => {
-                          setSelectedComparison(comp);
-                          setIsFullscreen(false);
-                        }}
-                        type="button"
-                      >
-                        Comparer
-                      </button>
+                      {comp.date && (
+                        <span className="comparison-card-date">{formatDate(comp.date)}</span>
+                      )}
+                      <div className="comparison-card-actions">
+                        <button
+                          className="comparison-view-btn"
+                          onClick={() => {
+                            setSelectedComparison(comp);
+                            setIsFullscreen(false);
+                          }}
+                          type="button"
+                        >
+                          Comparer
+                        </button>
+                        <button
+                          className="comparison-delete-btn"
+                          onClick={() => void handleDeleteComparison(comp)}
+                          type="button"
+                          aria-label={`Supprimer le comparatif ${comp.title}`}
+                          title="Supprimer"
+                        >
+                          🗑️
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -895,11 +971,15 @@ function BeforeAfterSlider({ comparison }: { comparison: ComparisonPhoto }) {
     <div className="ba-slider-widget">
       <div className="ba-slider-images-wrapper">
         {/* AFTER IMAGE (Background) */}
-        <img src={comparison.afterUrl} alt="Après travaux" className="ba-img ba-img-after" />
+        <ComparisonImage
+          url={comparison.afterUrl}
+          alt="Après travaux"
+          className="ba-img ba-img-after"
+        />
 
         {/* BEFORE IMAGE (Clipped) */}
-        <img
-          src={comparison.beforeUrl}
+        <ComparisonImage
+          url={comparison.beforeUrl}
           alt="Avant travaux"
           className="ba-img ba-img-before"
           style={{

@@ -1,14 +1,19 @@
-import React, { useState, useRef } from 'react';
-import type { ComparisonPhoto } from '../../types/property';
+import React, { useState, useRef, useEffect } from 'react';
+import type { ComparisonDraft } from '../../types/property';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
+import { ACCEPT_ATTRIBUTE, validatePropertyFiles } from '../../services/propertyService';
+import { getApiErrorMessage } from '../../services/apiError';
 import './PropertyForm.css'; // Reusing premium modal wrapper layout styles
 
 interface ComparisonUploadFormProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (comparison: Omit<ComparisonPhoto, 'id'>) => void;
+  /** Envoie le comparatif ; une erreur levée est affichée dans le formulaire. */
+  onSave: (draft: ComparisonDraft) => Promise<void> | void;
 }
+
+type Side = 'before' | 'after';
 
 const CATEGORIES = [
   'Cuisine',
@@ -32,8 +37,12 @@ export default function ComparisonUploadForm({
   const [date, setDate] = useState('');
 
   // Image files / previews
+  const [beforeFile, setBeforeFile] = useState<File | null>(null);
+  const [afterFile, setAfterFile] = useState<File | null>(null);
   const [beforePreview, setBeforePreview] = useState<string | null>(null);
   const [afterPreview, setAfterPreview] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Drag states
   const [dragBeforeActive, setDragBeforeActive] = useState(false);
@@ -43,17 +52,42 @@ export default function ComparisonUploadForm({
   const fileInputBeforeRef = useRef<HTMLInputElement>(null);
   const fileInputAfterRef = useRef<HTMLInputElement>(null);
 
-  const handleFile = (file: File, type: 'before' | 'after') => {
-    if (!file.type.startsWith('image/')) {
-      alert('Veuillez déposer un fichier image valide.');
+  // Les aperçus locaux sont libérés quand ils sont remplacés ou retirés.
+  useEffect(
+    () => () => void (beforePreview && URL.revokeObjectURL(beforePreview)),
+    [beforePreview],
+  );
+  useEffect(() => () => void (afterPreview && URL.revokeObjectURL(afterPreview)), [afterPreview]);
+
+  const setImage = (type: Side, file: File | null) => {
+    const preview = file ? URL.createObjectURL(file) : null;
+    if (type === 'before') {
+      setBeforeFile(file);
+      setBeforePreview(preview);
+    } else {
+      setAfterFile(file);
+      setAfterPreview(preview);
+    }
+  };
+
+  const handleFile = (file: File, type: Side) => {
+    const problem = validatePropertyFiles('photo', [file], 0);
+    if (problem) {
+      setError(problem);
       return;
     }
-    const url = URL.createObjectURL(file);
-    if (type === 'before') {
-      setBeforePreview(url);
-    } else {
-      setAfterPreview(url);
-    }
+    setError('');
+    setImage(type, file);
+  };
+
+  const resetForm = () => {
+    setTitle('');
+    setCategory('Cuisine');
+    setCustomCategory('');
+    setDate('');
+    setImage('before', null);
+    setImage('after', null);
+    setError('');
   };
 
   const handleDrag = (e: React.DragEvent, type: 'before' | 'after', active: boolean) => {
@@ -80,36 +114,40 @@ export default function ComparisonUploadForm({
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'before' | 'after') => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: Side) => {
     if (e.target.files && e.target.files[0]) {
       handleFile(e.target.files[0], type);
     }
+    e.target.value = '';
   };
 
-  const handleSubmit = (e?: React.FormEvent) => {
+  const canSubmit = title.trim().length >= 2 && !!beforeFile && !!afterFile && !isSubmitting;
+
+  const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!title.trim() || !beforePreview || !afterPreview) {
-      alert('Veuillez remplir le titre et téléverser les deux images.');
+    if (!beforeFile || !afterFile || title.trim().length < 2) {
+      setError('Indiquez un titre (2 caractères minimum) et ajoutez les deux photos.');
       return;
     }
 
     const finalCategory = category === 'Autre' ? customCategory.trim() || 'Autre' : category;
 
-    onSave({
-      title: title.trim(),
-      category: finalCategory,
-      beforeUrl: beforePreview,
-      afterUrl: afterPreview,
-      date: date || new Date().toISOString().split('T')[0],
-    });
-
-    // Reset form states
-    setTitle('');
-    setCategory('Cuisine');
-    setCustomCategory('');
-    setDate('');
-    setBeforePreview(null);
-    setAfterPreview(null);
+    setIsSubmitting(true);
+    setError('');
+    try {
+      await onSave({
+        title: title.trim(),
+        category: finalCategory,
+        date: date || undefined,
+        before: beforeFile,
+        after: afterFile,
+      });
+      resetForm();
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'L’enregistrement du comparatif a échoué.'));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -122,16 +160,18 @@ export default function ComparisonUploadForm({
           <Button variant="outline" onClick={onClose}>
             Annuler
           </Button>
-          <Button
-            onClick={() => handleSubmit()}
-            disabled={!title.trim() || !beforePreview || !afterPreview}
-          >
-            Ajouter le comparatif
+          <Button onClick={() => void handleSubmit()} disabled={!canSubmit}>
+            {isSubmitting ? 'Envoi des photos…' : 'Ajouter le comparatif'}
           </Button>
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="property-form-element">
+      <form onSubmit={(e) => void handleSubmit(e)} className="property-form-element">
+        {error && (
+          <div className="form-submit-error" role="alert">
+            ⚠️ {error}
+          </div>
+        )}
         <div className="form-field-group" style={{ gridTemplateColumns: '1fr 1fr' }}>
           {/* Title */}
           <div className="form-group" style={{ gridColumn: 'span 2' }}>
@@ -269,6 +309,15 @@ export default function ComparisonUploadForm({
                 Photo : Avant *
               </label>
               <div
+                role="button"
+                tabIndex={0}
+                aria-label={`Choisir la photo avant travaux${beforeFile ? ` (${beforeFile.name})` : ''}`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInputBeforeRef.current?.click();
+                  }
+                }}
                 className={`file-dropzone ${dragBeforeActive ? 'file-dropzone--dragging' : ''}`}
                 onDragEnter={(e) => handleDrag(e, 'before', true)}
                 onDragOver={(e) => handleDrag(e, 'before', true)}
@@ -294,7 +343,7 @@ export default function ComparisonUploadForm({
                       className="file-delete-btn"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setBeforePreview(null);
+                        setImage('before', null);
                       }}
                       style={{
                         position: 'absolute',
@@ -310,7 +359,7 @@ export default function ComparisonUploadForm({
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
-                      aria-label="Supprimer la photo"
+                      aria-label="Retirer cette photo"
                     >
                       ✕
                     </button>
@@ -326,8 +375,9 @@ export default function ComparisonUploadForm({
                 <input
                   ref={fileInputBeforeRef}
                   type="file"
-                  accept="image/*"
+                  accept={ACCEPT_ATTRIBUTE.photo}
                   onChange={(e) => handleFileChange(e, 'before')}
+                  aria-label="Photo avant travaux"
                   style={{ display: 'none' }}
                 />
               </div>
@@ -348,6 +398,15 @@ export default function ComparisonUploadForm({
                 Photo : Après *
               </label>
               <div
+                role="button"
+                tabIndex={0}
+                aria-label={`Choisir la photo après travaux${afterFile ? ` (${afterFile.name})` : ''}`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInputAfterRef.current?.click();
+                  }
+                }}
                 className={`file-dropzone ${dragAfterActive ? 'file-dropzone--dragging' : ''}`}
                 onDragEnter={(e) => handleDrag(e, 'after', true)}
                 onDragOver={(e) => handleDrag(e, 'after', true)}
@@ -373,7 +432,7 @@ export default function ComparisonUploadForm({
                       className="file-delete-btn"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setAfterPreview(null);
+                        setImage('after', null);
                       }}
                       style={{
                         position: 'absolute',
@@ -389,7 +448,7 @@ export default function ComparisonUploadForm({
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
-                      aria-label="Supprimer la photo"
+                      aria-label="Retirer cette photo"
                     >
                       ✕
                     </button>
@@ -405,8 +464,9 @@ export default function ComparisonUploadForm({
                 <input
                   ref={fileInputAfterRef}
                   type="file"
-                  accept="image/*"
+                  accept={ACCEPT_ATTRIBUTE.photo}
                   onChange={(e) => handleFileChange(e, 'after')}
+                  aria-label="Photo après travaux"
                   style={{ display: 'none' }}
                 />
               </div>
