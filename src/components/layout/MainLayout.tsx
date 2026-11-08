@@ -13,6 +13,7 @@ import { Logo } from '../ui/Logo';
 import './MainLayout.css';
 
 export type LayoutTab =
+  | 'home'
   | 'dashboard'
   | 'properties'
   | 'tenants'

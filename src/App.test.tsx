@@ -60,6 +60,26 @@ describe('App Routing', () => {
     expect(screen.queryByRole('heading', { level: 1, name: 'Créer un compte' })).toBeNull();
   });
 
+  it('shows the public home page on "/" without a session', () => {
+    render(<App />);
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/au même endroit/);
+    expect(window.location.pathname).toBe('/');
+    expect(screen.queryByRole('navigation', { name: 'Navigation principale' })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: /^Tableau de bord$/ })).toBeNull();
+  });
+
+  it('opens sign-up with the owner type preselected from the home page', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Créer mon espace propriétaire/ })[0]);
+    expect(window.location.pathname + window.location.search).toBe('/register?role=owner');
+    expect(screen.getByRole('heading', { level: 1, name: 'Créer un compte' })).toBeDefined();
+    expect(screen.getByRole('radio', { name: /Propriétaire/ }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+  });
+
   it('renders RegisterPage on initial navigation to "/register"', () => {
     window.history.pushState(null, '', '/register');
     render(<App />);
