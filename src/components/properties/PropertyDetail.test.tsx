@@ -4,6 +4,8 @@ import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/re
 import PropertyDetail from './PropertyDetail';
 import type { Property, PropertyFile } from '../../types/property';
 import {
+  createComparison,
+  deleteComparison,
   deletePropertyFile,
   downloadFile,
   fetchFileBlob,
@@ -17,6 +19,8 @@ vi.mock('../../services/propertyService', async (importOriginal) => ({
   fetchFileBlob: vi.fn(),
   fetchProperty: vi.fn(),
   uploadPropertyFiles: vi.fn(),
+  createComparison: vi.fn(),
+  deleteComparison: vi.fn(),
 }));
 
 const diagnostic: PropertyFile = {
@@ -339,6 +343,71 @@ describe('PropertyDetail Component', () => {
     const closeVisualBtn = screen.getByRole('button', { name: 'Fermer la visualisation' });
     fireEvent.click(closeVisualBtn);
     expect(screen.queryByText('Renovation Salon Test (Salon)')).toBeNull();
+  });
+
+  it('saves a comparison through the API and deletes it', async () => {
+    const saved = {
+      id: 'comp-9',
+      title: 'Cuisine refaite',
+      category: 'Cuisine',
+      date: '2026-05-15',
+      beforeUrl: '/properties/prop-1/comparisons/comp-9/before',
+      afterUrl: '/properties/prop-1/comparisons/comp-9/after',
+    };
+    vi.mocked(createComparison).mockResolvedValue({ ...mockProperty, comparisons: [saved] });
+    vi.mocked(deleteComparison).mockResolvedValue(undefined);
+    const originalConfirm = window.confirm;
+    window.confirm = vi.fn().mockReturnValue(true);
+    const onPropertyChange = vi.fn();
+
+    const { rerender } = render(
+      <PropertyDetail
+        property={mockProperty}
+        onClose={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onPropertyChange={onPropertyChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole('tab', { name: /Photos/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Comparatif Travaux/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Nouveau comparatif/i }));
+
+    fireEvent.change(screen.getByLabelText(/Titre des travaux/i), {
+      target: { value: 'Cuisine refaite' },
+    });
+    const before = new File(['b'], 'avant.jpg', { type: 'image/jpeg' });
+    const after = new File(['a'], 'apres.jpg', { type: 'image/jpeg' });
+    fireEvent.change(screen.getByLabelText('Photo avant travaux'), { target: { files: [before] } });
+    fireEvent.change(screen.getByLabelText('Photo après travaux'), { target: { files: [after] } });
+    fireEvent.click(screen.getByRole('button', { name: /Ajouter le comparatif/i }));
+
+    await waitFor(() => expect(onPropertyChange).toHaveBeenCalled());
+    expect(createComparison).toHaveBeenCalledWith(
+      'prop-1',
+      expect.objectContaining({ title: 'Cuisine refaite', before, after }),
+    );
+
+    // Le parent renvoie le bien à jour : les photos sont chargées avec le jeton.
+    rerender(
+      <PropertyDetail
+        property={{ ...mockProperty, comparisons: [saved] }}
+        onClose={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onPropertyChange={onPropertyChange}
+      />,
+    );
+    expect(screen.getByText('Cuisine refaite')).toBeDefined();
+    await waitFor(() => expect(fetchFileBlob).toHaveBeenCalledWith(saved.beforeUrl));
+    expect(fetchFileBlob).toHaveBeenCalledWith(saved.afterUrl);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Supprimer le comparatif Cuisine refaite/i }),
+    );
+    await waitFor(() => expect(deleteComparison).toHaveBeenCalledWith('prop-1', 'comp-9'));
+    expect(onPropertyChange.mock.calls.at(-1)?.[0].comparisons).toEqual([]);
+    window.confirm = originalConfirm;
   });
 
   it('triggers onEdit and onDelete callbacks when buttons are clicked', () => {

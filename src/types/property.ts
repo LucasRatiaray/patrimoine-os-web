@@ -3,10 +3,23 @@ export type PropertyStatus = 'libre' | 'occupé' | 'travaux';
 export interface ComparisonPhoto {
   id: string;
   title: string;
+  /** Route authentifiée de l'API (`/properties/…/before`) ou URL externe */
   beforeUrl: string;
   afterUrl: string;
   category: string;
+  /** Fin des travaux, ou date d'ajout (AAAA-MM-JJ) */
   date?: string;
+  addedDate?: string;
+}
+
+/** Comparatif saisi, avant son envoi à l'API. */
+export interface ComparisonDraft {
+  title: string;
+  category: string;
+  /** AAAA-MM-JJ, facultative */
+  date?: string;
+  before: File;
+  after: File;
 }
 
 export type PropertyFileKind = 'photo' | 'document';
