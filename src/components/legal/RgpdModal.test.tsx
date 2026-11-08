@@ -66,6 +66,17 @@ describe('RgpdModal Component', () => {
     });
   });
 
+  it('reports a failed export instead of downloading a partial local copy', async () => {
+    vi.mocked(apiClient.get).mockRejectedValue(new Error('Network Error'));
+
+    render(<RgpdModal isOpen={true} onClose={() => {}} user={mockUser} />);
+    fireEvent.click(screen.getByRole('button', { name: /Télécharger mes données/i }));
+
+    expect((await screen.findByRole('alert')).textContent).toMatch(/injoignable/i);
+    expect(screen.queryByText(/Fichier téléchargé avec succès/i)).toBeNull();
+    expect(global.URL.createObjectURL).not.toHaveBeenCalled();
+  });
+
   it('displays confirmation form and submits account deletion', async () => {
     vi.mocked(apiClient.post).mockResolvedValue({
       data: { message: 'Compte supprimé' },
