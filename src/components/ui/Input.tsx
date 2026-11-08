@@ -1,4 +1,5 @@
 import { type InputHTMLAttributes, forwardRef, useId } from 'react';
+import { Icon } from './Icon';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -25,22 +26,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     };
 
     const labelStyle: React.CSSProperties = {
-      fontSize: 'var(--font-size-xs)',
+      fontSize: 'var(--font-size-sm)',
       fontWeight: 'var(--font-weight-semibold)',
-      color: error ? 'var(--color-danger)' : 'var(--color-text-secondary)',
-      textTransform: 'uppercase',
-      letterSpacing: '0.05em',
+      color: 'var(--color-text-primary)',
       userSelect: 'none',
     };
 
     const inputStyle: React.CSSProperties = {
-      padding: 'var(--spacing-sm) var(--spacing-md)',
-      fontSize: 'var(--font-size-sm)',
+      minHeight: 'var(--control-md)',
+      padding: '0 14px',
+      fontSize: '0.9375rem',
       fontFamily: 'var(--font-primary)',
       color: 'var(--color-text-primary)',
-      backgroundColor: disabled ? 'var(--color-bg-page)' : 'var(--color-bg-card)',
+      backgroundColor: disabled ? 'var(--color-bg-subtle)' : 'var(--color-bg-card)',
       border: '1px solid',
-      borderColor: error ? 'var(--color-danger)' : 'var(--color-border)',
+      borderColor: error ? 'var(--color-danger)' : 'var(--color-border-strong)',
       borderRadius: 'var(--radius-md)',
       outline: 'none',
       transition: 'all var(--transition-fast)',
@@ -49,10 +49,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     };
 
     const errorStyle: React.CSSProperties = {
-      fontSize: 'var(--font-size-xs)',
+      display: 'flex',
+      alignItems: 'flex-start',
+      gap: '6px',
+      fontSize: 'var(--font-size-sm)',
       color: 'var(--color-danger)',
       fontWeight: 'var(--font-weight-medium)',
-      marginTop: '2px',
     };
 
     return (
@@ -75,7 +77,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         />
         {error && (
           <span id={errorId} style={errorStyle} className="ui-input-error-msg">
-            ⚠️ {error}
+            <Icon name="alert" size={16} style={{ marginTop: '2px', flexShrink: 0 }} />
+            {error}
           </span>
         )}
       </div>

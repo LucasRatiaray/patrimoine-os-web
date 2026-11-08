@@ -1,0 +1,39 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background-color: var(--color-text-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.logo-mark svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--color-bg-card);
+}
+
+[data-theme='dark'] .logo-mark {
+  background-color: var(--color-brand);
+}
+
+[data-theme='dark'] .logo-mark svg {
+  stroke: var(--color-on-brand);
+}
+
+.logo-word {
+  font: 700 18px var(--font-display);
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+}
+
+.logo-word span {
+  color: var(--color-brand);
+}

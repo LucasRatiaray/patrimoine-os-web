@@ -1,46 +1,64 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap');
 
+/*
+ * Jetons de design — direction « fintech sobre ».
+ * Contrastes vérifiés (WCAG 2.2 AA) dans les deux thèmes : texte ≥ 4,5:1,
+ * éléments d'interface et graphiques ≥ 3:1. Les noms de variables restent
+ * ceux utilisés par tous les composants.
+ */
 :root {
-  /* Colors - Light Theme */
-  --color-brand: #4f46e5;
-  --color-brand-hover: #4338ca;
-  --color-brand-bg: #eef2ff;
+  /* Marque : sarcelle profond */
+  --color-brand: #0f766e;
+  --color-brand-hover: #115e59;
+  --color-brand-bg: #e7f5f3;
+  --color-brand-line: #9fd8cf;
   /* Texte posé sur la couleur de marque (boutons principaux). */
   --color-on-brand: #ffffff;
+  /* Série de graphique (validée : luminance, saturation, contraste). */
+  --color-chart: #0d9488;
+  --color-chart-ref: #475467;
 
-  /* Teintes foncées : lisibles en texte sur fond clair (WCAG AA, ≥ 4,5:1). */
-  --color-success: #047857;
-  --color-success-hover: #065f46;
+  --color-success: #067647;
+  --color-success-hover: #05603a;
   --color-on-success: #ffffff;
-  --color-success-bg: #ecfdf5;
+  --color-success-bg: #ecfdf3;
+  --color-success-line: #abefc6;
 
-  --color-warning: #b45309;
-  --color-warning-hover: #92400e;
-  --color-warning-bg: #fef3c7;
+  --color-warning: #b54708;
+  --color-warning-hover: #93370d;
+  --color-warning-bg: #fffaeb;
+  --color-warning-line: #fedf89;
 
-  --color-danger: #b91c1c;
-  --color-danger-hover: #991b1b;
+  --color-danger: #b42318;
+  --color-danger-hover: #912018;
   --color-on-danger: #ffffff;
-  --color-danger-bg: #fef2f2;
+  --color-danger-bg: #fef3f2;
+  --color-danger-line: #fecdca;
 
-  --color-info: #1d4ed8;
-  --color-info-hover: #1e40af;
-  --color-info-bg: #eff6ff;
+  --color-info: #175cd3;
+  --color-info-hover: #1849a9;
+  --color-info-bg: #eff8ff;
+  --color-info-line: #b2ddff;
 
-  --color-bg-page: #f3f4f6;
+  --color-bg-page: #f7f7f5;
   --color-bg-card: #ffffff;
   --color-bg-sidebar: #ffffff;
+  --color-bg-subtle: #f9faf9;
+  --color-bg-hover: #f2f4f3;
 
-  --color-text-primary: #111827;
-  --color-text-secondary: #4b5563;
-  --color-text-muted: #5b6472;
+  --color-text-primary: #0b1220;
+  --color-text-secondary: #2b3445;
+  --color-text-muted: #4d5869;
 
-  --color-border: #e5e7eb;
-  --color-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --color-border: #e4e7ec;
+  --color-border-strong: #c9cfd8;
+  --color-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-raised: 0 1px 3px rgba(16, 24, 40, 0.06), 0 12px 32px -12px rgba(16, 24, 40, 0.14);
 
   /* Typography */
-  --font-primary: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  --font-size-xs: 0.75rem; /* 12px */
+  --font-primary: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  --font-size-xs: 0.8125rem; /* 13px : plus petit corps de texte */
   --font-size-sm: 0.875rem; /* 14px */
   --font-size-base: 1rem; /* 16px */
   --font-size-lg: 1.125rem; /* 18px */
@@ -63,55 +81,79 @@
   --spacing-2xl: 3rem; /* 48px */
 
   /* Border Radius */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
+  --radius-sm: 0.5rem; /* 8px */
+  --radius-md: 0.625rem; /* 10px */
+  --radius-lg: 1rem; /* 16px */
+  --radius-xl: 1.5rem; /* 24px */
   --radius-full: 9999px;
+
+  /* Hauteurs de contrôle : cibles tactiles confortables (WCAG 2.5.8). */
+  --control-sm: 2.25rem; /* 36px */
+  --control-md: 2.75rem; /* 44px */
+  --control-lg: 3.25rem; /* 52px */
+
+  /* Alias employés par des feuilles existantes (jusqu'ici non définis). */
+  --spacing-xxl: var(--spacing-2xl);
+  --font-size-md: var(--font-size-base);
+  --font-size-xxs: var(--font-size-xs);
+  --radius-2xl: var(--radius-xl);
+  --color-bg-secondary: var(--color-bg-subtle);
+  --color-shadow-md: var(--shadow-raised);
+  --color-shadow-lg: var(--shadow-raised);
+  --color-shadow-hover: var(--shadow-raised);
+  --shadow-xl: var(--shadow-raised);
 
   /* Transitions */
   --transition-fast: 150ms ease;
   --transition-normal: 250ms ease;
 }
 
-/* Dark Theme Variables Override */
+/* Thème sombre : chaque teinte est choisie pour son fond, pas inversée. */
 [data-theme='dark'] {
-  /* Marque éclaircie pour rester lisible en texte sur fond sombre ; le texte
-     des boutons de marque passe en foncé. */
-  --color-brand: #818cf8;
-  --color-brand-hover: #a5b4fc;
-  --color-brand-bg: #1e1b4b;
-  --color-on-brand: #0b0f19;
+  --color-brand: #2dd4bf;
+  --color-brand-hover: #5eead4;
+  --color-brand-bg: #0d2a28;
+  --color-brand-line: #1f5f58;
+  --color-on-brand: #04201d;
+  --color-chart: #11a89a;
+  --color-chart-ref: #b0b8c4;
 
-  /* Teintes claires sur fonds très sombres : lisibles en badge (≥ 4,5:1). */
-  --color-success: #34d399;
-  --color-success-hover: #6ee7b7;
-  --color-success-bg: #022c22;
-  --color-on-success: #0b0f19;
+  --color-success: #47cd89;
+  --color-success-hover: #75e0a7;
+  --color-success-bg: #0c2a1c;
+  --color-success-line: #145c3a;
+  --color-on-success: #04201d;
 
-  --color-warning: #fbbf24;
-  --color-warning-hover: #fcd34d;
-  --color-warning-bg: #451a03;
+  --color-warning: #fdb022;
+  --color-warning-hover: #fec84b;
+  --color-warning-bg: #2e1d05;
+  --color-warning-line: #6b4508;
 
-  --color-danger: #f87171;
-  --color-danger-hover: #fca5a5;
-  --color-on-danger: #0b0f19;
-  --color-danger-bg: #450a0a;
+  --color-danger: #f97066;
+  --color-danger-hover: #fda29b;
+  --color-on-danger: #2f0f0c;
+  --color-danger-bg: #2f0f0c;
+  --color-danger-line: #7a271a;
 
-  --color-info: #60a5fa;
-  --color-info-hover: #93c5fd;
-  --color-info-bg: #172554;
+  --color-info: #84caff;
+  --color-info-hover: #b2ddff;
+  --color-info-bg: #0b2240;
+  --color-info-line: #1849a9;
 
-  --color-bg-page: #0b0f19;
-  --color-bg-card: #151e2e;
-  --color-bg-sidebar: #151e2e;
+  --color-bg-page: #0c1016;
+  --color-bg-card: #131922;
+  --color-bg-sidebar: #131922;
+  --color-bg-subtle: #161d27;
+  --color-bg-hover: #1b2330;
 
-  --color-text-primary: #f9fafb;
-  --color-text-secondary: #d1d5db;
-  --color-text-muted: #9ca3af;
+  --color-text-primary: #f4f6f8;
+  --color-text-secondary: #d5dae1;
+  --color-text-muted: #a6afbb;
 
-  --color-border: #243049;
-  --color-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  --color-border: #242c38;
+  --color-border-strong: #364152;
+  --color-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-raised: 0 1px 3px rgba(0, 0, 0, 0.4), 0 12px 32px -12px rgba(0, 0, 0, 0.6);
 }
 
 * {
@@ -124,36 +166,32 @@ body {
   color: var(--color-text-secondary);
   font-family: var(--font-primary);
   font-size: var(--font-size-base);
-  line-height: 1.5;
+  line-height: 1.6;
+  font-feature-settings: 'cv11', 'ss01';
   transition:
     background-color var(--transition-normal),
     color var(--transition-normal);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+/* Montants alignés en colonne. */
+.num,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 #root {
@@ -169,12 +207,21 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-primary);
+  font-family: var(--font-display);
   color: var(--color-text-primary);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.02em;
   margin-top: 0;
   margin-bottom: var(--spacing-sm);
-  line-height: 1.25;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h5,
+h6 {
+  font-family: var(--font-primary);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0;
 }
 
 h1 {
@@ -219,9 +266,6 @@ code {
 /* UI Component Style Overrides */
 
 /* 1. Button Styles */
-.ui-button:hover {
-  filter: brightness(0.95);
-}
 
 .ui-button-primary:hover {
   background-color: var(--color-brand-hover) !important;
@@ -231,15 +275,18 @@ code {
   background-color: var(--color-danger-hover) !important;
 }
 
+.ui-button-secondary:hover {
+  background-color: var(--color-bg-hover) !important;
+}
+
 .ui-button-outline:hover {
-  background-color: var(--color-brand-bg) !important;
-  border-color: var(--color-brand) !important;
-  color: var(--color-brand) !important;
+  background-color: var(--color-bg-hover) !important;
+  border-color: var(--color-text-muted) !important;
 }
 
 .ui-button-ghost:hover {
-  background-color: var(--color-brand-bg) !important;
-  color: var(--color-brand) !important;
+  background-color: var(--color-bg-hover) !important;
+  color: var(--color-text-primary) !important;
 }
 
 /* Focus clavier toujours visible (WCAG 2.4.7), y compris là où un style
@@ -275,12 +322,15 @@ code {
 .ui-button:focus-visible {
   outline: 2px solid var(--color-brand) !important;
   outline-offset: 2px !important;
-  box-shadow: 0 0 0 4px var(--color-brand-bg) !important;
 }
 
 /* 2. Input Styles */
 .ui-input:hover:not(:disabled) {
   border-color: var(--color-text-muted) !important;
+}
+
+.ui-input::placeholder {
+  color: var(--color-text-muted);
 }
 
 .ui-input-error:hover:not(:disabled) {
@@ -303,33 +353,24 @@ code {
 }
 
 .ui-card-hoverable:hover {
-  transform: translateY(-4px);
-  box-shadow:
-    0 10px 15px -3px rgba(0, 0, 0, 0.1),
-    0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
-  border-color: var(--color-brand) !important;
+  box-shadow: var(--shadow-raised) !important;
+  border-color: var(--color-border-strong) !important;
 }
 
 .ui-card-hoverable:focus-visible {
   outline: 2px solid var(--color-brand) !important;
   outline-offset: 2px !important;
-  transform: translateY(-4px);
-  box-shadow:
-    0 0 0 4px var(--color-brand-bg),
-    0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
 }
 
 /* 4. Modal Styles */
 .ui-modal-close:hover {
-  background-color: var(--color-brand-bg) !important;
-  color: var(--color-brand) !important;
+  background-color: var(--color-bg-hover) !important;
+  color: var(--color-text-primary) !important;
 }
 
 .ui-modal-close:focus-visible {
   outline: 2px solid var(--color-brand) !important;
   outline-offset: 2px !important;
-  background-color: var(--color-brand-bg) !important;
-  color: var(--color-brand) !important;
 }
 
 @keyframes modal-fade-in {
@@ -352,5 +393,14 @@ code {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Contraste élevé (Windows) : les repères visuels passent par des bordures. */
+@media (forced-colors: active) {
+  .ui-button,
+  .ui-input,
+  .ui-card {
+    border: 1px solid CanvasText !important;
   }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Icon } from './Icon';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -78,7 +79,8 @@ export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) 
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(11, 18, 32, 0.55)',
+    backdropFilter: 'blur(2px)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -90,9 +92,10 @@ export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) 
     backgroundColor: 'var(--color-bg-card)',
     border: '1px solid var(--color-border)',
     borderRadius: 'var(--radius-xl)',
-    maxWidth: '500px',
+    maxWidth: '560px',
     width: '100%',
-    boxShadow: 'var(--color-shadow)',
+    maxHeight: 'calc(100vh - 2rem)',
+    boxShadow: 'var(--shadow-raised)',
     display: 'flex',
     flexDirection: 'column',
     overflow: 'hidden',
@@ -104,7 +107,8 @@ export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) 
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 'var(--spacing-md) var(--spacing-lg)',
+    gap: 'var(--spacing-md)',
+    padding: '20px var(--spacing-lg)',
     borderBottom: '1px solid var(--color-border)',
   };
 
@@ -112,7 +116,7 @@ export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) 
     padding: 'var(--spacing-lg)',
     overflowY: 'auto',
     maxHeight: '70vh',
-    fontSize: 'var(--font-size-sm)',
+    fontSize: '0.9375rem',
     color: 'var(--color-text-secondary)',
     lineHeight: 1.6,
   };
@@ -123,14 +127,15 @@ export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) 
     display: 'flex',
     justifyContent: 'flex-end',
     gap: 'var(--spacing-sm)',
-    backgroundColor: 'var(--color-bg-page)',
+    flexWrap: 'wrap',
+    backgroundColor: 'var(--color-bg-subtle)',
   };
 
   const closeBtnStyle: React.CSSProperties = {
     background: 'none',
-    border: 'none',
-    fontSize: '20px',
+    border: '1px solid transparent',
     color: 'var(--color-text-muted)',
+    flexShrink: 0,
     cursor: 'pointer',
     padding: '4px',
     borderRadius: 'var(--radius-sm)',
@@ -139,8 +144,8 @@ export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) 
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    width: '28px',
-    height: '28px',
+    width: '40px',
+    height: '40px',
   };
 
   return (
@@ -155,7 +160,7 @@ export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) 
         aria-labelledby="ui-modal-title"
       >
         <div style={headerStyle} className="ui-modal-header">
-          <h3 id="ui-modal-title" style={{ margin: 0, fontSize: 'var(--font-size-xl)' }}>
+          <h3 id="ui-modal-title" style={{ margin: 0, fontSize: 'var(--font-size-lg)' }}>
             {title}
           </h3>
           <button
@@ -164,7 +169,7 @@ export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) 
             className="ui-modal-close"
             aria-label="Fermer la boîte de dialogue"
           >
-            ✕
+            <Icon name="close" size={20} />
           </button>
         </div>
 
