@@ -3,6 +3,7 @@ import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { apiClient } from '../../services/apiClient';
+import { getApiErrorMessage } from '../../services/apiError';
 import { useAuthStore } from '../../store/authStore';
 import type { User } from '../../types/api';
 
@@ -15,6 +16,7 @@ interface RgpdModalProps {
 export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
   const [isExporting, setIsExporting] = useState(false);
   const [exportSuccess, setExportSuccess] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   // Suppression
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -25,6 +27,7 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
   const handleExportData = async () => {
     setIsExporting(true);
     setExportSuccess(false);
+    setExportError(null);
     try {
       const response = await apiClient.get('/auth/me/export');
       const dataStr = JSON.stringify(response.data, null, 2);
@@ -38,25 +41,12 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
       setExportSuccess(true);
-    } catch {
-      // Offline fallback: export user data from local session
-      const fallbackData = {
-        exportDate: new Date().toISOString(),
-        rgpdNotice:
-          "Export de données à caractère personnel conformément à l'Article 20 du RGPD (Droit à la portabilité).",
-        user,
-      };
-      const dataStr = JSON.stringify(fallbackData, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `patrimoine_os_donnees_${user.id.slice(0, 8)}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      setExportSuccess(true);
+    } catch (err) {
+      // Pas d'export de secours fabriqué localement : il ne contiendrait pas
+      // les données détenues par le serveur et laisserait croire le contraire.
+      setExportError(
+        getApiErrorMessage(err, 'L’export a échoué. Veuillez réessayer dans quelques instants.'),
+      );
     } finally {
       setIsExporting(false);
     }
@@ -138,8 +128,10 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
               margin: '0 0 12px 0',
             }}
           >
-            Téléchargez l’intégralité de vos informations (profil, historique de connexion, audits
-            de sécurité, baux et loyers) dans un fichier JSON standardisé et lisible par machine.
+            Téléchargez l’intégralité de vos informations dans un fichier JSON lisible par machine :
+            profil et sécurité du compte, biens, fiches locataires, baux, loyers et relances,
+            incidents, candidatures et messages. Les photos et justificatifs déposés y sont listés
+            avec leur lien de téléchargement.
           </p>
           <Button variant="outline" size="sm" onClick={handleExportData} disabled={isExporting}>
             {isExporting ? 'Génération de l’archive...' : '📥 Télécharger mes données (.json)'}
@@ -155,6 +147,19 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
               role="status"
             >
               ✅ Fichier téléchargé avec succès !
+            </div>
+          )}
+          {exportError && (
+            <div
+              style={{
+                marginTop: '8px',
+                fontSize: '12px',
+                color: 'var(--color-danger, #dc2626)',
+                fontWeight: 600,
+              }}
+              role="alert"
+            >
+              {exportError}
             </div>
           )}
         </div>
@@ -191,7 +196,9 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
             }}
           >
             Vous pouvez demander la suppression irrévocable de votre compte. Toutes vos sessions
-            actives seront révoquées et vos données personnelles effacées de nos bases de données.
+            actives seront révoquées et vos données personnelles effacées de nos bases de données,
+            ainsi que les photos et justificatifs déposés. Un bailleur conserve toutefois les
+            informations de bail qu&apos;il a lui-même enregistrées à votre sujet.
           </p>
 
           {!showDeleteConfirm ? (
