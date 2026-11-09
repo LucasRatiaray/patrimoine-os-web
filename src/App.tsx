@@ -672,6 +672,7 @@ export default function App() {
       ) : user?.role === 'OWNER' ? (
         <OwnerDashboard
           user={user}
+          onNavigate={(target) => handleTabChange(target)}
           onNavigateToProperties={(preset) => {
             setPropertiesPresetFilter(preset);
             handleTabChange('properties');
