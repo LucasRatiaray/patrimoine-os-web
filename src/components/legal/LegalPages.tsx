@@ -7,10 +7,9 @@ export type LegalTab = 'cgu' | 'cgv' | 'privacy' | 'contact';
 
 interface LegalPagesProps {
   initialTab?: LegalTab;
-  onBack: () => void;
 }
 
-export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesProps) {
+export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
   const [activeTab, setActiveTab] = useState<LegalTab>(initialTab);
 
   // Formulaire de contact
@@ -46,16 +45,15 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
         }}
       >
         <div>
-          <h2
+          <h1
             style={{
-              fontSize: 'var(--font-size-2xl, 24px)',
-              fontWeight: 800,
-              color: 'var(--color-text-primary, #0f172a)',
+              fontSize: 'var(--font-size-3xl)',
+              color: 'var(--color-text-primary)',
               margin: '0 0 6px 0',
             }}
           >
-            Informations Légales & Conformité RGPD
-          </h2>
+            Informations légales et RGPD
+          </h1>
           <p
             style={{
               fontSize: 'var(--font-size-sm, 14px)',
@@ -66,9 +64,6 @@ export default function LegalPages({ initialTab = 'cgu', onBack }: LegalPagesPro
             PatrimoineOS s’engage pour la transparence, la sécurité et la protection de vos données.
           </p>
         </div>
-        <Button variant="outline" onClick={onBack}>
-          ← Retour à l’application
-        </Button>
       </div>
 
       {/* Onglets de navigation */}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Icon } from '../ui/Icon';
 import { apiClient } from '../../services/apiClient';
 import { Card, CardFooter } from '../ui/Card';
 import { Input } from '../ui/Input';
@@ -103,12 +104,13 @@ export default function ResetPasswordPage({
       <div className="login-container">
         <Card className="login-card">
           <div style={{ padding: 'var(--spacing-lg)' }}>
-            <h2 className="login-title">Lien invalide</h2>
+            <h1 className="login-title">Lien invalide</h1>
             <p className="login-subtitle">
               Aucun jeton de réinitialisation n'a été trouvé dans l'URL.
             </p>
             <div className="login-error-alert" role="alert">
-              <span>⚠️ Le lien utilisé est invalide ou incomplet.</span>
+              <Icon name="alert" size={18} />
+              <span>Le lien utilisé est invalide ou incomplet.</span>
             </div>
             <Button
               type="button"
@@ -138,7 +140,7 @@ export default function ResetPasswordPage({
         <Card className="login-card">
           <div style={{ padding: 'var(--spacing-lg)', textAlign: 'center' }}>
             <div style={{ fontSize: '48px', marginBottom: 'var(--spacing-md)' }}>🎉</div>
-            <h2 className="login-title">Mot de passe mis à jour !</h2>
+            <h1 className="login-title">Mot de passe mis à jour !</h1>
             <p className="login-subtitle">
               Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter à
               votre compte.
@@ -162,14 +164,15 @@ export default function ResetPasswordPage({
       <Card className="login-card">
         <form onSubmit={handleSubmit} noValidate>
           <div style={{ padding: 'var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg)' }}>
-            <h2 className="login-title">Nouveau mot de passe</h2>
+            <h1 className="login-title">Nouveau mot de passe</h1>
             <p className="login-subtitle">
               {email ? `Pour le compte ${email}` : 'Choisissez un mot de passe robuste.'}
             </p>
 
             {errors.general && (
               <div className="login-error-alert" role="alert">
-                <span>⚠️ {errors.general}</span>
+                <Icon name="alert" size={18} />
+                <span>{errors.general}</span>
               </div>
             )}
 

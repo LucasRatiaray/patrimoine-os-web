@@ -1,0 +1,368 @@
+/* =====================================================================
+   Pages publiques : connexion, inscription (« auth ») et pages légales
+   (« document »).
+   ===================================================================== */
+.public-auth {
+  display: grid;
+  grid-template-columns: minmax(360px, 0.85fr) minmax(0, 1.15fr);
+  min-height: 100vh;
+  background-color: var(--color-bg-page);
+}
+
+#public-main:focus {
+  outline: none;
+}
+
+/* ---------- Panneau de marque ---------- */
+.public-aside {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 40px 48px;
+  background-color: #0b1220;
+  color: #c3cad5;
+}
+
+[data-theme='dark'] .public-aside {
+  background-color: var(--color-bg-subtle);
+  border-right: 1px solid var(--color-border);
+}
+
+.public-aside-body {
+  max-width: 420px;
+}
+
+.public-aside-title {
+  margin: 0 0 28px;
+  color: #ffffff;
+  font: 700 clamp(1.75rem, 2.6vw, 2.25rem) / 1.15 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+[data-theme='dark'] .public-aside-title {
+  color: var(--color-text-primary);
+}
+
+.public-aside-list {
+  display: grid;
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.public-aside-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #e4e8ee;
+  font-size: var(--font-size-base);
+}
+
+[data-theme='dark'] .public-aside-list li {
+  color: var(--color-text-secondary);
+}
+
+.public-aside-list svg {
+  margin-top: 2px;
+  color: #5eead4;
+}
+
+.public-aside-note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+[data-theme='dark'] .public-aside-note {
+  color: var(--color-text-muted);
+}
+
+/* Logo lisible sur le panneau foncé, dans les deux thèmes. */
+.public-logo-on-dark .logo-word {
+  color: #ffffff;
+}
+
+.public-logo-on-dark .logo-word span {
+  color: #5eead4;
+}
+
+.public-logo-on-dark .logo-mark {
+  background-color: #2dd4bf;
+}
+
+.public-logo-on-dark .logo-mark svg {
+  stroke: #04201d;
+}
+
+[data-theme='dark'] .public-logo-on-dark .logo-word {
+  color: var(--color-text-primary);
+}
+
+.public-aside :focus-visible {
+  outline-color: #5eead4 !important;
+}
+
+/* ---------- Panneau du formulaire ---------- */
+.public-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.public-panel-bar,
+.public-document-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 72px;
+  padding: 0 32px;
+}
+
+.public-logo-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+}
+
+.public-logo-compact {
+  visibility: hidden;
+}
+
+.public-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.public-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-primary);
+  font: var(--font-weight-semibold) var(--font-size-sm) var(--font-primary);
+  cursor: pointer;
+}
+
+.public-back:hover {
+  background-color: var(--color-bg-hover);
+}
+
+.public-back-icon {
+  transform: rotate(180deg);
+}
+
+.public-icon-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-card);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.public-icon-btn:hover {
+  background-color: var(--color-bg-hover);
+}
+
+.public-panel-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 32px 48px;
+}
+
+.public-panel-footer,
+.public-document-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 16px 32px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.public-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.public-legal button {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.public-legal button:hover {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Pages d'authentification dans ce cadre ---------- */
+.public-panel-main .login-container,
+.public-panel-main .register-container,
+.public-panel-main .magic-link-container,
+.public-panel-main .rs-container,
+.public-panel-main .verify-container {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+.public-panel-main .ui-card {
+  box-shadow: var(--shadow-raised);
+}
+
+/* ---------- Pages de lecture ---------- */
+.public-document {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-page);
+}
+
+.public-document-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--color-border);
+  background-color: color-mix(in srgb, var(--color-bg-page) 90%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.public-document-bar {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.public-document-main {
+  flex: 1;
+  width: 100%;
+}
+
+.public-document-footer {
+  border-top: 1px solid var(--color-border);
+}
+
+/* ---------- Écrans plus étroits ---------- */
+@media (max-width: 1024px) {
+  .public-auth {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .public-aside {
+    display: none;
+  }
+
+  .public-logo-compact {
+    visibility: visible;
+  }
+}
+
+@media (max-width: 560px) {
+  .public-panel-bar,
+  .public-document-bar {
+    padding: 0 16px;
+  }
+
+  .public-back {
+    padding: 0 10px;
+  }
+
+  .public-panel-main {
+    padding: 8px 16px 32px;
+  }
+
+  .public-panel-footer,
+  .public-document-footer {
+    padding: 16px;
+  }
+}
+
+/* ---------- Pastilles d'état (succès, erreur, envoi) ---------- */
+.public-panel-main
+  :is(
+    .magic-link-status-icon:not(.magic-link-icon-spinner),
+    .verify-status-icon:not(.verify-icon-spinner),
+    .reset-success-icon,
+    .magic-link-sent-icon
+  ) {
+  width: 64px;
+  height: 64px;
+  display: inline-grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand);
+  font-size: 0;
+}
+
+.public-panel-main .verify-icon-error,
+.public-panel-main .magic-link-status-icon.is-error {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.public-panel-main .verify-icon-success,
+.public-panel-main .magic-link-status-icon.is-success {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.public-panel-main .rs-icon {
+  display: inline-grid;
+  place-items: center;
+  color: var(--color-brand);
+  font-size: 0;
+}
+
+.public-panel-main .role-icon {
+  display: inline-grid;
+  place-items: center;
+  color: var(--color-brand);
+}
+
+/* Titres des formulaires : un peu plus présents dans ce cadre. */
+.public-panel-main :is(.login-title, .register-title, .magic-link-title, .verify-title, .rs-title) {
+  font-size: 1.75rem !important;
+  letter-spacing: -0.025em;
+}
+
+.public-panel-main .login-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}

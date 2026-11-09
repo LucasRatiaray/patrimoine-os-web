@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Icon } from '../ui/Icon';
 import { apiClient } from '../../services/apiClient';
 import { Card, CardFooter } from '../ui/Card';
 import { Button } from '../ui/Button';
@@ -49,10 +50,12 @@ export default function RegisterSuccessPage({ onNavigateToLogin }: RegisterSucce
         <div className="rs-body">
           {/* Hero icon */}
           <div className="rs-icon-wrapper" aria-hidden="true">
-            <span className="rs-icon">✉️</span>
+            <span className="rs-icon" aria-hidden="true">
+              <Icon name="mail" size={28} />
+            </span>
           </div>
 
-          <h2 className="rs-title">Vérifiez votre e-mail</h2>
+          <h1 className="rs-title">Vérifiez votre e-mail</h1>
 
           <p className="rs-subtitle">
             Un e-mail de confirmation a été envoyé à{' '}
@@ -85,12 +88,12 @@ export default function RegisterSuccessPage({ onNavigateToLogin }: RegisterSucce
           {/* Resend status feedback */}
           {resendStatus === 'sent' && (
             <div className="rs-feedback rs-feedback--success" role="status">
-              ✅ E-mail renvoyé avec succès !
+              E-mail renvoyé avec succès !
             </div>
           )}
           {resendStatus === 'error' && (
             <div className="rs-feedback rs-feedback--error" role="alert">
-              ⚠️ Une erreur est survenue. Veuillez réessayer.
+              Une erreur est survenue. Veuillez réessayer.
             </div>
           )}
         </div>

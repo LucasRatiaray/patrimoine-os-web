@@ -57,7 +57,7 @@ describe('App Routing', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeDefined();
     // Check that we don't show Register or Design System pages
     expect(screen.queryByRole('heading', { level: 1, name: 'Charte graphique' })).toBeNull();
-    expect(screen.queryByRole('heading', { level: 1, name: 'Créer un compte' })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Créer votre compte' })).toBeNull();
   });
 
   it('shows the public home page on "/" without a session', () => {
@@ -74,7 +74,7 @@ describe('App Routing', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: /Créer mon espace propriétaire/ })[0]);
     expect(window.location.pathname + window.location.search).toBe('/register?role=owner');
-    expect(screen.getByRole('heading', { level: 1, name: 'Créer un compte' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Créer votre compte' })).toBeDefined();
     expect(screen.getByRole('radio', { name: /Propriétaire/ }).getAttribute('aria-checked')).toBe(
       'true',
     );
@@ -85,7 +85,7 @@ describe('App Routing', () => {
     render(<App />);
 
     // Inscription header should be present
-    expect(screen.getByRole('heading', { level: 1, name: 'Créer un compte' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Créer votre compte' })).toBeDefined();
     // Dashboard page elements should not be present
     expect(screen.queryByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeNull();
   });
@@ -141,7 +141,7 @@ describe('App Routing', () => {
     fireEvent(window, new PopStateEvent('popstate'));
 
     // App state should update to render RegisterPage
-    expect(screen.getByRole('heading', { level: 1, name: 'Créer un compte' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Créer votre compte' })).toBeDefined();
 
     // Navigate to /design-system
     window.history.pushState(null, '', '/design-system');

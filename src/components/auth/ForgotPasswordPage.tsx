@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Icon } from '../ui/Icon';
 import { apiClient } from '../../services/apiClient';
 import { getApiErrorMessage } from '../../services/apiError';
 import { Card, CardFooter } from '../ui/Card';
@@ -51,11 +52,13 @@ export default function ForgotPasswordPage({ onNavigateToLogin }: ForgotPassword
       <Card className="login-card">
         <form onSubmit={handleForgotPasswordSubmit} noValidate>
           <div style={{ padding: 'var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg)' }}>
-            <h2 className="login-title">Mot de passe oublié</h2>
+            <h1 className="login-title">Mot de passe oublié</h1>
 
             {resetEmailSent ? (
               <div className="reset-success-container">
-                <span className="reset-success-icon">✉️</span>
+                <span className="reset-success-icon" aria-hidden="true">
+                  <Icon name="mail" size={28} />
+                </span>
                 <p className="reset-success-text">
                   Si un compte existe pour <strong>{email}</strong>, un e-mail contenant les
                   instructions de réinitialisation de mot de passe a été envoyé.
@@ -69,7 +72,8 @@ export default function ForgotPasswordPage({ onNavigateToLogin }: ForgotPassword
 
                 {error && (
                   <div className="login-error-alert" role="alert">
-                    <span>⚠️ {error}</span>
+                    <Icon name="alert" size={18} />
+                    <span>{error}</span>
                   </div>
                 )}
 

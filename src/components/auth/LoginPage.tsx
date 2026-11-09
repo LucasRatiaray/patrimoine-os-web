@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Icon } from '../ui/Icon';
 import { useAuthStore } from '../../store/authStore';
 import { apiClient } from '../../services/apiClient';
 import { Card, CardFooter } from '../ui/Card';
@@ -198,9 +199,9 @@ export default function LoginPage({
       <Card className="login-card">
         <form onSubmit={handleLoginSubmit} noValidate>
           <div style={{ padding: 'var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg)' }}>
-            <h2 className="login-title">
+            <h1 className="login-title">
               {isTwoFactorStep ? 'Double Authentification' : 'Connexion'}
-            </h2>
+            </h1>
             <p className="login-subtitle">
               {isTwoFactorStep
                 ? 'Saisissez le code à 6 chiffres affiché sur votre application Google Authenticator ou Microsoft Authenticator.'
@@ -221,7 +222,8 @@ export default function LoginPage({
                     setErrors({});
                   }}
                 >
-                  🔑 Mot de passe
+                  <Icon name="lock" size={16} />
+                  Mot de passe
                 </button>
                 <button
                   type="button"
@@ -233,14 +235,16 @@ export default function LoginPage({
                     setErrors({});
                   }}
                 >
-                  ✨ Lien magique
+                  <Icon name="send" size={16} />
+                  Lien magique
                 </button>
               </div>
             )}
 
             {errors.general && (
               <div className="login-error-alert" role="alert">
-                <span>⚠️ {errors.general}</span>
+                <Icon name="alert" size={18} />
+                <span>{errors.general}</span>
                 {(errors.general.includes('expiré') ||
                   errors.general.includes('verrouillé') ||
                   errors.general.includes('bloqué')) && (
@@ -284,9 +288,9 @@ export default function LoginPage({
               magicLinkSent ? (
                 <div className="magic-link-sent-card">
                   <div className="magic-link-sent-icon" aria-hidden="true">
-                    ✨
+                    <Icon name="send" size={28} />
                   </div>
-                  <h3 className="magic-link-sent-title">Lien magique envoyé !</h3>
+                  <h2 className="magic-link-sent-title">Lien magique envoyé !</h2>
                   <p className="magic-link-sent-desc">
                     Un e-mail contenant votre lien de connexion sécurisé a été expédié à{' '}
                     <strong>{email}</strong>. Cliquez dessus pour vous connecter immédiatement.
@@ -413,7 +417,7 @@ export default function LoginPage({
                   : isTwoFactorStep
                     ? 'Vérifier le code et se connecter'
                     : loginMode === 'magic-link'
-                      ? 'Envoyer mon lien magique ✨'
+                      ? 'Envoyer mon lien magique'
                       : 'Se connecter'}
               </Button>
             )}

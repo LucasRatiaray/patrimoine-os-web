@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '../ui/Icon';
 import { apiClient } from '../../services/apiClient';
 import { getApiErrorMessage } from '../../services/apiError';
 import { useAuthStore } from '../../store/authStore';
@@ -50,10 +51,10 @@ export default function DeleteAccountPage({ onNavigateToLogin }: DeleteAccountPa
           <div className="magic-link-status-container">
             {status === 'done' ? (
               <>
-                <span className="magic-link-status-icon" aria-hidden="true">
-                  ✅
+                <span className="magic-link-status-icon is-success" aria-hidden="true">
+                  <Icon name="check" size={28} />
                 </span>
-                <h2 className="magic-link-title">Compte supprimé</h2>
+                <h1 className="magic-link-title">Compte supprimé</h1>
                 <p className="magic-link-subtitle" role="status">
                   Votre compte et les données qui y étaient rattachées ont été définitivement
                   effacés, conformément à l’Article 17 du RGPD.
@@ -61,10 +62,10 @@ export default function DeleteAccountPage({ onNavigateToLogin }: DeleteAccountPa
               </>
             ) : status === 'error' ? (
               <>
-                <span className="magic-link-status-icon" aria-hidden="true">
-                  ⚠️
+                <span className="magic-link-status-icon is-error" aria-hidden="true">
+                  <Icon name="alert" size={28} />
                 </span>
-                <h2 className="magic-link-title">Suppression impossible</h2>
+                <h1 className="magic-link-title">Suppression impossible</h1>
                 <p className="magic-link-subtitle" role="alert">
                   {error} Vous pouvez demander un nouveau lien depuis « Mes données personnelles ».
                 </p>
@@ -72,9 +73,9 @@ export default function DeleteAccountPage({ onNavigateToLogin }: DeleteAccountPa
             ) : (
               <>
                 <span className="magic-link-status-icon" aria-hidden="true">
-                  🗑️
+                  <Icon name="trash" size={28} />
                 </span>
-                <h2 className="magic-link-title">Supprimer définitivement votre compte ?</h2>
+                <h1 className="magic-link-title">Supprimer définitivement votre compte ?</h1>
                 <p className="magic-link-subtitle">
                   Votre compte, vos données personnelles et les fichiers que vous avez déposés
                   seront effacés. Cette action est irréversible.
