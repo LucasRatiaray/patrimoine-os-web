@@ -1,4 +1,5 @@
 import type { PropertySummary, TopProperty } from '../../../types/dashboard';
+import { Icon } from '../../ui/Icon';
 
 interface OwnerPropertiesWidgetProps {
   summary: PropertySummary;
@@ -6,90 +7,69 @@ interface OwnerPropertiesWidgetProps {
   onViewAll: () => void;
 }
 
-function ProgressBar({ value, max, color }: { value: number; max: number; color: string }) {
-  const pct = max > 0 ? Math.round((value / max) * 100) : 0;
-  return (
-    <div
-      className="progress-bar-track"
-      role="progressbar"
-      aria-valuenow={value}
-      aria-valuemin={0}
-      aria-valuemax={max}
-      aria-label={`${value} sur ${max}`}
-    >
-      <div className="progress-bar-fill" style={{ width: `${pct}%`, backgroundColor: color }} />
-    </div>
-  );
-}
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat('fr-FR', {
+const eur = (amount: number) =>
+  new Intl.NumberFormat('fr-FR', {
     style: 'currency',
     currency: 'EUR',
     maximumFractionDigits: 0,
   }).format(amount);
-}
 
+/** Répartition des biens par statut et biens au plus fort loyer. */
 export default function OwnerPropertiesWidget({
   summary,
   topProperties,
   onViewAll,
 }: OwnerPropertiesWidgetProps) {
   const statuses = [
-    { label: 'Loués', value: summary.rented, color: 'var(--color-success)' },
-    { label: 'Libres', value: summary.vacant, color: 'var(--color-danger)' },
-    { label: 'En travaux', value: summary.underWorks, color: 'var(--color-warning)' },
+    { key: 'rented', label: 'Loués', value: summary.rented, tone: 'ok' },
+    { key: 'vacant', label: 'Libres', value: summary.vacant, tone: 'info' },
+    { key: 'works', label: 'En travaux', value: summary.underWorks, tone: 'warn' },
   ];
 
   return (
-    <div
-      className="properties-widget"
-      id="section-properties"
-      role="region"
-      aria-label="Vue patrimoine"
-    >
-      {/* Header */}
-      <div className="section-header">
-        <h2 className="section-title">
-          Mon Patrimoine
-          <span className="section-badge">{summary.total} biens</span>
-        </h2>
-        <button className="section-link-btn" onClick={onViewAll} aria-label="Voir tous mes biens">
-          Voir tout →
+    <section className="od-card od-panel" aria-labelledby="od-properties-title">
+      <div className="od-panel-head">
+        <div>
+          <h3 id="od-properties-title">Mes biens</h3>
+          <p>
+            {summary.total} bien{summary.total > 1 ? 's' : ''} au total
+          </p>
+        </div>
+        <button type="button" className="od-link-btn" onClick={onViewAll}>
+          Tous les biens <Icon name="arrowRight" size={16} />
         </button>
       </div>
 
-      {/* Occupation breakdown */}
-      <div className="properties-breakdown">
-        {statuses.map((s) => (
-          <div key={s.label} className="breakdown-row">
-            <div className="breakdown-label-row">
-              <span className="breakdown-label">{s.label}</span>
-              <span className="breakdown-count" style={{ color: s.color }}>
-                {s.value}
-              </span>
+      <div className="od-panel-body">
+        <dl className="od-status-grid">
+          {statuses.map((s) => (
+            <div key={s.key} className={`od-status od-status-${s.tone}`}>
+              <dt>{s.label}</dt>
+              <dd className="num">{s.value}</dd>
             </div>
-            <ProgressBar value={s.value} max={summary.total} color={s.color} />
-          </div>
-        ))}
-      </div>
+          ))}
+        </dl>
 
-      {/* Top properties */}
-      <h3 className="widget-sub-title">Top biens par loyer</h3>
-      <ul className="top-properties-list">
-        {topProperties.map((prop, idx) => (
-          <li key={prop.id} className="top-property-item">
-            <div className="top-property-rank" aria-hidden="true">
-              {idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉'}
-            </div>
-            <div className="top-property-info">
-              <span className="top-property-address">{prop.address}</span>
-              <span className="top-property-rate">Occupation : {prop.occupancyRate}%</span>
-            </div>
-            <span className="top-property-rent">{formatCurrency(prop.monthlyRent)}/mois</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+        {topProperties.length > 0 && (
+          <>
+            <h4 className="od-subtitle">Loyers les plus élevés</h4>
+            <ol className="od-top-list">
+              {topProperties.map((property, index) => (
+                <li key={property.id}>
+                  <span className="od-rank" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <span className="od-top-address">{property.address}</span>
+                  <span className="od-top-rent num">
+                    {eur(property.monthlyRent)}
+                    <small> / mois</small>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </div>
+    </section>
   );
 }
