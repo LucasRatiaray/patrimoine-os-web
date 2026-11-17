@@ -10,33 +10,10 @@ import RgpdModal from '../legal/RgpdModal';
 import { openCookieSettings } from '../legal/CookieBanner';
 import { Icon, type IconName } from '../ui/Icon';
 import { Logo } from '../ui/Logo';
+import { type LayoutTab, isOwnerSide, usePageMeta } from './pageMeta';
 import './MainLayout.css';
 
-export type LayoutTab =
-  | 'home'
-  | 'dashboard'
-  | 'properties'
-  | 'tenants'
-  | 'rents'
-  | 'advisor'
-  | 'receipts'
-  | 'incidents'
-  | 'chat'
-  | 'candidate'
-  | 'design-system'
-  | 'register'
-  | 'register-success'
-  | 'login'
-  | 'forgot-password'
-  | 'verify-email'
-  | 'reset-password'
-  | 'magic-link'
-  | 'delete-account'
-  | 'oauth-callback'
-  | 'cgu'
-  | 'cgv'
-  | 'privacy'
-  | 'contact';
+export type { LayoutTab };
 
 interface MainLayoutProps {
   activeTab: LayoutTab;
@@ -57,11 +34,6 @@ interface NavGroup {
   label?: string;
   entries: NavEntry[];
 }
-
-/** Pages publiques, indexables (le reste demande une connexion). */
-const INDEXABLE_TABS: string[] = ['login', 'register', 'cgu', 'cgv', 'privacy', 'contact'];
-
-const isOwnerSide = (user: User) => user.role === 'OWNER' || user.role === 'ADMIN';
 
 /** Menu selon le rôle : seules les pages réellement disponibles y figurent. */
 function navigationFor(user: User | null, unreadChat: number): NavGroup[] {
@@ -247,71 +219,7 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
     }
   };
 
-  const getPageTitle = () => {
-    switch (activeTab) {
-      case 'dashboard':
-        return 'Tableau de bord';
-      case 'properties':
-        return 'Biens';
-      case 'tenants':
-        return 'Locataires et baux';
-      case 'rents':
-        return 'Loyers';
-      case 'advisor':
-        return 'Conseiller et rendements';
-      case 'receipts':
-        return 'Quittances et documents';
-      case 'incidents':
-        return user?.role === 'TENANT' ? 'Incidents' : 'Incidents et travaux';
-      case 'chat':
-        return 'Messagerie';
-      case 'candidate':
-        return user && isOwnerSide(user) ? 'Candidatures' : 'Mon dossier de candidature';
-      case 'design-system':
-        return 'Charte graphique';
-      case 'register':
-        return 'Créer un compte';
-      case 'login':
-        return 'Connexion';
-      case 'forgot-password':
-        return 'Mot de passe oublié';
-      case 'reset-password':
-        return 'Nouveau mot de passe';
-      case 'verify-email':
-        return 'Vérification de l’e-mail';
-      case 'magic-link':
-        return 'Connexion par lien magique';
-      case 'register-success':
-        return 'Inscription envoyée';
-      case 'cgu':
-        return 'Conditions générales d’utilisation';
-      case 'cgv':
-        return 'Conditions générales de vente';
-      case 'privacy':
-        return 'Confidentialité et RGPD';
-      case 'contact':
-        return 'Contact et DPO';
-      case 'oauth-callback':
-        return 'Connexion avec Google';
-      case 'delete-account':
-        return 'Suppression du compte';
-      default:
-        return 'PatrimoineOS';
-    }
-  };
-
-  // Titre d'onglet par page, et pages privées hors des moteurs de recherche.
-  const pageTitle = getPageTitle();
-  useEffect(() => {
-    document.title = pageTitle === 'PatrimoineOS' ? 'PatrimoineOS' : `${pageTitle} — PatrimoineOS`;
-    let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    if (!robots) {
-      robots = document.createElement('meta');
-      robots.name = 'robots';
-      document.head.appendChild(robots);
-    }
-    robots.content = INDEXABLE_TABS.includes(activeTab) ? 'index, follow' : 'noindex, nofollow';
-  }, [pageTitle, activeTab]);
+  const pageTitle = usePageMeta(activeTab, user);
 
   const groups = navigationFor(user, unreadChatCount);
   const homeTab: LayoutTab = user ? 'dashboard' : 'login';

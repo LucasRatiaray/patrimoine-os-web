@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Icon } from '../ui/Icon';
 import { useAuthStore } from '../../store/authStore';
 import { Card, CardFooter } from '../ui/Card';
 import { Button } from '../ui/Button';
@@ -108,7 +109,7 @@ export default function OAuthCallbackPage({
               <span className="magic-link-status-icon magic-link-icon-spinner" aria-hidden="true">
                 ⏳
               </span>
-              <h2 className="magic-link-title">Connexion avec Google…</h2>
+              <h1 className="magic-link-title">Connexion avec Google…</h1>
               <p className="magic-link-subtitle">Nous ouvrons votre session sécurisée.</p>
             </div>
           )}
@@ -118,7 +119,7 @@ export default function OAuthCallbackPage({
               <span className="magic-link-status-icon" aria-hidden="true">
                 🔐
               </span>
-              <h2 className="magic-link-title">Double Authentification</h2>
+              <h1 className="magic-link-title">Double Authentification</h1>
               <p className="magic-link-subtitle">
                 Votre compte est sécurisé par la 2FA. Saisissez votre code TOTP à 6 chiffres.
               </p>
@@ -150,10 +151,10 @@ export default function OAuthCallbackPage({
 
           {status === 'error' && (
             <div className="magic-link-status-container">
-              <span className="magic-link-status-icon" aria-hidden="true">
-                ⚠️
+              <span className="magic-link-status-icon is-error" aria-hidden="true">
+                <Icon name="alert" size={28} />
               </span>
-              <h2 className="magic-link-title">Connexion Google impossible</h2>
+              <h1 className="magic-link-title">Connexion Google impossible</h1>
               <p className="magic-link-subtitle" role="alert">
                 {errorMessage}
               </p>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Icon } from '../ui/Icon';
 import { Button } from '../ui/Button';
 import GoogleSignInButton from './GoogleSignInButton';
 import { Input } from '../ui/Input';
@@ -165,9 +166,9 @@ export default function RegisterPage({ onNavigateToRegisterSuccess }: RegisterPa
       <Card className="register-card">
         <form onSubmit={handleSubmit} noValidate>
           <div style={{ padding: 'var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg)' }}>
-            <h2 className="register-title" style={{ fontSize: 'var(--font-size-2xl)' }}>
+            <h1 className="register-title" style={{ fontSize: 'var(--font-size-2xl)' }}>
               Créer votre compte
-            </h2>
+            </h1>
             <p className="register-subtitle">
               Rejoignez PatrimoineOS pour gérer vos locations facilement.
             </p>
@@ -188,7 +189,8 @@ export default function RegisterPage({ onNavigateToRegisterSuccess }: RegisterPa
                 }}
                 role="alert"
               >
-                <span>⚠️ {errors.general}</span>
+                <Icon name="alert" size={18} />
+                <span>{errors.general}</span>
               </div>
             )}
 
@@ -206,7 +208,7 @@ export default function RegisterPage({ onNavigateToRegisterSuccess }: RegisterPa
                     aria-label="Propriétaire"
                   >
                     <span className="role-icon" aria-hidden="true">
-                      💼
+                      <Icon name="building" size={26} />
                     </span>
                     <span className="role-name">Propriétaire</span>
                     <span className="role-desc">Je souhaite gérer mes biens et baux.</span>
@@ -222,7 +224,7 @@ export default function RegisterPage({ onNavigateToRegisterSuccess }: RegisterPa
                     aria-label="Locataire"
                   >
                     <span className="role-icon" aria-hidden="true">
-                      🔑
+                      <Icon name="users" size={26} />
                     </span>
                     <span className="role-name">Locataire</span>
                     <span className="role-desc">Je souhaite suivre mes loyers et quittances.</span>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import LegalPages from './LegalPages';
 
@@ -9,22 +9,19 @@ describe('LegalPages Component', () => {
   });
 
   it('renders CGU by default', () => {
-    const handleBack = vi.fn();
-    render(<LegalPages onBack={handleBack} />);
+    render(<LegalPages />);
 
-    expect(screen.getByText(/Informations Légales & Conformité RGPD/i)).toBeDefined();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Informations légales et RGPD' }),
+    ).toBeDefined();
     expect(
       screen.getByRole('heading', { name: /Conditions Générales d’Utilisation \(CGU\)/i }),
     ).toBeDefined();
     expect(screen.getByText(/Article 1\. Objet et champ d’application/i)).toBeDefined();
-
-    const backBtn = screen.getByRole('button', { name: /Retour à l’application/i });
-    fireEvent.click(backBtn);
-    expect(handleBack).toHaveBeenCalled();
   });
 
   it('switches between tabs (CGV, Privacy, Contact)', () => {
-    render(<LegalPages onBack={() => {}} />);
+    render(<LegalPages />);
 
     // Switch to CGV
     const cgvTab = screen.getByRole('tab', { name: /Conditions Générales de Vente/i });
@@ -45,7 +42,7 @@ describe('LegalPages Component', () => {
   });
 
   it('handles contact form submission', () => {
-    render(<LegalPages initialTab="contact" onBack={() => {}} />);
+    render(<LegalPages initialTab="contact" />);
 
     const nameInput = screen.getByLabelText(/Votre nom complet/i);
     const emailInput = screen.getByLabelText(/Votre adresse e-mail/i);
