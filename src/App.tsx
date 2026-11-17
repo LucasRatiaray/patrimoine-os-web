@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import DesignSystemShowcase from './components/DesignSystemShowcase';
+import HomePage from './components/home/HomePage';
 import MainLayout from './components/layout/MainLayout';
 import RegisterPage from './components/auth/RegisterPage';
 import RegisterSuccessPage from './components/auth/RegisterSuccessPage';
@@ -32,6 +33,7 @@ export default function App() {
   const { user } = useAuthStore();
 
   const getInitialTab = ():
+    | 'home'
     | 'dashboard'
     | 'properties'
     | 'tenants'
@@ -87,6 +89,7 @@ export default function App() {
   };
 
   const [activeTab, setActiveTab] = useState<
+    | 'home'
     | 'dashboard'
     | 'properties'
     | 'tenants'
@@ -129,6 +132,11 @@ export default function App() {
   // Protect pages / handle login & logout automatic redirects
   useEffect(() => {
     if (!user) {
+      // Sans session, la racine présente le produit au lieu de renvoyer vers la connexion.
+      if (activeTab === 'dashboard' && window.location.pathname === '/') {
+        setActiveTab('home');
+        return;
+      }
       if (
         activeTab === 'dashboard' ||
         activeTab === 'properties' ||
@@ -147,6 +155,7 @@ export default function App() {
       }
     } else {
       if (
+        activeTab === 'home' ||
         activeTab === 'login' ||
         activeTab === 'register' ||
         activeTab === 'register-success' ||
@@ -227,6 +236,7 @@ export default function App() {
 
   const handleTabChange = (
     tab:
+      | 'home'
       | 'dashboard'
       | 'properties'
       | 'tenants'
@@ -252,7 +262,7 @@ export default function App() {
       | 'contact',
   ) => {
     setActiveTab(tab);
-    const newPath = tab === 'dashboard' ? '/' : `/${tab}`;
+    const newPath = tab === 'dashboard' || tab === 'home' ? '/' : `/${tab}`;
     if (window.location.pathname !== newPath) {
       window.history.pushState(null, '', newPath);
     }
@@ -543,6 +553,22 @@ export default function App() {
       </div>
     );
   };
+
+  // Page d'accueil publique : sa propre mise en page, sans le menu de l'application.
+  if (activeTab === 'home') {
+    return (
+      <ErrorBoundary>
+        <HomePage
+          onLogin={() => handleTabChange('login')}
+          onRegister={(role) => {
+            window.history.pushState(null, '', `/register?role=${role}`);
+            setActiveTab('register');
+          }}
+          onOpenLegal={(page) => handleTabChange(page)}
+        />
+      </ErrorBoundary>
+    );
+  }
 
   return (
     <ErrorBoundary>

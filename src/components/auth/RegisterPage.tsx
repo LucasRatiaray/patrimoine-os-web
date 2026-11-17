@@ -21,7 +21,13 @@ export default function RegisterPage({ onNavigateToRegisterSuccess }: RegisterPa
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState<UserRole>('TENANT');
+  // ?role=owner|tenant (liens de la page d'accueil) présélectionne le type de compte.
+  const [role, setRole] = useState<UserRole>(() =>
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('role') === 'owner'
+      ? 'OWNER'
+      : 'TENANT',
+  );
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
