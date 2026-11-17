@@ -13,7 +13,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       padding: 'var(--spacing-lg)',
       boxShadow: 'var(--color-shadow)',
       transition:
-        'transform var(--transition-normal), box-shadow var(--transition-normal), background-color var(--transition-normal), border-color var(--transition-normal)',
+        'box-shadow var(--transition-normal), background-color var(--transition-normal), border-color var(--transition-normal)',
       fontFamily: 'var(--font-primary)',
       display: 'flex',
       flexDirection: 'column',
@@ -71,8 +71,8 @@ export const CardTitle = ({
     <h3
       style={{
         margin: 0,
-        fontSize: 'var(--font-size-xl)',
-        fontWeight: 'var(--font-weight-semibold)',
+        fontSize: 'var(--font-size-lg)',
+        fontWeight: 'var(--font-weight-bold)',
         color: 'var(--color-text-primary)',
         ...style,
       }}

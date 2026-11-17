@@ -11,12 +11,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
+      gap: 'var(--spacing-sm)',
       fontFamily: 'var(--font-primary)',
       fontWeight: 'var(--font-weight-semibold)',
+      lineHeight: 1.2,
+      whiteSpace: 'nowrap',
       borderRadius: 'var(--radius-md)',
       border: '1px solid transparent',
       cursor: disabled ? 'not-allowed' : 'pointer',
-      opacity: disabled ? 0.6 : 1,
+      opacity: disabled ? 0.55 : 1,
       pointerEvents: disabled ? 'none' : 'auto',
       transition: 'all var(--transition-fast)',
       outline: 'none',
@@ -28,13 +31,16 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         backgroundColor: 'var(--color-brand)',
         color: 'var(--color-on-brand)',
       },
+      // Bouton secondaire : surface blanche bordée, à la façon des outils financiers.
       secondary: {
-        backgroundColor: 'var(--color-brand-bg)',
-        color: 'var(--color-brand)',
+        backgroundColor: 'var(--color-bg-card)',
+        borderColor: 'var(--color-border-strong)',
+        color: 'var(--color-text-primary)',
+        boxShadow: 'var(--color-shadow)',
       },
       outline: {
-        backgroundColor: 'transparent',
-        borderColor: 'var(--color-border)',
+        backgroundColor: 'var(--color-bg-card)',
+        borderColor: 'var(--color-border-strong)',
         color: 'var(--color-text-primary)',
       },
       danger: {
@@ -43,21 +49,24 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       },
       ghost: {
         backgroundColor: 'transparent',
-        color: 'var(--color-text-secondary)',
+        color: 'var(--color-text-primary)',
       },
     };
 
     const sizeStyles: Record<string, React.CSSProperties> = {
       sm: {
-        padding: 'var(--spacing-xs) var(--spacing-sm)',
-        fontSize: 'var(--font-size-xs)',
-      },
-      md: {
-        padding: 'var(--spacing-sm) var(--spacing-md)',
+        minHeight: 'var(--control-sm)',
+        padding: '0 12px',
         fontSize: 'var(--font-size-sm)',
       },
+      md: {
+        minHeight: 'var(--control-md)',
+        padding: '0 18px',
+        fontSize: '0.9375rem',
+      },
       lg: {
-        padding: 'var(--spacing-md) var(--spacing-lg)',
+        minHeight: 'var(--control-lg)',
+        padding: '0 24px',
         fontSize: 'var(--font-size-base)',
       },
     };

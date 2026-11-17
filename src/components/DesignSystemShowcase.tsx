@@ -14,132 +14,144 @@ interface ColorToken {
 
 const colorTokens: ColorToken[] = [
   {
-    name: 'Brand Primary',
+    name: 'Marque',
     variable: '--color-brand',
-    lightValue: '#4F46E5',
-    darkValue: '#6366F1',
-    category: 'Brand',
+    lightValue: '#0F766E',
+    darkValue: '#2DD4BF',
+    category: 'Marque',
   },
   {
-    name: 'Brand Hover',
+    name: 'Marque (survol)',
     variable: '--color-brand-hover',
-    lightValue: '#4338CA',
-    darkValue: '#4F46E5',
-    category: 'Brand',
+    lightValue: '#115E59',
+    darkValue: '#5EEAD4',
+    category: 'Marque',
   },
   {
-    name: 'Brand Background',
+    name: 'Marque (fond)',
     variable: '--color-brand-bg',
-    lightValue: '#EEF2FF',
-    darkValue: '#1E1B4B',
-    category: 'Brand',
+    lightValue: '#E7F5F3',
+    darkValue: '#0D2A28',
+    category: 'Marque',
   },
-
   {
-    name: 'Success (Libre/Payé)',
+    name: 'Graphiques',
+    variable: '--color-chart',
+    lightValue: '#0D9488',
+    darkValue: '#11A89A',
+    category: 'Marque',
+  },
+  {
+    name: 'Succès (payé, libre)',
     variable: '--color-success',
-    lightValue: '#10B981',
-    darkValue: '#34D399',
-    category: 'States',
+    lightValue: '#067647',
+    darkValue: '#47CD89',
+    category: 'États',
   },
   {
-    name: 'Success Bg',
+    name: 'Succès (fond)',
     variable: '--color-success-bg',
-    lightValue: '#ECFDF5',
-    darkValue: '#064E3B',
-    category: 'States',
+    lightValue: '#ECFDF3',
+    darkValue: '#0C2A1C',
+    category: 'États',
   },
   {
-    name: 'Warning (Visite/Retard)',
+    name: 'Attention (à venir, urgent)',
     variable: '--color-warning',
-    lightValue: '#F59E0B',
-    darkValue: '#FBBF24',
-    category: 'States',
+    lightValue: '#B54708',
+    darkValue: '#FDB022',
+    category: 'États',
   },
   {
-    name: 'Warning Bg',
+    name: 'Attention (fond)',
     variable: '--color-warning-bg',
-    lightValue: '#FEF3C7',
-    darkValue: '#78350F',
-    category: 'States',
+    lightValue: '#FFFAEB',
+    darkValue: '#2E1D05',
+    category: 'États',
   },
   {
-    name: 'Danger (Impayé)',
+    name: 'Danger (retard, impayé)',
     variable: '--color-danger',
-    lightValue: '#EF4444',
-    darkValue: '#F87171',
-    category: 'States',
+    lightValue: '#B42318',
+    darkValue: '#F97066',
+    category: 'États',
   },
   {
-    name: 'Danger Bg',
+    name: 'Danger (fond)',
     variable: '--color-danger-bg',
-    lightValue: '#FEF2F2',
-    darkValue: '#7F1D1D',
-    category: 'States',
+    lightValue: '#FEF3F2',
+    darkValue: '#2F0F0C',
+    category: 'États',
   },
   {
-    name: 'Info',
+    name: 'Information',
     variable: '--color-info',
-    lightValue: '#3B82F6',
-    darkValue: '#60A5FA',
-    category: 'States',
+    lightValue: '#175CD3',
+    darkValue: '#84CAFF',
+    category: 'États',
   },
   {
-    name: 'Info Bg',
+    name: 'Information (fond)',
     variable: '--color-info-bg',
-    lightValue: '#EFF6FF',
-    darkValue: '#1E3A8A',
-    category: 'States',
+    lightValue: '#EFF8FF',
+    darkValue: '#0B2240',
+    category: 'États',
   },
-
   {
-    name: 'Page Background',
+    name: 'Fond de page',
     variable: '--color-bg-page',
-    lightValue: '#F3F4F6',
-    darkValue: '#0B0F19',
-    category: 'Neutrals',
+    lightValue: '#F7F7F5',
+    darkValue: '#0C1016',
+    category: 'Neutres',
   },
   {
-    name: 'Card Background',
+    name: 'Fond des cartes',
     variable: '--color-bg-card',
     lightValue: '#FFFFFF',
-    darkValue: '#151E2E',
-    category: 'Neutrals',
+    darkValue: '#131922',
+    category: 'Neutres',
   },
   {
-    name: 'Sidebar Background',
-    variable: '--color-bg-sidebar',
-    lightValue: '#FFFFFF',
-    darkValue: '#151E2E',
-    category: 'Neutrals',
+    name: 'Survol',
+    variable: '--color-bg-hover',
+    lightValue: '#F2F4F3',
+    darkValue: '#1B2330',
+    category: 'Neutres',
   },
   {
-    name: 'Text Primary',
+    name: 'Texte principal',
     variable: '--color-text-primary',
-    lightValue: '#111827',
-    darkValue: '#F9FAFB',
-    category: 'Neutrals',
+    lightValue: '#0B1220',
+    darkValue: '#F4F6F8',
+    category: 'Neutres',
   },
   {
-    name: 'Text Secondary',
+    name: 'Texte courant',
     variable: '--color-text-secondary',
-    lightValue: '#4B5563',
-    darkValue: '#D1D5DB',
-    category: 'Neutrals',
+    lightValue: '#2B3445',
+    darkValue: '#D5DAE1',
+    category: 'Neutres',
   },
   {
-    name: 'Text Muted',
+    name: 'Texte secondaire',
     variable: '--color-text-muted',
-    lightValue: '#9CA3AF',
-    darkValue: '#6B7280',
-    category: 'Neutrals',
+    lightValue: '#4D5869',
+    darkValue: '#A6AFBB',
+    category: 'Neutres',
   },
   {
-    name: 'Border',
+    name: 'Bordure',
     variable: '--color-border',
-    lightValue: '#E5E7EB',
-    darkValue: '#243049',
-    category: 'Neutrals',
+    lightValue: '#E4E7EC',
+    darkValue: '#242C38',
+    category: 'Neutres',
+  },
+  {
+    name: 'Bordure de champ',
+    variable: '--color-border-strong',
+    lightValue: '#C9CFD8',
+    darkValue: '#364152',
+    category: 'Neutres',
   },
 ];
 
@@ -175,16 +187,17 @@ export default function DesignSystemShowcase() {
           paddingBottom: 'var(--spacing-md)',
         }}
       >
-        <h1
+        <h2
           style={{
+            fontSize: 'var(--font-size-3xl)',
             marginBottom: 'var(--spacing-xs)',
             display: 'flex',
             alignItems: 'center',
             gap: 'var(--spacing-sm)',
           }}
         >
-          📐 Charte Graphique & Librairie de Composants
-        </h1>
+          Charte graphique et composants
+        </h2>
         <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-lg)' }}>
           Système de design unifié et bibliothèque de composants (`Button`, `Input`, `Card`,
           `Modal`).
@@ -201,7 +214,7 @@ export default function DesignSystemShowcase() {
         >
           1. Palette de Couleurs
         </h2>
-        {['Brand', 'States', 'Neutrals'].map((category) => (
+        {['Marque', 'États', 'Neutres'].map((category) => (
           <div key={category} style={{ marginBottom: 'var(--spacing-xl)' }}>
             <h3
               style={{

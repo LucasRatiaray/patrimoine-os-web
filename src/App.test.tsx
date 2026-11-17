@@ -54,12 +54,10 @@ describe('App Routing', () => {
     render(<App />);
 
     // Check that dashboard elements are present
-    expect(screen.getByRole('heading', { level: 1, name: 'Tableau de Pilotage' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeDefined();
     // Check that we don't show Register or Design System pages
-    expect(
-      screen.queryByRole('heading', { level: 1, name: 'Charte Graphique & Design Tokens' }),
-    ).toBeNull();
-    expect(screen.queryByRole('heading', { level: 1, name: 'Inscription' })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Charte graphique' })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Créer un compte' })).toBeNull();
   });
 
   it('renders RegisterPage on initial navigation to "/register"', () => {
@@ -67,9 +65,9 @@ describe('App Routing', () => {
     render(<App />);
 
     // Inscription header should be present
-    expect(screen.getByRole('heading', { level: 1, name: 'Inscription' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Créer un compte' })).toBeDefined();
     // Dashboard page elements should not be present
-    expect(screen.queryByRole('heading', { level: 1, name: 'Tableau de Pilotage' })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeNull();
   });
 
   it('renders DesignSystemShowcase on initial navigation to "/design-system"', () => {
@@ -77,10 +75,8 @@ describe('App Routing', () => {
     render(<App />);
 
     // Design System header should be present
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Charte Graphique & Design Tokens' }),
-    ).toBeDefined();
-    expect(screen.queryByRole('heading', { level: 1, name: 'Tableau de Pilotage' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: 'Charte graphique' })).toBeDefined();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeNull();
   });
 
   it('updates the URL when clicking sidebar navigation links', () => {
@@ -107,12 +103,10 @@ describe('App Routing', () => {
 
     // URL should be updated to /design-system
     expect(window.location.pathname).toBe('/design-system');
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Charte Graphique & Design Tokens' }),
-    ).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Charte graphique' })).toBeDefined();
 
-    // Click back on "Tableau de Pilotage"
-    const dashboardLink = screen.getByRole('button', { name: /Tableau de Pilotage/i });
+    // Retour au tableau de bord par le menu
+    const dashboardLink = screen.getByRole('button', { name: /^Tableau de bord$/ });
     fireEvent.click(dashboardLink);
 
     // URL should be updated back to /
@@ -127,15 +121,13 @@ describe('App Routing', () => {
     fireEvent(window, new PopStateEvent('popstate'));
 
     // App state should update to render RegisterPage
-    expect(screen.getByRole('heading', { level: 1, name: 'Inscription' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Créer un compte' })).toBeDefined();
 
     // Navigate to /design-system
     window.history.pushState(null, '', '/design-system');
     fireEvent(window, new PopStateEvent('popstate'));
 
     // App state should update to render Design System
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Charte Graphique & Design Tokens' }),
-    ).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Charte graphique' })).toBeDefined();
   });
 });
