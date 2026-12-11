@@ -137,7 +137,7 @@ export default function MagicLinkPage({ onLoginSuccess, onNavigateToLogin }: Mag
         return (
           <div className="magic-link-status-container">
             <span className="magic-link-status-icon magic-link-icon-spinner" aria-hidden="true">
-              ⏳
+              <Icon name="clock" size={22} />
             </span>
             <h1 className="magic-link-title">Connexion magique en cours…</h1>
             <p className="magic-link-subtitle">
@@ -150,7 +150,7 @@ export default function MagicLinkPage({ onLoginSuccess, onNavigateToLogin }: Mag
         return (
           <div className="magic-link-status-container">
             <span className="magic-link-status-icon" aria-hidden="true">
-              🔐
+              <Icon name="shield" size={28} />
             </span>
             <h1 className="magic-link-title">Double Authentification</h1>
             <p className="magic-link-subtitle">
@@ -201,7 +201,7 @@ export default function MagicLinkPage({ onLoginSuccess, onNavigateToLogin }: Mag
         return (
           <div className="magic-link-status-container">
             <span className="magic-link-status-icon" aria-hidden="true">
-              ❌
+              <Icon name="close" size={22} />
             </span>
             <h1 className="magic-link-title">Lien invalide ou expiré</h1>
             <p className="magic-link-subtitle">{errorMessage}</p>

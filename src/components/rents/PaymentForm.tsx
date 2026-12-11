@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
@@ -105,7 +106,11 @@ export default function PaymentForm({ isOpen, onClose, onSave, payment }: Paymen
     <Modal isOpen={isOpen} onClose={onClose} title="Enregistrer un paiement" footer={footer}>
       {payment && (
         <form className="payment-form-container" onSubmit={handleSubmit}>
-          {submitError && <div className="payment-error-banner">⚠️ {submitError}</div>}
+          {submitError && (
+            <div className="payment-error-banner">
+              <Icon name="alert" size={16} /> {submitError}
+            </div>
+          )}
 
           {/* Payment summary box */}
           <div className="payment-summary-box">

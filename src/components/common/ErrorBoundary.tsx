@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Icon } from '../ui/Icon';
 import { Card, CardFooter } from '../ui/Card';
 import { Button } from '../ui/Button';
 
@@ -69,7 +70,7 @@ export default class ErrorBoundary extends Component<Props, State> {
                 }}
                 aria-hidden="true"
               >
-                ⚠️
+                <Icon name="alert" size={22} />
               </div>
               <h2
                 style={{

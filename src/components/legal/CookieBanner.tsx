@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Icon } from '../ui/Icon';
 import { Button } from '../ui/Button';
 
 export interface CookieConsent {
@@ -97,7 +98,7 @@ export default function CookieBanner() {
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
         <span style={{ fontSize: '24px', lineHeight: 1 }} aria-hidden="true">
-          🍪
+          <Icon name="cookie" size={22} />
         </span>
         <div style={{ flex: 1 }}>
           <h2

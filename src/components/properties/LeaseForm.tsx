@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
@@ -261,7 +262,11 @@ export default function LeaseForm({
         </div>
       ) : (
         <form className="lease-form-container" onSubmit={handleSubmit}>
-          {submitError && <div className="lease-error-banner">⚠️ {submitError}</div>}
+          {submitError && (
+            <div className="lease-error-banner">
+              <Icon name="alert" size={16} /> {submitError}
+            </div>
+          )}
 
           {/* Properties Selection */}
           <div className="lease-form-field">
@@ -283,7 +288,11 @@ export default function LeaseForm({
                 </option>
               ))}
             </select>
-            {errors.propertyId && <span className="lease-field-error">⚠️ {errors.propertyId}</span>}
+            {errors.propertyId && (
+              <span className="lease-field-error">
+                <Icon name="alert" size={16} /> {errors.propertyId}
+              </span>
+            )}
           </div>
 
           {/* Tenants Selection */}
@@ -305,7 +314,11 @@ export default function LeaseForm({
                 </option>
               ))}
             </select>
-            {errors.tenantId && <span className="lease-field-error">⚠️ {errors.tenantId}</span>}
+            {errors.tenantId && (
+              <span className="lease-field-error">
+                <Icon name="alert" size={16} /> {errors.tenantId}
+              </span>
+            )}
           </div>
 
           {/* Lease Type Selection */}
@@ -401,7 +414,9 @@ export default function LeaseForm({
             <div className="lease-warnings-section">
               {warnings.map((w, index) => (
                 <div key={index} className="lease-warning-item">
-                  <span>⚠️</span>
+                  <span>
+                    <Icon name="alert" size={16} />
+                  </span>
                   <p>{w}</p>
                 </div>
               ))}

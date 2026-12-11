@@ -1,7 +1,6 @@
 /* =====================================================================
    Advisor Dashboard Component Stylesheet [F-305]
    ===================================================================== */
-
 .advisor-container {
   display: flex;
   flex-direction: column;
@@ -153,7 +152,7 @@
   border-radius: 50%;
   background: var(--color-brand);
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--color-shadow);
   transition: transform var(--transition-fast);
 }
 
@@ -236,11 +235,11 @@
 }
 
 .advisor-yield-card--net::before {
-  background-color: #10b981;
+  background-color: var(--color-success);
 }
 
 .advisor-yield-card--netnet::before {
-  background-color: #6366f1;
+  background-color: var(--color-brand);
 }
 
 .yield-card-label {
@@ -368,21 +367,6 @@
   border-radius: var(--radius-sm);
 }
 
-.anomaly-deviation--conforme {
-  color: var(--color-success);
-  background-color: var(--color-success-bg);
-}
-
-.anomaly-deviation--sous_evalue {
-  color: var(--color-brand);
-  background-color: var(--color-brand-bg);
-}
-
-.anomaly-deviation--sur_evalue {
-  color: var(--color-danger);
-  background-color: var(--color-danger-bg);
-}
-
 /* Charts Grid */
 .advisor-charts-grid {
   display: grid;
@@ -490,19 +474,19 @@
 }
 
 .legend-dot--net {
-  background-color: #10b981;
+  background-color: var(--color-success);
 }
 
 .legend-dot--charges {
-  background-color: #ef4444;
+  background-color: var(--color-danger);
 }
 
 .legend-dot--tax {
-  background-color: #f59e0b;
+  background-color: var(--color-warning);
 }
 
 .legend-dot--income-tax {
-  background-color: #6366f1;
+  background-color: var(--color-brand);
 }
 
 .legend-label {

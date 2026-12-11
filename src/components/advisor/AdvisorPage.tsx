@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Icon, type IconName } from '../ui/Icon';
 import { fetchAllProperties } from '../../services/propertyService';
 import type { Property } from '../../types/property';
 import './AdvisorPage.css';
@@ -111,20 +112,20 @@ export default function AdvisorPage() {
   let anomalyStatus: 'conforme' | 'sous_evalue' | 'sur_evalue' = 'conforme';
   let anomalyClass = 'anomaly-card--normal';
   let anomalyTitle = 'Loyer conforme';
-  let anomalyIcon = '✅';
+  let anomalyIcon: IconName = 'check';
   let anomalyMessage = `Le loyer de cette propriété (${rentPerSqm.toFixed(1)} €/m²) est parfaitement aligné avec la moyenne du marché local (${marketRefRate} €/m²).`;
 
   if (priceDiffPercent < -15) {
     anomalyStatus = 'sous_evalue';
     anomalyClass = 'anomaly-card--warning-low';
     anomalyTitle = 'Loyer sous-évalué';
-    anomalyIcon = '⚠️';
+    anomalyIcon = 'alert';
     anomalyMessage = `Le loyer actuel de cette propriété (${rentPerSqm.toFixed(1)} €/m²) est inférieur de ${Math.abs(Math.round(priceDiffPercent))}% par rapport au prix du marché (${marketRefRate} €/m²). Vous disposez d'un potentiel d'optimisation lors du prochain bail.`;
   } else if (priceDiffPercent > 15) {
     anomalyStatus = 'sur_evalue';
     anomalyClass = 'anomaly-card--warning-high';
     anomalyTitle = 'Loyer sur-évalué';
-    anomalyIcon = '🚨';
+    anomalyIcon = 'alert';
     anomalyMessage = `Le loyer actuel de cette propriété (${rentPerSqm.toFixed(1)} €/m²) est supérieur de ${Math.round(priceDiffPercent)}% par rapport au prix moyen du marché (${marketRefRate} €/m²). Attention au risque de vacance locative prolongée ou de turn-over excessif.`;
   }
 
@@ -139,11 +140,11 @@ export default function AdvisorPage() {
   const incomeTaxPercent = (incomeTaxPaid / annualRent) * 100;
 
   return (
-    <div className="advisor-container">
+    <div className="advisor-container ui-page">
       {/* Description Header */}
-      <div className="advisor-header-section">
-        <h2 className="advisor-main-title">Patrimoine Advisor</h2>
-        <p className="advisor-main-subtitle">
+      <div className="advisor-header-section ui-page-head">
+        <h2 className="advisor-main-title sr-only">Patrimoine Advisor</h2>
+        <p className="advisor-main-subtitle ui-page-intro">
           Analysez en temps réel les rendements de vos biens, simulez les charges et identifiez les
           loyers hors marché.
         </p>
@@ -315,7 +316,9 @@ export default function AdvisorPage() {
           {/* Anomaly Alerts (Loyer hors marché) */}
           <div className={`anomaly-card ${anomalyClass}`}>
             <div className="anomaly-card-header">
-              <span className="anomaly-card-icon">{anomalyIcon}</span>
+              <span className="anomaly-card-icon" aria-hidden="true">
+                <Icon name={anomalyIcon} size={22} />
+              </span>
               <h3 className="anomaly-card-title">{anomalyTitle}</h3>
             </div>
             <div className="anomaly-card-body">

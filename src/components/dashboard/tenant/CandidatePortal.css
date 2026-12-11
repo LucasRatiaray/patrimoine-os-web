@@ -1,7 +1,6 @@
 /* =====================================================================
    Candidate Portal CSS Stylesheet [F-310]
    ===================================================================== */
-
 .candidate-portal-container-style {
   padding: var(--spacing-lg);
   font-family: var(--font-primary);
@@ -371,7 +370,6 @@
 /* =====================================================================
    OWNER / LANDLORD PORTAL VIEW STYLES
    ===================================================================== */
-
 .candidate-owner-container {
   padding: var(--spacing-lg);
   font-family: var(--font-primary);
@@ -556,7 +554,6 @@
 }
 
 .candidate-app-card:hover {
-  transform: translateY(-2px);
   box-shadow: var(--color-shadow);
   border-color: var(--color-brand);
 }
@@ -718,8 +715,8 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-brand) 0%, #3b82f6 100%);
-  color: white;
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand);
   display: flex;
   align-items: center;
   justify-content: center;

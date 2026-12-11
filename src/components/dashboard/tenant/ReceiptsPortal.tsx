@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Icon } from '../../ui/Icon';
 import type { User } from '../../../types/api';
 import type { RentPayment, RentStatus } from '../../../types/rent';
 import { generateQuittancePDF, type Landlord } from '../../../services/pdfGenerator';
@@ -123,11 +124,11 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
   }
 
   return (
-    <div className="receipts-portal-container">
+    <div className="receipts-portal-container ui-page">
       {/* Header */}
-      <div className="receipts-portal-header">
-        <h2 className="receipts-portal-title">Quittances & Historique des Paiements</h2>
-        <p className="receipts-portal-subtitle">
+      <div className="receipts-portal-header ui-page-head">
+        <h2 className="receipts-portal-title sr-only">Quittances & Historique des Paiements</h2>
+        <p className="receipts-portal-subtitle ui-page-intro">
           {user.role === 'TENANT'
             ? "Accédez à toutes vos quittances de loyer émises et suivez l'état de vos règlements."
             : "Consultez et téléchargez les quittances de loyer de l'ensemble de vos locataires."}
@@ -143,7 +144,9 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
       {/* Filter and Search controls */}
       <div className="receipts-filter-bar">
         <div className="receipts-search-input">
-          <span className="search-icon">🔍</span>
+          <span className="search-icon">
+            <Icon name="search" size={16} />
+          </span>
           <input
             type="text"
             placeholder={
@@ -179,7 +182,9 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
       <div className="receipts-list-card">
         {filteredRents.length === 0 ? (
           <div className="receipts-empty-state">
-            <span className="empty-icon">📂</span>
+            <span className="empty-icon">
+              <Icon name="folder" size={16} />
+            </span>
             <h4>Aucun loyer ou quittance trouvé</h4>
             <p>Essayez de modifier vos critères de recherche ou vos filtres.</p>
           </div>
@@ -229,7 +234,7 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
                           onClick={() => handleDownloadReceipt(r)}
                           title="Télécharger la quittance au format PDF"
                         >
-                          📄 Quittance PDF
+                          <Icon name="doc" size={16} /> Quittance PDF
                         </button>
                       ) : (
                         <span className="receipt-no-doc">Non disponible</span>

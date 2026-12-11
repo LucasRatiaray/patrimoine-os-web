@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Icon } from '../../ui/Icon';
 import type { IncidentAttachment } from '../../../types/incident';
 import {
   ATTACHMENT_LIMITS,
@@ -70,7 +71,7 @@ function AttachmentThumb({ attachment }: { attachment: IncidentAttachment }) {
         aria-label={`Télécharger ${attachment.name}`}
       >
         <span className="thumb-file-icon" aria-hidden="true">
-          📄
+          <Icon name="doc" size={22} />
         </span>
         <span className="thumb-file-name">{attachment.name}</span>
         <span className="thumb-size">{error || formatFileSize(attachment.size)}</span>
@@ -116,7 +117,7 @@ function PendingFile({ file, onRemove }: { file: File; onRemove: () => void }) {
         <img src={url} alt="" className="attachment-preview-img" />
       ) : (
         <span className="attachment-preview-img attachment-preview-icon" aria-hidden="true">
-          📄
+          <Icon name="doc" size={22} />
         </span>
       )}
       <div className="attachment-preview-info">
@@ -129,7 +130,7 @@ function PendingFile({ file, onRemove }: { file: File; onRemove: () => void }) {
         onClick={onRemove}
         aria-label={`Retirer ${file.name}`}
       >
-        ✕
+        <Icon name="close" size={22} />
       </button>
     </div>
   );
@@ -169,7 +170,7 @@ export function AttachmentPicker({
       {/* Le champ est dans le libellé : la zone entière est cliquable et focusable au clavier. */}
       <label className="upload-dropzone">
         <span className="upload-icon" aria-hidden="true">
-          📎
+          <Icon name="doc" size={22} />
         </span>
         <span className="upload-text">Ajouter des photos ou des PDF</span>
         <span className="upload-subtext">

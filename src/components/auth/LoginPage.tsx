@@ -303,7 +303,7 @@ export default function LoginPage({
                       fontStyle: 'italic',
                     }}
                   >
-                    💡 En local, retrouvez cet e-mail dans{' '}
+                    En local, retrouvez cet e-mail dans{' '}
                     <a
                       href="http://localhost:8026"
                       target="_blank"

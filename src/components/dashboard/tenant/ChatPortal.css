@@ -1,7 +1,6 @@
 /* =====================================================================
    Chat Portal Dashboard Stylesheet [F-309]
    ===================================================================== */
-
 .chat-portal-container {
   display: grid;
   grid-template-columns: 320px 1fr;
@@ -98,8 +97,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-brand) 0%, #a78bfa 100%);
-  color: white;
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -209,8 +208,8 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-brand) 0%, #3b82f6 100%);
-  color: white;
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -302,7 +301,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--color-shadow);
 }
 
 .bubble--me {
@@ -415,7 +414,7 @@
   margin: 0 var(--spacing-md);
   padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: var(--radius-md);
-  background-color: rgba(220, 38, 38, 0.1);
+  background-color: var(--color-danger-bg);
   color: var(--color-danger, #dc2626);
   font-size: var(--font-size-xs);
 }

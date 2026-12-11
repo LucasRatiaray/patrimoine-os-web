@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Icon } from '../../ui/Icon';
 import type { User } from '../../../types/api';
 import type {
   CandidateApplication,
@@ -61,8 +62,9 @@ function ListingPreview({ listing }: { listing: Listing }) {
         </div>
       )}
       <p className="listing-meta">
-        📍 {listing.address} · {formatEuros(listing.monthlyRent)} + {formatEuros(listing.charges)}{' '}
-        de charges · DPE {listing.dpe} · Bailleur : {listing.ownerFirstName}
+        <Icon name="pin" size={16} /> {listing.address} · {formatEuros(listing.monthlyRent)} +{' '}
+        {formatEuros(listing.charges)} de charges · DPE {listing.dpe} · Bailleur :{' '}
+        {listing.ownerFirstName}
       </p>
       {listing.description && <p className="listing-description">{listing.description}</p>}
     </section>
@@ -121,7 +123,7 @@ function DocumentDownloadButton({ document }: { document: CandidateDocument }) {
           );
         }}
       >
-        📥
+        <Icon name="download" size={22} />
       </button>
       {error && (
         <span className="doc-download-error" role="alert">
@@ -283,11 +285,11 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
     const selectedApp = applications.find((a) => a.id === selectedAppId);
 
     return (
-      <div className="candidate-owner-container">
-        <div className="candidate-owner-header">
+      <div className="candidate-owner-container ui-page">
+        <div className="candidate-owner-header ui-page-head">
           <div className="owner-header-title-block">
-            <h2>Gestion des candidatures</h2>
-            <p className="owner-header-subtitle">
+            <h2 className="sr-only">Gestion des candidatures</h2>
+            <p className="owner-header-subtitle ui-page-intro">
               Consultez, analysez les justificatifs et validez les dossiers de location. Publiez une
               annonce depuis la fiche d&apos;un bien libre pour recevoir des candidatures.
             </p>
@@ -304,12 +306,16 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
           </div>
         </div>
 
-        {loadError && <div className="candidate-banner-error">⚠️ {loadError}</div>}
+        {loadError && (
+          <div className="candidate-banner-error">
+            <Icon name="alert" size={16} /> {loadError}
+          </div>
+        )}
 
         <div className="candidate-filters-bar">
           <div className="filter-search-wrapper">
             <span className="search-icon" aria-hidden="true">
-              🔍
+              <Icon name="search" size={22} />
             </span>
             <input
               type="text"
@@ -341,7 +347,9 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
           <div className="applications-list-pane">
             {filteredApps.length === 0 ? (
               <div className="empty-applications-box">
-                <span className="empty-icon">📁</span>
+                <span className="empty-icon">
+                  <Icon name="folder" size={16} />
+                </span>
                 <p>Aucun dossier de candidature ne correspond à vos critères.</p>
               </div>
             ) : (
@@ -369,7 +377,9 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                     </div>
 
                     <div className="app-card-property-info">
-                      <span className="property-tag">📍 {app.propertyName}</span>
+                      <span className="property-tag">
+                        <Icon name="pin" size={16} /> {app.propertyName}
+                      </span>
                     </div>
 
                     <div className="app-card-metrics">
@@ -411,7 +421,9 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                   </div>
                   <div>
                     <h4>{selectedApp.applicantName}</h4>
-                    <p className="details-email">✉️ {selectedApp.applicantEmail}</p>
+                    <p className="details-email">
+                      <Icon name="mail" size={16} /> {selectedApp.applicantEmail}
+                    </p>
                     <p className="details-date">
                       Déposé le : {new Date(selectedApp.submittedAt).toLocaleDateString('fr-FR')}
                     </p>
@@ -420,7 +432,9 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
 
                 <div className="details-section property-details-row">
                   <h5>Bien recherché</h5>
-                  <p className="propertyName-highlight">🏡 {selectedApp.propertyName}</p>
+                  <p className="propertyName-highlight">
+                    <Icon name="home" size={16} /> {selectedApp.propertyName}
+                  </p>
                   <p className="details-date">
                     Loyer : {formatEuros(selectedApp.propertyRent + selectedApp.propertyCharges)}{' '}
                     charges comprises
@@ -462,7 +476,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                         <div key={doc.id} className="doc-download-item">
                           <div className="doc-item-info">
                             <span className="doc-icon-style" aria-hidden="true">
-                              📄
+                              <Icon name="doc" size={22} />
                             </span>
                             <div className="doc-item-texts">
                               <span className="doc-title-style" title={doc.name}>
@@ -480,7 +494,11 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                   )}
                 </div>
 
-                {actionError && <div className="candidate-banner-error">⚠️ {actionError}</div>}
+                {actionError && (
+                  <div className="candidate-banner-error">
+                    <Icon name="alert" size={16} /> {actionError}
+                  </div>
+                )}
 
                 {selectedApp.status === 'pending' ? (
                   <div className="details-action-buttons">
@@ -490,7 +508,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                       disabled={actionPending}
                       onClick={() => void handleUpdateStatus(selectedApp.id, 'accepted')}
                     >
-                      ✓ Accepter le dossier
+                      <Icon name="check" size={16} /> Accepter le dossier
                     </button>
                     <button
                       type="button"
@@ -498,7 +516,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                       disabled={actionPending}
                       onClick={() => void handleUpdateStatus(selectedApp.id, 'rejected')}
                     >
-                      ✕ Refuser le dossier
+                      <Icon name="close" size={16} /> Refuser le dossier
                     </button>
                   </div>
                 ) : (
@@ -515,7 +533,9 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
               </div>
             ) : (
               <div className="details-empty-box">
-                <span className="empty-icon-details">📂</span>
+                <span className="empty-icon-details">
+                  <Icon name="folder" size={16} />
+                </span>
                 <p>
                   Sélectionnez un dossier dans la liste de gauche pour en visualiser les détails,
                   vérifier la solvabilité et télécharger les pièces justificatives.
@@ -542,14 +562,14 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
 
           {submitSuccess && (
             <div className="candidate-banner-success" role="status">
-              ✓ Votre dossier a été transmis au propriétaire, qui a été prévenu par e-mail. Vous
-              recevrez sa réponse par e-mail.
+              <Icon name="check" size={16} /> Votre dossier a été transmis au propriétaire, qui a
+              été prévenu par e-mail. Vous recevrez sa réponse par e-mail.
             </div>
           )}
 
           {(formError || loadError) && (
             <div className="candidate-banner-error" role="alert">
-              ⚠️ {formError || loadError}
+              <Icon name="alert" size={16} /> {formError || loadError}
             </div>
           )}
 
@@ -687,11 +707,17 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
             Retrouvez ci-dessous le statut de vos dossiers déposés auprès des bailleurs.
           </p>
 
-          {actionError && <div className="candidate-banner-error">⚠️ {actionError}</div>}
+          {actionError && (
+            <div className="candidate-banner-error">
+              <Icon name="alert" size={16} /> {actionError}
+            </div>
+          )}
 
           {applications.length === 0 ? (
             <div className="empty-tracking-box">
-              <span className="empty-icon-tracking">✉️</span>
+              <span className="empty-icon-tracking">
+                <Icon name="mail" size={16} />
+              </span>
               <p>Vous n&apos;avez soumis aucun dossier de location pour le moment.</p>
             </div>
           ) : (
@@ -730,7 +756,7 @@ export default function CandidatePortal({ user }: CandidatePortalProps) {
                       <div className="docs-badge-row">
                         {app.documents.map((doc) => (
                           <span key={doc.id} className="doc-mini-badge" title={doc.name}>
-                            📄 {DOCUMENT_LABELS[doc.category]}
+                            <Icon name="doc" size={16} /> {DOCUMENT_LABELS[doc.category]}
                           </span>
                         ))}
                       </div>

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Icon } from '../ui/Icon';
 import type { ComparisonDraft } from '../../types/property';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
@@ -169,7 +170,7 @@ export default function ComparisonUploadForm({
       <form onSubmit={(e) => void handleSubmit(e)} className="property-form-element">
         {error && (
           <div className="form-submit-error" role="alert">
-            ⚠️ {error}
+            <Icon name="alert" size={16} /> {error}
           </div>
         )}
         <div className="form-field-group" style={{ gridTemplateColumns: '1fr 1fr' }}>
@@ -361,12 +362,14 @@ export default function ComparisonUploadForm({
                       }}
                       aria-label="Retirer cette photo"
                     >
-                      ✕
+                      <Icon name="close" size={22} />
                     </button>
                   </div>
                 ) : (
                   <>
-                    <span className="dropzone-icon">📸</span>
+                    <span className="dropzone-icon">
+                      <Icon name="camera" size={16} />
+                    </span>
                     <p className="dropzone-text">
                       <strong>Glissez-déposez</strong> l'image <strong>Avant</strong> ou cliquez.
                     </p>
@@ -450,12 +453,14 @@ export default function ComparisonUploadForm({
                       }}
                       aria-label="Retirer cette photo"
                     >
-                      ✕
+                      <Icon name="close" size={22} />
                     </button>
                   </div>
                 ) : (
                   <>
-                    <span className="dropzone-icon">✨</span>
+                    <span className="dropzone-icon">
+                      <Icon name="send" size={16} />
+                    </span>
                     <p className="dropzone-text">
                       <strong>Glissez-déposez</strong> l'image <strong>Après</strong> ou cliquez.
                     </p>

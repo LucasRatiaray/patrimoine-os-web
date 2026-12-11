@@ -1,7 +1,6 @@
 /* =====================================================================
    Receipts Portal Component Stylesheet [F-307]
    ===================================================================== */
-
 .receipts-portal-container {
   display: flex;
   flex-direction: column;

@@ -97,7 +97,7 @@ export default function EmailVerificationPage({ onNavigateToLogin }: EmailVerifi
         return (
           <div className="verify-status-container">
             <span className="verify-status-icon verify-icon-spinner" aria-hidden="true">
-              ⏳
+              <Icon name="clock" size={22} />
             </span>
             <h1 className="verify-title">Vérification en cours…</h1>
             <p className="verify-subtitle">
@@ -128,7 +128,7 @@ export default function EmailVerificationPage({ onNavigateToLogin }: EmailVerifi
         return (
           <div className="verify-status-container">
             <span className="verify-status-icon verify-icon-error" aria-hidden="true">
-              ❌
+              <Icon name="close" size={22} />
             </span>
             <h1 className="verify-title">Lien invalide ou expiré</h1>
             <p className="verify-subtitle">{errorMessage}</p>

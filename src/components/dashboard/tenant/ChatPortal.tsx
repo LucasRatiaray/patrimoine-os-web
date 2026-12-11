@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Icon } from '../../ui/Icon';
 import type { User } from '../../../types/api';
 import type { ChatConversation, ChatMessage } from '../../../types/chat';
 import {
@@ -346,7 +347,7 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
                   aria-label="Envoyer le message"
                   disabled={sending}
                 >
-                  ✈️
+                  <Icon name="send" size={18} />
                 </button>
               </form>
             ) : (
@@ -357,7 +358,9 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
           </>
         ) : (
           <div className="chat-window-empty">
-            <span className="chat-empty-icon">💬</span>
+            <span className="chat-empty-icon">
+              <Icon name="chat" size={16} />
+            </span>
             <h3>Messagerie Instantanée</h3>
             {error ? (
               <p role="alert">{error}</p>
