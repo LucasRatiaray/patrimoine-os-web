@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Icon } from '../ui/Icon';
 import { deleteTenant, fetchTenants } from '../../services/tenantService';
 import { getApiErrorMessage } from '../../services/apiError';
 import type { Tenant } from '../../types/tenant';
@@ -55,11 +56,11 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
   }, [search, refreshKey]);
 
   const getStatusLabel = (status: 'active' | 'inactive') => {
-    return status === 'active' ? 'Bail Actif' : 'Historique';
+    return status === 'active' ? 'Bail en cours' : 'Sans bail';
   };
 
   const getStatusClass = (status: 'active' | 'inactive') => {
-    return status === 'active' ? 'status-badge--active' : 'status-badge--inactive';
+    return status === 'active' ? 'ui-badge-ok' : 'ui-badge-neutral';
   };
 
   const formatCurrency = (value: number) => {
@@ -117,59 +118,46 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
   };
 
   return (
-    <div className="tenants-container">
-      {/* Search & Header bar */}
-      <div className="tenants-header-section">
-        <div>
-          <h2 className="tenants-page-title">Gestion des Locataires</h2>
-          <p className="tenants-page-subtitle">
-            Suivez les occupants, consultez leurs coordonnées et accédez à l'historique des baux.
-          </p>
+    <div className="tenants-container ui-page">
+      <div className="ui-page-head">
+        <p className="ui-page-intro">
+          Vos locataires, leurs coordonnées, leur bail en cours et l’historique de leurs baux.
+        </p>
+        <div className="ui-page-actions">
+          <button type="button" className="ui-btn ui-btn-primary" onClick={handleOpenCreate}>
+            <Icon name="plus" size={18} />
+            Ajouter un locataire
+          </button>
         </div>
-        <button type="button" className="btn-add-tenant" onClick={handleOpenCreate}>
-          + Ajouter un locataire
-        </button>
       </div>
 
       {error && (
-        <div className="tenants-error-banner" role="alert">
+        <p className="ui-alert" role="alert">
+          <Icon name="alert" size={18} />
           {error}
-        </div>
+        </p>
       )}
 
       <div className="tenants-split-layout">
         {/* Left pane: Search + List */}
         <div className="tenants-list-pane">
-          <div className="tenant-search-bar">
-            <svg
-              className="tenant-search-icon"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
+          <div className="ui-search tenant-search">
+            <Icon name="search" size={18} />
             <input
-              type="text"
-              className="tenant-search-input"
-              placeholder="Rechercher par locataire ou bien..."
+              type="search"
+              placeholder="Rechercher un locataire ou un bien"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               aria-label="Rechercher un locataire"
             />
             {searchInput && (
               <button
-                className="tenant-search-clear"
+                type="button"
+                className="ui-search-clear"
                 onClick={() => setSearchInput('')}
                 aria-label="Effacer la recherche"
               >
-                ✕
+                <Icon name="close" size={16} />
               </button>
             )}
           </div>
@@ -182,7 +170,9 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
               </div>
             ) : tenants.length === 0 ? (
               <div className="tenants-empty-state">
-                <span className="empty-state-icon">👤</span>
+                <span className="empty-state-icon">
+                  <Icon name="users" size={16} />
+                </span>
                 <h3>Aucun locataire trouvé</h3>
                 <p>
                   {searchInput
@@ -216,14 +206,16 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                         <span className="tenant-card-name">
                           {tenant.firstName} {tenant.lastName}
                         </span>
-                        <span className={`status-badge ${getStatusClass(tenant.status)}`}>
+                        <span className={`ui-badge ${getStatusClass(tenant.status)}`}>
                           {getStatusLabel(tenant.status)}
                         </span>
                       </div>
                       <span className="tenant-card-email">{tenant.email}</span>
                       <span className="tenant-card-property">
                         {tenant.activeLease ? (
-                          <>🏠 {tenant.activeLease.propertyName}</>
+                          <>
+                            <Icon name="home" size={16} /> {tenant.activeLease.propertyName}
+                          </>
                         ) : (
                           <span className="no-active-lease">Pas de bail actif</span>
                         )}
@@ -250,7 +242,7 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                   <h2>
                     {selectedTenant.firstName} {selectedTenant.lastName}
                   </h2>
-                  <span className={`status-badge ${getStatusClass(selectedTenant.status)}`}>
+                  <span className={`ui-badge ${getStatusClass(selectedTenant.status)}`}>
                     {getStatusLabel(selectedTenant.status)}
                   </span>
                 </div>
@@ -260,7 +252,7 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                     className="btn-profile-action"
                     onClick={() => handleOpenEdit(selectedTenant)}
                   >
-                    ✏️ Modifier
+                    <Icon name="pencil" size={16} /> Modifier
                   </button>
                   <button
                     type="button"
@@ -273,7 +265,7 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                         : undefined
                     }
                   >
-                    🗑️ Supprimer
+                    <Icon name="trash" size={16} /> Supprimer
                   </button>
                 </div>
               </div>
@@ -282,7 +274,7 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
               <div className="profile-body-sections">
                 {/* Contact information */}
                 <div className="profile-section">
-                  <h3 className="profile-section-title">Coordonnées de Contact</h3>
+                  <h3 className="profile-section-title">Coordonnées</h3>
                   <div className="contact-details-grid">
                     <div className="contact-detail-item">
                       <span className="contact-label">Email</span>
@@ -290,7 +282,7 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                         href={`mailto:${selectedTenant.email}`}
                         className="contact-value link-email"
                       >
-                        ✉️ {selectedTenant.email}
+                        <Icon name="mail" size={16} /> {selectedTenant.email}
                       </a>
                     </div>
                     <div className="contact-detail-item">
@@ -300,7 +292,7 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                           href={`tel:${selectedTenant.phone}`}
                           className="contact-value link-phone"
                         >
-                          📞 {selectedTenant.phone}
+                          <Icon name="phone" size={16} /> {selectedTenant.phone}
                         </a>
                       ) : (
                         <span className="contact-value">Non renseigné</span>
@@ -311,13 +303,13 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
 
                 {/* Active Lease details */}
                 <div className="profile-section">
-                  <h3 className="profile-section-title">Bail Actuel</h3>
+                  <h3 className="profile-section-title">Bail en cours</h3>
                   {selectedTenant.activeLease ? (
                     <div className="active-lease-card">
                       <div className="lease-property-title">
                         <h4>{selectedTenant.activeLease.propertyName}</h4>
                         <p className="lease-property-address">
-                          📍 {selectedTenant.activeLease.propertyAddress}
+                          <Icon name="pin" size={16} /> {selectedTenant.activeLease.propertyAddress}
                         </p>
                       </div>
                       <div className="lease-specs-grid">
@@ -363,14 +355,16 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                     </div>
                   ) : (
                     <div className="no-active-lease-banner">
-                      <span className="no-lease-icon">📄</span>
+                      <span className="no-lease-icon">
+                        <Icon name="doc" size={16} />
+                      </span>
                       <p>Ce locataire n'a pas de bail actif en cours.</p>
                       <button
                         type="button"
                         className="btn-assign-lease"
                         onClick={() => handleOpenLeaseForm(selectedTenant.id)}
                       >
-                        🔑 Assigner un bail
+                        <Icon name="key" size={16} /> Assigner un bail
                       </button>
                     </div>
                   )}
@@ -395,7 +389,7 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
                             onClick={() => onNavigateToProperty(lease.propertyId)}
                             title="Voir l'historique du bien"
                           >
-                            👁️
+                            <Icon name="eye" size={22} />
                           </button>
                         </div>
                       ))}
@@ -406,7 +400,9 @@ export default function TenantList({ onNavigateToProperty }: TenantListProps) {
             </div>
           ) : (
             <div className="tenant-profile-placeholder">
-              <span className="placeholder-icon">👥</span>
+              <span className="placeholder-icon">
+                <Icon name="users" size={16} />
+              </span>
               <h3>Aucun profil sélectionné</h3>
               <p>Sélectionnez un locataire dans la liste pour voir sa fiche détaillée.</p>
             </div>

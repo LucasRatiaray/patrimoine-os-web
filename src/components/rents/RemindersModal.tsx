@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { fetchReminders, createReminder, updateReminderStatus } from '../../services/rentService';
@@ -125,7 +126,7 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
           <h3 className="reminder-section-title">Nouvelle relance</h3>
           {error && (
             <div className="reminder-error-banner" role="alert">
-              ⚠️ {error}
+              <Icon name="alert" size={16} /> {error}
             </div>
           )}
 
@@ -208,7 +209,7 @@ export default function RemindersModal({ isOpen, onClose, payment }: RemindersMo
                           onClick={() => handleDownloadDemand(r)}
                           title="Télécharger la mise en demeure PDF"
                         >
-                          📥 Lettre PDF
+                          <Icon name="download" size={16} /> Lettre PDF
                         </button>
                       )}
                     </div>

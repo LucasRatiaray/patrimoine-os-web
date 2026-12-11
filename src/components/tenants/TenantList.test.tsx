@@ -63,8 +63,8 @@ describe('TenantList Component', () => {
   it('renders page header title, subtitle, and search input', async () => {
     render(<TenantList onNavigateToProperty={vi.fn()} />);
 
-    expect(screen.getByText('Gestion des Locataires')).toBeDefined();
-    expect(screen.getByPlaceholderText('Rechercher par locataire ou bien...')).toBeDefined();
+    expect(screen.getByRole('button', { name: /Ajouter un locataire/ })).toBeDefined();
+    expect(screen.getByRole('searchbox', { name: 'Rechercher un locataire' })).toBeDefined();
   });
 
   it('displays active tenants in the list on load and selects the first one', async () => {
@@ -78,9 +78,9 @@ describe('TenantList Component', () => {
 
       // First tenant (Alice Martin) details should be selected and displayed in the profile
       expect(screen.getByRole('heading', { name: 'Alice Martin', level: 2 })).toBeDefined();
-      expect(screen.getByText('✉️ alice.martin@email.com')).toBeDefined();
-      expect(screen.getByText('📞 06 12 34 56 78')).toBeDefined();
-      expect(screen.getByText('Studio meublé Test')).toBeDefined();
+      expect(screen.getByRole('link', { name: /alice\.martin@email\.com/ })).toBeDefined();
+      expect(screen.getByRole('link', { name: /06 12 34 56 78/ })).toBeDefined();
+      expect(screen.getByRole('heading', { name: 'Studio meublé Test' })).toBeDefined();
     });
   });
 
@@ -104,7 +104,7 @@ describe('TenantList Component', () => {
       expect(listPane?.textContent).toContain('Jean Valjean');
     });
 
-    const searchInput = screen.getByPlaceholderText('Rechercher par locataire ou bien...');
+    const searchInput = screen.getByRole('searchbox', { name: 'Rechercher un locataire' });
 
     // Type search text
     fireEvent.change(searchInput, { target: { value: 'Jean' } });

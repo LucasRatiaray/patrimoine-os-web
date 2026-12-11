@@ -1,7 +1,6 @@
 /* =====================================================================
    Reminders Modal Component Stylesheet [F-304]
    ===================================================================== */
-
 .reminders-modal-content {
   display: flex;
   flex-direction: column;
@@ -199,16 +198,6 @@
   letter-spacing: 0.05em;
 }
 
-.reminder-type-badge--simple {
-  background-color: var(--color-brand-bg);
-  color: var(--color-brand);
-}
-
-.reminder-type-badge--mise_en_demeure {
-  background-color: var(--color-danger-bg);
-  color: var(--color-danger);
-}
-
 .reminder-timeline-actions {
   display: flex;
   align-items: center;
@@ -226,24 +215,6 @@
   outline: none;
   cursor: pointer;
   transition: all var(--transition-fast);
-}
-
-.reminder-status-select--envoyé {
-  background-color: #f3f4f6;
-  color: #4b5563;
-  border-color: #e5e7eb;
-}
-
-.reminder-status-select--reçu {
-  background-color: #fef3c7;
-  color: #d97706;
-  border-color: #fde68a;
-}
-
-.reminder-status-select--payé {
-  background-color: #dcfce7;
-  color: #15803d;
-  border-color: #bbf7d0;
 }
 
 .reminder-btn-pdf {

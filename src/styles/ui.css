@@ -428,6 +428,31 @@
   white-space: nowrap;
 }
 
+/* En-tête de colonne triable : bouton, l'ordre est annoncé par aria-sort. */
+.ui-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 4px;
+  margin-left: -4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ui-sort-btn:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-hover);
+}
+
+.ui-sort-asc {
+  transform: rotate(180deg);
+}
+
 /* ---------- État vide ---------- */
 .ui-empty {
   display: flex;

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Icon, type IconName } from '../ui/Icon';
 import { fetchRents } from '../../services/rentService';
 import { fetchAllProperties } from '../../services/propertyService';
 import { getApiErrorMessage } from '../../services/apiError';
@@ -9,6 +10,13 @@ import RemindersModal from './RemindersModal';
 import { generateQuittancePDF, type Landlord } from '../../services/pdfGenerator';
 import { useAuthStore } from '../../store/authStore';
 import './RentTracking.css';
+
+const RENT_BADGE: Record<RentStatus, { tone: string; icon: IconName }> = {
+  payé: { tone: 'ui-badge-ok', icon: 'check' },
+  'à venir': { tone: 'ui-badge-info', icon: 'clock' },
+  'en retard': { tone: 'ui-badge-warn', icon: 'alert' },
+  impayé: { tone: 'ui-badge-bad', icon: 'alert' },
+};
 
 export default function RentTracking() {
   const user = useAuthStore((state) => state.user);
@@ -104,21 +112,6 @@ export default function RentTracking() {
     setIsRemindersModalOpen(true);
   };
 
-  const getStatusBadgeClass = (status: RentStatus) => {
-    switch (status) {
-      case 'payé':
-        return 'rent-badge--success';
-      case 'à venir':
-        return 'rent-badge--info';
-      case 'en retard':
-        return 'rent-badge--warning';
-      case 'impayé':
-        return 'rent-badge--danger';
-      default:
-        return '';
-    }
-  };
-
   const getStatusLabel = (status: RentStatus) => {
     switch (status) {
       case 'payé':
@@ -161,46 +154,49 @@ export default function RentTracking() {
   };
 
   return (
-    <div className="rent-tracking-container">
-      {/* Header */}
-      <div className="rent-tracking-header">
-        <div>
-          <h2 className="rent-tracking-title">Suivi des Loyers</h2>
-          <p className="rent-tracking-subtitle">
-            Consultez les encaissements, gérez les impayés et générez les quittances de loyer.
-          </p>
-        </div>
+    <div className="rent-tracking-container ui-page">
+      <div className="ui-page-head">
+        <p className="ui-page-intro">
+          Les échéances sont créées à partir des baux : encaissez les loyers, relancez les retards
+          et téléchargez les quittances.
+        </p>
       </div>
 
       {/* KPI summary Row */}
       <div className="rent-kpi-grid">
         <div className="rent-kpi-card rent-kpi-card--collected">
           <div className="rent-kpi-content">
-            <span className="rent-kpi-label">Loyers Collectés</span>
+            <span className="rent-kpi-label">Loyers encaissés</span>
             <span className="rent-kpi-value">{formatCurrency(totalCollected)}</span>
           </div>
-          <div className="rent-kpi-icon-wrapper">🪙</div>
+          <div className="rent-kpi-icon-wrapper" aria-hidden="true">
+            <Icon name="euro" size={20} />
+          </div>
         </div>
 
         <div className="rent-kpi-card rent-kpi-card--late">
           <div className="rent-kpi-content">
-            <span className="rent-kpi-label">Loyers en Retard</span>
+            <span className="rent-kpi-label">Loyers en retard</span>
             <span className="rent-kpi-value">{formatCurrency(totalLate)}</span>
           </div>
-          <div className="rent-kpi-icon-wrapper">⏳</div>
+          <div className="rent-kpi-icon-wrapper" aria-hidden="true">
+            <Icon name="clock" size={20} />
+          </div>
         </div>
 
         <div className="rent-kpi-card rent-kpi-card--unpaid">
           <div className="rent-kpi-content">
-            <span className="rent-kpi-label">Loyers Impayés</span>
+            <span className="rent-kpi-label">Loyers impayés</span>
             <span className="rent-kpi-value">{formatCurrency(totalUnpaid)}</span>
           </div>
-          <div className="rent-kpi-icon-wrapper">⚠️</div>
+          <div className="rent-kpi-icon-wrapper" aria-hidden="true">
+            <Icon name="alert" size={20} />
+          </div>
         </div>
       </div>
 
       {/* Filter Section */}
-      <div className="rent-filter-section">
+      <div className="rent-filter-section ui-toolbar">
         <div className="rent-filter-group">
           <div className="rent-filter-item">
             <label className="rent-filter-label" htmlFor="rent-status-filter">
@@ -208,7 +204,7 @@ export default function RentTracking() {
             </label>
             <select
               id="rent-status-filter"
-              className="rent-filter-select"
+              className="rent-filter-select ui-select"
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value as 'all' | RentStatus)}
             >
@@ -226,7 +222,7 @@ export default function RentTracking() {
             </label>
             <select
               id="rent-property-filter"
-              className="rent-filter-select"
+              className="rent-filter-select ui-select"
               value={selectedPropertyId}
               onChange={(e) => setSelectedPropertyId(e.target.value)}
             >
@@ -245,7 +241,7 @@ export default function RentTracking() {
             </label>
             <select
               id="rent-period-filter"
-              className="rent-filter-select"
+              className="rent-filter-select ui-select"
               value={selectedPeriod}
               onChange={(e) => setSelectedPeriod(e.target.value)}
             >
@@ -260,28 +256,35 @@ export default function RentTracking() {
         </div>
 
         {(selectedStatus !== 'all' || selectedPropertyId || selectedPeriod) && (
-          <button type="button" className="rent-clear-filters-btn" onClick={handleResetFilters}>
+          <button
+            type="button"
+            className="ui-btn ui-btn-ghost ui-btn-sm"
+            onClick={handleResetFilters}
+          >
             Réinitialiser
           </button>
         )}
       </div>
 
       {error && (
-        <div className="rent-error-banner" role="alert">
+        <p className="ui-alert" role="alert">
+          <Icon name="alert" size={18} />
           {error}
-        </div>
+        </p>
       )}
 
       {/* Rent List Table */}
-      <div className="rent-table-wrapper">
+      <div className="rent-table-wrapper ui-panel ui-table-wrap">
         {loading ? (
           <div className="rent-loading-spinner" aria-busy="true" aria-label="Chargement">
             <div className="spinner-bar" />
             <p>Chargement des loyers...</p>
           </div>
         ) : payments.length === 0 ? (
-          <div className="rent-empty-state">
-            <span className="empty-state-icon">🪙</span>
+          <div className="ui-empty rent-empty">
+            <span className="ui-empty-icon">
+              <Icon name="euro" size={24} />
+            </span>
             <h3>Aucune échéance trouvée</h3>
             <p>
               Les échéances sont générées automatiquement à partir des baux. Signez un bail ou
@@ -289,31 +292,50 @@ export default function RentTracking() {
             </p>
           </div>
         ) : (
-          <table className="rent-table">
+          <table className="rent-table ui-table">
+            <caption className="sr-only">Échéances de loyer</caption>
             <thead>
               <tr>
-                <th>Locataire</th>
-                <th>Bien Immobilier</th>
-                <th>Période</th>
-                <th className="sortable-header" onClick={toggleSort} style={{ cursor: 'pointer' }}>
-                  Échéance {sortOrder === 'asc' ? '▲' : '▼'}
+                <th scope="col">Locataire</th>
+                <th scope="col">Bien</th>
+                <th scope="col">Période</th>
+                <th scope="col" aria-sort={sortOrder === 'asc' ? 'ascending' : 'descending'}>
+                  <button type="button" className="ui-sort-btn" onClick={toggleSort}>
+                    Échéance
+                    <Icon
+                      name="chevronDown"
+                      size={14}
+                      className={sortOrder === 'asc' ? 'ui-sort-asc' : undefined}
+                    />
+                    <span className="sr-only">
+                      {sortOrder === 'asc'
+                        ? ', triée de la plus ancienne à la plus récente'
+                        : ', triée de la plus récente à la plus ancienne'}
+                    </span>
+                  </button>
                 </th>
-                <th>Montant</th>
-                <th>Statut</th>
-                <th style={{ textAlign: 'right' }}>Actions</th>
+                <th scope="col" className="ui-num">
+                  Montant
+                </th>
+                <th scope="col">Statut</th>
+                <th scope="col">
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>
               {payments.map((p) => (
                 <tr key={p.id}>
-                  <td className="rent-cell-tenant">
-                    <div className="tenant-avatar-small">
-                      {p.tenantName
-                        .split(' ')
-                        .map((n) => n[0])
-                        .join('')}
+                  <td>
+                    <div className="rent-cell-tenant">
+                      <div className="tenant-avatar-small" aria-hidden="true">
+                        {p.tenantName
+                          .split(' ')
+                          .map((n) => n[0])
+                          .join('')}
+                      </div>
+                      <span>{p.tenantName}</span>
                     </div>
-                    <span>{p.tenantName}</span>
                   </td>
                   <td className="rent-cell-property">
                     <div className="prop-name-text">{p.propertyName}</div>
@@ -321,46 +343,42 @@ export default function RentTracking() {
                   </td>
                   <td>{p.period}</td>
                   <td>{formatDate(p.dueDate)}</td>
-                  <td className="rent-cell-amount">{formatCurrency(p.amount)}</td>
+                  <td className="rent-cell-amount ui-num">{formatCurrency(p.amount)}</td>
                   <td>
-                    <span className={`rent-badge ${getStatusBadgeClass(p.status)}`}>
+                    <span className={`ui-badge ${RENT_BADGE[p.status].tone}`}>
+                      <Icon name={RENT_BADGE[p.status].icon} size={13} />
                       {getStatusLabel(p.status)}
                     </span>
                   </td>
-                  <td style={{ textAlign: 'right' }}>
+                  <td>
                     <div className="rent-actions-container">
                       {p.status === 'payé' ? (
                         <button
                           type="button"
-                          className="rent-btn-action rent-btn-action--receipt"
+                          className="ui-btn ui-btn-secondary ui-btn-sm"
                           onClick={() => handleDownloadReceipt(p)}
-                          title="Télécharger la quittance"
+                          aria-label={`Télécharger la quittance de ${p.tenantName}, ${p.period}`}
                         >
-                          📄 Quittance
+                          <Icon name="doc" size={16} /> Quittance
                         </button>
                       ) : (
-                        <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                        <div className="rent-actions-row">
                           <button
                             type="button"
-                            className="rent-btn-action rent-btn-action--collect"
+                            className="ui-btn ui-btn-primary ui-btn-sm"
                             onClick={() => handleEncaisser(p)}
-                            title="Encaisser le loyer"
+                            aria-label={`Encaisser le loyer de ${p.tenantName}, ${p.period}`}
                           >
-                            💰 Encaisser
+                            <Icon name="euro" size={16} /> Encaisser
                           </button>
                           {p.status !== 'à venir' && (
                             <button
                               type="button"
-                              className="rent-btn-action rent-btn-action--remind"
+                              className="ui-btn ui-btn-secondary ui-btn-sm"
                               onClick={() => handleOpenReminders(p)}
-                              title="Gérer les relances"
-                              style={{
-                                backgroundColor: 'var(--color-bg-page)',
-                                color: 'var(--color-text-primary)',
-                                border: '1px solid var(--color-border)',
-                              }}
+                              aria-label={`Relances pour le loyer de ${p.tenantName}, ${p.period}`}
                             >
-                              🔔 Relances
+                              <Icon name="bell" size={16} /> Relances
                             </button>
                           )}
                         </div>

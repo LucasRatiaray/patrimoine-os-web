@@ -76,9 +76,9 @@ describe('RentTracking Component', () => {
     });
 
     // Verify KPIs
-    expect(screen.getByText('Loyers Collectés')).toBeDefined();
+    expect(screen.getByText('Loyers encaissés')).toBeDefined();
     expect(screen.getAllByText(/630/)).toHaveLength(2); // Alice Martin paid
-    expect(screen.getByText('Loyers en Retard')).toBeDefined();
+    expect(screen.getByText('Loyers en retard')).toBeDefined();
     expect(screen.getAllByText(/1.*530/)).toHaveLength(2); // Jean Valjean late
 
     // Verify table rows
@@ -156,7 +156,8 @@ describe('RentTracking Component', () => {
     });
 
     // Clicking Échéance column header
-    const dateHeader = screen.getByText(/Échéance/i);
+    const dateHeader = screen.getByRole('button', { name: /^Échéance/ });
+    expect(dateHeader.closest('th')?.getAttribute('aria-sort')).toBe('descending');
     fireEvent.click(dateHeader);
 
     await waitFor(() => {
