@@ -1,7 +1,6 @@
 /* =====================================================================
    Property Form Component Stylesheet
    ===================================================================== */
-
 .property-form-element {
   display: flex;
   flex-direction: column;
@@ -311,11 +310,6 @@
 .file-delete-btn:hover {
   color: var(--color-danger);
   background-color: var(--color-danger-bg);
-}
-
-/* Animations */
-.animate-slide-down {
-  animation: slide-down 0.25s ease-out forwards;
 }
 
 @keyframes slide-down {

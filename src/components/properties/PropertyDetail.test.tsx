@@ -103,12 +103,15 @@ describe('PropertyDetail Component', () => {
     expect(screen.getByText('C (124 kWh/m².an)')).toBeDefined();
 
     // Verify lease contract info is shown since status is 'occupé'
-    expect(screen.getByText('👤 Alice Martin')).toBeDefined();
+    expect(screen.getByText('Alice Martin')).toBeDefined();
+    // Plus d'estimation inventée : seuls des chiffres calculés sont affichés.
+    expect(screen.queryByText(/Advisor/)).toBeNull();
+    expect(screen.getByText('Loyer annuel hors charges')).toBeDefined();
     expect(screen.getByText(/1 an \(renouvelable\)/i)).toBeDefined();
 
     // Verify edit/delete buttons are present
-    expect(screen.getByRole('button', { name: /Modifier la fiche/i })).toBeDefined();
-    expect(screen.getByRole('button', { name: /Supprimer le bien/i })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Modifier' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Supprimer' })).toBeDefined();
   });
 
   it('navigates to photos tab and handles main photo selection', () => {
@@ -209,7 +212,7 @@ describe('PropertyDetail Component', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('tab', { name: /Coffre Fort/i }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Coffre-fort' }));
     expect(screen.getByText(/Formats acceptés/i)).toBeDefined();
     expect(screen.queryByText(/pas encore enregistrés/i)).toBeNull();
     expect(screen.getByText('Diagnostic_DPE.pdf')).toBeDefined();
@@ -256,7 +259,9 @@ describe('PropertyDetail Component', () => {
     // Verify timeline item
     expect(screen.getByText('Remplacement de la serrure')).toBeDefined();
     expect(screen.getByText('Changement du barillet suite à clé cassée.')).toBeDefined();
-    expect(screen.getByText('🛠️')).toBeDefined();
+    expect(screen.getByRole('tab', { name: 'Historique' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
   });
 
   it('navigates to comparisons tab, opens slider, toggles fullscreen, and triggers upload', async () => {
@@ -410,6 +415,29 @@ describe('PropertyDetail Component', () => {
     window.confirm = originalConfirm;
   });
 
+  it('moves between tabs with the arrow keys', () => {
+    render(
+      <PropertyDetail
+        property={mockProperty}
+        onClose={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+      />,
+    );
+    const infos = screen.getByRole('tab', { name: 'Infos' });
+    expect(infos.getAttribute('tabindex')).toBe('0');
+    fireEvent.keyDown(infos, { key: 'ArrowRight' });
+    const photos = screen.getByRole('tab', { name: 'Photos' });
+    expect(photos.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(photos);
+    fireEvent.keyDown(photos, { key: 'End' });
+    expect(screen.getByRole('tab', { name: 'Historique' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Historique' }), { key: 'ArrowRight' });
+    expect(infos.getAttribute('aria-selected')).toBe('true');
+  });
+
   it('triggers onEdit and onDelete callbacks when buttons are clicked', () => {
     const handleEdit = vi.fn();
     const handleDelete = vi.fn();
@@ -423,11 +451,11 @@ describe('PropertyDetail Component', () => {
       />,
     );
 
-    const editBtn = screen.getByRole('button', { name: /Modifier la fiche/i });
+    const editBtn = screen.getByRole('button', { name: 'Modifier' });
     fireEvent.click(editBtn);
     expect(handleEdit).toHaveBeenCalled();
 
-    const deleteBtn = screen.getByRole('button', { name: /Supprimer le bien/i });
+    const deleteBtn = screen.getByRole('button', { name: 'Supprimer' });
     fireEvent.click(deleteBtn);
     expect(handleDelete).toHaveBeenCalled();
   });

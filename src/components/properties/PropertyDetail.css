@@ -5,24 +5,25 @@
 /* Tab Navigation */
 .detail-tabs-nav {
   display: flex;
+  overflow-x: auto;
   border-bottom: 1px solid var(--color-border);
-  padding: 0 var(--spacing-md);
   background-color: var(--color-bg-card);
-  gap: var(--spacing-md);
+  gap: var(--spacing-sm);
 }
 
 .tab-nav-btn {
   background: none;
   border: none;
-  padding: var(--spacing-md) var(--spacing-sm);
+  min-height: 44px;
+  padding: 0 12px;
   font-family: var(--font-primary);
-  font-size: var(--font-size-sm);
+  font-size: 0.9375rem;
   font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
+  white-space: nowrap;
   cursor: pointer;
   position: relative;
-  transition: all var(--transition-fast);
-  outline: none;
+  transition: color var(--transition-fast);
 }
 
 .tab-nav-btn:hover {
@@ -217,21 +218,6 @@
   color: var(--color-text-muted);
 }
 
-.doc-vault-download {
-  background: none;
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: var(--radius-sm);
-  transition: all var(--transition-fast);
-}
-
-.doc-vault-download:hover {
-  background-color: var(--color-brand-bg);
-  transform: scale(1.1);
-}
-
 /* 4. Timeline History Pane */
 .timeline-container {
   position: relative;
@@ -276,24 +262,6 @@
   border: 2px solid var(--color-bg-card);
   flex-shrink: 0;
   margin-top: 4px;
-}
-
-.badge--tenant {
-  background-color: var(--color-success-bg);
-  color: var(--color-success);
-  border-color: var(--color-success);
-}
-
-.badge--repair {
-  background-color: var(--color-brand-bg);
-  color: var(--color-brand);
-  border-color: var(--color-brand);
-}
-
-.badge--incident {
-  background-color: var(--color-warning-bg);
-  color: var(--color-warning);
-  border-color: var(--color-warning);
 }
 
 .timeline-panel {
@@ -738,13 +706,6 @@
   z-index: 50;
   margin: 0;
   padding: 0;
-}
-
-/* File Drop Zone Enhancements for Comparisons Form */
-.file-drop-zone.has-file {
-  border-style: solid;
-  border-color: var(--color-brand);
-  background-color: var(--color-bg-card);
 }
 
 /* Document Vault Upload Zone */
