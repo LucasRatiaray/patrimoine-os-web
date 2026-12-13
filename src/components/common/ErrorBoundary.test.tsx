@@ -2,6 +2,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import ErrorBoundary from './ErrorBoundary';
+import { reportError } from '../../services/monitoring';
+
+vi.mock('../../services/monitoring', () => ({ reportError: vi.fn() }));
 
 const ProblemChild = ({ shouldThrow }: { shouldThrow: boolean }) => {
   if (shouldThrow) {
@@ -44,21 +47,13 @@ describe('ErrorBoundary Component', () => {
     expect(screen.getByRole('button', { name: /Rafraîchir la page/i })).toBeDefined();
   });
 
-  it('reports error to window.Sentry when configured', () => {
-    const captureException = vi.fn();
-    (window as unknown as { Sentry: unknown }).Sentry = { captureException };
-
+  it('reports the error to the error tracker', () => {
     render(
       <ErrorBoundary>
         <ProblemChild shouldThrow={true} />
       </ErrorBoundary>,
     );
 
-    expect(captureException).toHaveBeenCalledWith(
-      expect.any(Error),
-      expect.objectContaining({ extra: expect.anything() }),
-    );
-
-    delete (window as unknown as { Sentry?: unknown }).Sentry;
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), expect.any(String));
   });
 });

@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Icon } from '../ui/Icon';
 import { Card, CardFooter } from '../ui/Card';
 import { Button } from '../ui/Button';
+import { reportError } from '../../services/monitoring';
 
 interface Props {
   children: ReactNode;
@@ -24,15 +25,9 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   public override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    // Logging d'observabilité & transmission Sentry / Datadog
-    console.error('[Observabilité - ErrorBoundary] Erreur capturée :', error, errorInfo);
-
-    const sentry = (
-      window as unknown as { Sentry?: { captureException: (err: unknown, ctx: unknown) => void } }
-    ).Sentry;
-    if (sentry) {
-      sentry.captureException(error, { extra: errorInfo });
-    }
+    console.error('[ErrorBoundary] Erreur capturée :', error, errorInfo);
+    // Sentry / GlitchTip (sans effet si VITE_SENTRY_DSN n'est pas défini).
+    reportError(error, errorInfo.componentStack);
   }
 
   private handleReload = () => {

@@ -1,113 +1,90 @@
+import { getStoredCookieConsent } from '../components/legal/CookieBanner';
+
 /**
- * AnalyticsService — Observabilité & Télémétrie conforme RGPD (ePrivacy & CNIL)
- * Les événements ne sont envoyés que si l'utilisateur a consenti à la catégorie "analytics".
+ * Mesure d'audience avec Plausible (auto-hébergé, sans cookie). Le script
+ * n'est chargé qu'après consentement à la catégorie « Mesure d'audience » du
+ * bandeau cookies ; un retrait du consentement coupe aussitôt les envois.
+ * Désactivé sans VITE_PLAUSIBLE_SRC / VITE_PLAUSIBLE_DOMAIN.
  */
 
-export interface AnalyticsEvent {
-  id: string;
-  category: string;
-  action: string;
-  label?: string;
-  value?: number;
-  timestamp: string;
-}
+type PlausibleFn = ((event: string, options?: Record<string, unknown>) => void) & {
+  q?: unknown[];
+};
 
 declare global {
   interface Window {
-    plausible?: (eventName: string, options?: { props?: Record<string, unknown> }) => void;
-    _paq?: Array<unknown>;
+    plausible?: PlausibleFn;
   }
 }
 
+export const CONSENT_CHANGED_EVENT = 'cookie-consent-changed';
+
 class AnalyticsService {
-  private eventsBuffer: AnalyticsEvent[] = [];
-  private readonly maxBufferSize = 50;
+  private scriptLoaded = false;
 
-  /**
-   * Vérifie si l'utilisateur a consenti aux cookies analytiques dans le CookieBanner
-   */
+  private readonly scriptSrc: string | undefined;
+  private readonly domain: string | undefined;
+
+  constructor(
+    scriptSrc = import.meta.env.VITE_PLAUSIBLE_SRC as string | undefined,
+    domain = import.meta.env.VITE_PLAUSIBLE_DOMAIN as string | undefined,
+  ) {
+    this.scriptSrc = scriptSrc;
+    this.domain = domain;
+  }
+
   public hasConsent(): boolean {
-    try {
-      const stored = localStorage.getItem('cookie_consent');
-      if (!stored) return false;
-      const parsed = JSON.parse(stored) as { analytics?: boolean };
-      return Boolean(parsed.analytics);
-    } catch {
-      return false;
-    }
+    return getStoredCookieConsent()?.analytics === true;
   }
 
   /**
-   * Enregistre une vue de page (Page View)
+   * À appeler au démarrage : charge le script si le consentement est déjà
+   * donné, sinon dès qu'il l'est. Renvoie de quoi arrêter l'écoute.
    */
-  public trackPageView(path: string, title?: string): void {
-    if (!this.hasConsent()) return;
-
-    this.recordEvent('Navigation', 'page_view', path);
-
-    // Intégration Plausible (si script chargé)
-    if (typeof window.plausible === 'function') {
-      window.plausible('pageview', { props: { path, title } });
-    }
-
-    // Intégration Matomo (si script chargé)
-    if (Array.isArray(window._paq)) {
-      window._paq.push(['setCustomUrl', path]);
-      window._paq.push(['trackPageView', title]);
-    }
+  public init(): () => void {
+    const onConsentChanged = () => this.loadIfAllowed();
+    this.loadIfAllowed();
+    window.addEventListener(CONSENT_CHANGED_EVENT, onConsentChanged);
+    return () => window.removeEventListener(CONSENT_CHANGED_EVENT, onConsentChanged);
   }
 
-  /**
-   * Enregistre un événement métier (ex: login, magic_link_sent, rent_paid)
-   */
-  public trackEvent(category: string, action: string, label?: string, value?: number): void {
-    if (!this.hasConsent()) return;
-
-    this.recordEvent(category, action, label, value);
-
-    if (typeof window.plausible === 'function') {
-      window.plausible(`${category}_${action}`, {
-        props: { label, value },
-      });
-    }
-
-    if (Array.isArray(window._paq)) {
-      window._paq.push(['trackEvent', category, action, label, value]);
-    }
+  public trackPageView(path: string): void {
+    this.send('pageview', { u: `${window.location.origin}${path}` });
   }
 
-  /**
-   * Stocke l'événement dans le tampon local pour affichage dans le dashboard admin
-   */
-  private recordEvent(category: string, action: string, label?: string, value?: number): void {
-    const event: AnalyticsEvent = {
-      id: `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      category,
-      action,
-      label,
-      value,
-      timestamp: new Date().toISOString(),
-    };
-
-    this.eventsBuffer.unshift(event);
-    if (this.eventsBuffer.length > this.maxBufferSize) {
-      this.eventsBuffer.pop();
-    }
+  /** Événement métier (ex. inscription, bien créé), sans donnée personnelle. */
+  public trackEvent(name: string, props?: Record<string, string | number | boolean>): void {
+    this.send(name, props ? { props } : undefined);
   }
 
-  /**
-   * Récupère les événements récents pour le tableau de bord d'observabilité
-   */
-  public getRecentEvents(): AnalyticsEvent[] {
-    return [...this.eventsBuffer];
+  private send(event: string, options?: Record<string, unknown>): void {
+    if (!this.hasConsent() || typeof window.plausible !== 'function') return;
+    window.plausible(event, options);
   }
 
-  /**
-   * Vide le tampon (ex: réinitialisation ou retrait de consentement)
-   */
-  public clear(): void {
-    this.eventsBuffer = [];
+  private loadIfAllowed(): void {
+    if (this.scriptLoaded || !this.scriptSrc || !this.domain || !this.hasConsent()) return;
+    this.scriptLoaded = true;
+
+    // File d'attente officielle : les appels faits avant le chargement du
+    // script sont envoyés dès qu'il est prêt.
+    window.plausible =
+      window.plausible ??
+      Object.assign(
+        (...args: unknown[]) => {
+          (window.plausible!.q = window.plausible!.q ?? []).push(args);
+        },
+        { q: [] as unknown[] },
+      );
+
+    const script = document.createElement('script');
+    script.defer = true;
+    script.src = this.scriptSrc;
+    script.dataset.domain = this.domain;
+    document.head.appendChild(script);
+    this.trackPageView(window.location.pathname);
   }
 }
 
 export const analytics = new AnalyticsService();
+export { AnalyticsService };
