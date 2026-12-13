@@ -23,11 +23,14 @@ import {
 import { getApiErrorMessage } from '../../services/apiError';
 import { useApiFileUrl } from '../../hooks/useApiFileUrl';
 import ComparisonUploadForm from './ComparisonUploadForm';
+import { PropertyCover } from './PropertyCover';
+import { Icon, type IconName } from '../ui/Icon';
 import './PropertyDetail.css';
 
 interface PropertyDetailProps {
   property: Property;
-  onClose: () => void;
+  /** Conservé pour compatibilité : le retour à la liste est géré par la page parente. */
+  onClose?: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onRentOut?: () => void;
@@ -37,10 +40,23 @@ interface PropertyDetailProps {
 
 type TabType = 'infos' | 'photos' | 'docs' | 'history';
 
-const EVENT_ICON: Record<string, string> = {
-  tenant: '👤',
-  repair: '🛠️',
-  incident: '🔧',
+const EVENT_ICON: Record<string, IconName> = {
+  tenant: 'users',
+  repair: 'wrench',
+  incident: 'alert',
+};
+
+const TABS: { id: TabType; label: string }[] = [
+  { id: 'infos', label: 'Infos' },
+  { id: 'photos', label: 'Photos' },
+  { id: 'docs', label: 'Coffre-fort' },
+  { id: 'history', label: 'Historique' },
+];
+
+const STATUS_BADGE: Record<PropertyStatus, string> = {
+  libre: 'ui-badge-ok',
+  occupé: 'ui-badge-brand',
+  travaux: 'ui-badge-warn',
 };
 
 /** Photo de la galerie : déposée (servie par l'API) ou URL externe. */
@@ -127,7 +143,7 @@ function DocumentPreview({ file, onClose }: { file: PropertyFile; onClose: () =>
               aria-label="Fermer l’aperçu"
               type="button"
             >
-              ✕
+              <Icon name="close" size={18} />
             </button>
           </div>
         </div>
@@ -158,7 +174,6 @@ function DocumentPreview({ file, onClose }: { file: PropertyFile; onClose: () =>
 
 export default function PropertyDetail({
   property,
-  onClose,
   onEdit,
   onDelete,
   onRentOut,
@@ -312,24 +327,12 @@ export default function PropertyDetail({
       )}
       {fileError?.kind === kind && (
         <p className="file-upload-error" role="alert">
-          ⚠️ {fileError.message}
+          <Icon name="alert" size={16} />
+          {fileError.message}
         </p>
       )}
     </>
   );
-
-  const getStatusBadgeClass = (statusVal: PropertyStatus) => {
-    switch (statusVal) {
-      case 'libre':
-        return 'property-badge--success';
-      case 'occupé':
-        return 'property-badge--brand';
-      case 'travaux':
-        return 'property-badge--warning';
-      default:
-        return '';
-    }
-  };
 
   const getStatusLabel = (statusVal: PropertyStatus) => {
     switch (statusVal) {
@@ -366,47 +369,47 @@ export default function PropertyDetail({
       {/* Quick Specs Grid */}
       <div className="detail-specs-grid">
         <div className="spec-item">
-          <span className="spec-label">LOYER MENSUEL</span>
+          <span className="spec-label">Loyer mensuel</span>
           <span className="spec-value">{formatCurrency(property.monthlyRent)}</span>
         </div>
         <div className="spec-item">
-          <span className="spec-label">CHARGES</span>
+          <span className="spec-label">Charges</span>
           <span className="spec-value">{formatCurrency(property.charges)} / mois</span>
         </div>
         <div className="spec-item">
-          <span className="spec-label">DÉPÔT DE GARANTIE</span>
+          <span className="spec-label">Dépôt de garantie</span>
           <span className="spec-value">{formatCurrency(property.deposit)}</span>
         </div>
         <div className="spec-item">
-          <span className="spec-label">DIAGNOSTIC (DPE)</span>
+          <span className="spec-label">Diagnostic (DPE)</span>
           <span className="spec-value spec-value--dpe">{property.dpe}</span>
         </div>
       </div>
 
       {/* Description */}
       <div className="detail-section">
-        <h3 className="detail-section-title">Description & Aperçu</h3>
+        <h3 className="detail-section-title">Description</h3>
         <p className="detail-description">{property.description}</p>
       </div>
 
       {/* Tenant Contract Info */}
       {property.status === 'occupé' && (
         <div className="detail-section detail-section--contract">
-          <h3 className="detail-section-title">Contrat de Location</h3>
+          <h3 className="detail-section-title">Bail en cours</h3>
           <div className="tenant-info-card">
             <div className="tenant-info-row">
               <span className="info-label">Locataire principal</span>
-              <span className="info-value">👤 {property.tenantName}</span>
+              <span className="info-value">{property.tenantName}</span>
             </div>
             <div className="tenant-info-row">
               <span className="info-label">Début du bail</span>
               <span className="info-value">
-                📅 {property.leaseStart ? formatDate(property.leaseStart) : 'N/C'}
+                {property.leaseStart ? formatDate(property.leaseStart) : 'Non renseigné'}
               </span>
             </div>
             <div className="tenant-info-row">
               <span className="info-label">Durée du bail</span>
-              <span className="info-value">⏱️ {property.leaseDuration}</span>
+              <span className="info-value">{property.leaseDuration}</span>
             </div>
           </div>
         </div>
@@ -415,33 +418,35 @@ export default function PropertyDetail({
       {/* Lease Creation Section */}
       {property.status === 'libre' && onRentOut && (
         <div className="detail-section detail-section--contract">
-          <h3 className="detail-section-title">Contrat de Location</h3>
+          <h3 className="detail-section-title">Mettre en location</h3>
           <div className="rent-out-prompt-card">
             <p className="rent-out-prompt-text">
               Ce bien immobilier est actuellement vacant. Vous pouvez enregistrer un nouveau contrat
               de bail pour y affecter un locataire.
             </p>
             <button type="button" className="btn-rent-out-property" onClick={onRentOut}>
-              🔑 Mettre en location (Créer un bail)
+              <Icon name="key" size={18} />
+              Mettre en location (créer un bail)
             </button>
           </div>
         </div>
       )}
 
-      {/* AI Advisor widget */}
-      <div className="detail-ai-advisor">
-        <div className="ai-advisor-icon">🤖</div>
-        <div>
-          <h4 className="ai-advisor-title">Patrimoine Advisor (IA)</h4>
-          <p className="ai-advisor-text">
-            Rendement brut estimé :{' '}
-            <strong>
-              {(((property.monthlyRent * 12) / (property.monthlyRent * 180)) * 100).toFixed(1)}%
-            </strong>
-            . Cet actif affiche de bonnes performances thermiques (DPE {property.dpe.charAt(0)}).
-            Les charges de copropriété sont conformes aux moyennes du quartier.
-          </p>
-        </div>
+      {/* Revenus : chiffres calculés à partir du bien, sans estimation. */}
+      <div className="detail-section">
+        <h3 className="detail-section-title">Revenus locatifs</h3>
+        <dl className="detail-income">
+          <div>
+            <dt>Loyer charges comprises</dt>
+            <dd className="num">
+              {formatCurrency(property.monthlyRent + property.charges)} / mois
+            </dd>
+          </div>
+          <div>
+            <dt>Loyer annuel hors charges</dt>
+            <dd className="num">{formatCurrency(property.monthlyRent * 12)}</dd>
+          </div>
+        </dl>
       </div>
     </div>
   );
@@ -500,7 +505,9 @@ export default function PropertyDetail({
 
             {gallery.length === 0 || !mainPhoto ? (
               <div className="tab-pane-empty">
-                <span className="empty-pane-icon">🖼️</span>
+                <span className="ui-empty-icon">
+                  <Icon name="image" size={24} />
+                </span>
                 <h3>Aucune photo disponible</h3>
                 <p>
                   Ajoutez des photos JPEG, PNG ou WebP (5 Mo maximum) : elles illustrent aussi
@@ -522,7 +529,8 @@ export default function PropertyDetail({
                       onClick={() => mainPhoto.file && void handleDeleteFile(mainPhoto.file)}
                       aria-label={`Supprimer la photo ${mainPhoto.file.name}`}
                     >
-                      🗑️ Supprimer
+                      <Icon name="trash" size={16} />
+                      Supprimer
                     </button>
                   )}
                 </div>
@@ -564,7 +572,8 @@ export default function PropertyDetail({
             </div>
             {comparisonError && (
               <p className="file-upload-error" role="alert">
-                ⚠️ {comparisonError}
+                <Icon name="alert" size={16} />
+                {comparisonError}
               </p>
             )}
 
@@ -576,7 +585,9 @@ export default function PropertyDetail({
                   borderRadius: 'var(--radius-lg)',
                 }}
               >
-                <span className="empty-pane-icon">🖼️</span>
+                <span className="ui-empty-icon">
+                  <Icon name="image" size={24} />
+                </span>
                 <h3>Aucun comparatif disponible</h3>
                 <p>
                   Ajoutez des photos avant/après pour comparer l'état du bien avant et après les
@@ -629,7 +640,7 @@ export default function PropertyDetail({
                           aria-label={`Supprimer le comparatif ${comp.title}`}
                           title="Supprimer"
                         >
-                          🗑️
+                          <Icon name="trash" size={18} />
                         </button>
                       </div>
                     </div>
@@ -684,7 +695,7 @@ export default function PropertyDetail({
           style={{ cursor: 'pointer' }}
         >
           <span className="upload-zone-icon" style={{ fontSize: '32px', marginBottom: '8px' }}>
-            📤
+            <Icon name="upload" size={28} />
           </span>
           <p
             className="upload-zone-text"
@@ -728,7 +739,9 @@ export default function PropertyDetail({
                 padding: '30px',
               }}
             >
-              <span className="empty-pane-icon">📄</span>
+              <span className="ui-empty-icon">
+                <Icon name="doc" size={24} />
+              </span>
               <h3>Aucun document dans le coffre</h3>
               <p>Déposez des contrats, diagnostics ou quittances de loyer pour ce bien.</p>
             </div>
@@ -737,7 +750,7 @@ export default function PropertyDetail({
               {documents.map((doc) => (
                 <li key={doc.id} className="doc-vault-item">
                   <span className="doc-vault-icon" aria-hidden="true" style={{ fontSize: '24px' }}>
-                    {doc.mimeType === 'application/pdf' ? '📕' : '🖼️'}
+                    <Icon name={doc.mimeType === 'application/pdf' ? 'doc' : 'image'} size={22} />
                   </span>
                   <div className="doc-vault-info">
                     <span className="doc-vault-name">{doc.name}</span>
@@ -754,7 +767,7 @@ export default function PropertyDetail({
                       title="Prévisualiser"
                       type="button"
                     >
-                      👁️
+                      <Icon name="eye" size={18} />
                     </button>
                     <button
                       className="doc-vault-btn doc-vault-btn-download"
@@ -763,7 +776,7 @@ export default function PropertyDetail({
                       title="Télécharger"
                       type="button"
                     >
-                      📥
+                      <Icon name="download" size={18} />
                     </button>
                     <button
                       className="doc-vault-btn doc-vault-btn-delete"
@@ -772,7 +785,7 @@ export default function PropertyDetail({
                       title="Supprimer"
                       type="button"
                     >
-                      🗑️
+                      <Icon name="trash" size={18} />
                     </button>
                   </div>
                 </li>
@@ -808,7 +821,7 @@ export default function PropertyDetail({
             {historyList.map((event) => (
               <li key={event.id} className="timeline-item">
                 <div className={`timeline-badge badge--${event.type}`} aria-hidden="true">
-                  <span>{EVENT_ICON[event.type] || '📌'}</span>
+                  <Icon name={EVENT_ICON[event.type] ?? 'pin'} size={16} />
                 </div>
                 <div className="timeline-panel">
                   <div className="timeline-header">
@@ -827,34 +840,69 @@ export default function PropertyDetail({
 
   return (
     <div className="detail-content">
-      {/* Header */}
+      {/* Bannière seulement s'il y a une photo : une illustration vide n'apporte rien. */}
+      {(uploadedPhotos.length > 0 || (property.photos?.length ?? 0) > 0 || property.imageUrl) && (
+        <PropertyCover property={property} className="detail-cover" />
+      )}
+
       <div className="detail-header">
-        <button className="detail-close-btn" onClick={onClose} aria-label="Fermer les détails">
-          ✕
-        </button>
-        <span className={`property-badge ${getStatusBadgeClass(property.status)}`}>
-          {getStatusLabel(property.status)}
-        </span>
-        <h2 className="detail-title">{property.name}</h2>
-        <p className="detail-address">📍 {property.address}</p>
+        <div className="detail-heading">
+          <div className="detail-badges">
+            <span className={`ui-badge ${STATUS_BADGE[property.status]}`}>
+              {getStatusLabel(property.status)}
+            </span>
+            {property.listed && property.status === 'libre' && (
+              <span className="ui-badge ui-badge-info">Annonce publiée</span>
+            )}
+          </div>
+          <h2 className="detail-title">{property.name}</h2>
+          <p className="detail-address">
+            <Icon name="pin" size={16} />
+            {property.address}
+          </p>
+        </div>
+        <div className="detail-header-actions">
+          <button type="button" className="ui-btn ui-btn-secondary" onClick={onEdit}>
+            <Icon name="pencil" size={16} />
+            Modifier
+          </button>
+          <button type="button" className="ui-btn ui-btn-danger-ghost" onClick={onDelete}>
+            <Icon name="trash" size={16} />
+            Supprimer
+          </button>
+        </div>
       </div>
 
-      {/* Tabs Navigation Header */}
       <div className="detail-tabs-nav" role="tablist" aria-label="Sections du bien">
-        {(['infos', 'photos', 'docs', 'history'] as TabType[]).map((tab) => (
+        {TABS.map((tab, index) => (
           <button
-            key={tab}
-            className={`tab-nav-btn ${activeTab === tab ? 'tab-nav-btn--active' : ''}`}
-            onClick={() => setActiveTab(tab)}
+            key={tab.id}
+            type="button"
+            className={`tab-nav-btn ${activeTab === tab.id ? 'tab-nav-btn--active' : ''}`}
+            onClick={() => setActiveTab(tab.id)}
+            onKeyDown={(e) => {
+              const next =
+                e.key === 'ArrowRight'
+                  ? (index + 1) % TABS.length
+                  : e.key === 'ArrowLeft'
+                    ? (index - 1 + TABS.length) % TABS.length
+                    : e.key === 'Home'
+                      ? 0
+                      : e.key === 'End'
+                        ? TABS.length - 1
+                        : null;
+              if (next === null) return;
+              e.preventDefault();
+              setActiveTab(TABS[next].id);
+              document.getElementById(`tab-${TABS[next].id}`)?.focus();
+            }}
             role="tab"
-            aria-selected={activeTab === tab}
-            aria-controls={`panel-${tab}`}
-            id={`tab-${tab}`}
+            aria-selected={activeTab === tab.id}
+            aria-controls={`panel-${tab.id}`}
+            id={`tab-${tab.id}`}
+            tabIndex={activeTab === tab.id ? 0 : -1}
           >
-            {tab === 'infos' && 'Infos'}
-            {tab === 'photos' && 'Photos'}
-            {tab === 'docs' && 'Coffre Fort'}
-            {tab === 'history' && 'Historique'}
+            {tab.label}
           </button>
         ))}
       </div>
@@ -895,19 +943,6 @@ export default function PropertyDetail({
         </div>
       </div>
 
-      {/* Actions Footer */}
-      <div className="detail-actions">
-        <button className="detail-btn detail-btn--primary" onClick={onEdit}>
-          Modifier la fiche
-        </button>
-        {property.status === 'occupé' && (
-          <button className="detail-btn detail-btn--outline">Contacter le locataire</button>
-        )}
-        <button className="detail-btn detail-btn--danger" onClick={onDelete}>
-          Supprimer le bien
-        </button>
-      </div>
-
       {/* ── Slide-over / Modal for Slider ──────────────────────── */}
       {selectedComparison && (
         <div
@@ -927,7 +962,7 @@ export default function PropertyDetail({
                   title={isFullscreen ? 'Réduire' : 'Plein écran'}
                   type="button"
                 >
-                  {isFullscreen ? '🗗 Réduire' : '⛶ Plein écran'}
+                  {isFullscreen ? 'Réduire' : 'Plein écran'}
                 </button>
                 <button
                   className="ba-modal-close-btn"
@@ -938,7 +973,7 @@ export default function PropertyDetail({
                   aria-label="Fermer la visualisation"
                   type="button"
                 >
-                  ✕
+                  <Icon name="close" size={18} />
                 </button>
               </div>
             </div>

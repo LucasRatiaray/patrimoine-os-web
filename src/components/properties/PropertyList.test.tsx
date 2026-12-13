@@ -88,8 +88,8 @@ describe('PropertyList Component', () => {
   it('renders page header title and controls', async () => {
     render(<PropertyList />);
 
-    expect(screen.getByText('Biens Immobiliers')).toBeDefined();
-    expect(screen.getByPlaceholderText(/Rechercher par adresse ou nom/i)).toBeDefined();
+    expect(screen.getByRole('button', { name: /Ajouter un bien/ })).toBeDefined();
+    expect(screen.getByRole('searchbox', { name: 'Rechercher un bien' })).toBeDefined();
     expect(screen.getByRole('button', { name: /Tous/i })).toBeDefined();
     expect(screen.getByRole('button', { name: /Libres/i })).toBeDefined();
     expect(screen.getByRole('button', { name: /Occupés/i })).toBeDefined();
@@ -103,6 +103,18 @@ describe('PropertyList Component', () => {
       expect(screen.queryByText('Appartement T3 Test')).not.toBeNull();
       expect(screen.queryByText('Studio Test Occupé')).not.toBeNull();
     });
+  });
+
+  it('makes each property card reachable as a button and marks the active filter', async () => {
+    render(<PropertyList />);
+
+    const open = await screen.findByRole('button', { name: 'Appartement T3 Test' });
+    expect(open.closest('article')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Tous' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: /Libres/ }));
+    expect(screen.getByRole('button', { name: /Libres/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
   });
 
   it('filters by status when clicking status filters', async () => {
@@ -130,7 +142,7 @@ describe('PropertyList Component', () => {
     // Verify detail fields are rendered
     expect(screen.queryAllByText('Appartement T3 Test').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/123 Rue de Test, Paris/).length).toBeGreaterThan(0);
-    expect(screen.getByText('Description & Aperçu')).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Description' })).toBeDefined();
     expect(screen.getByText('Description de test 1')).toBeDefined();
   });
 
@@ -138,10 +150,10 @@ describe('PropertyList Component', () => {
     render(<PropertyList />);
 
     // Verify view toggle buttons are visible
-    const gridBtn = screen.getByRole('button', { name: /Vue Grille/i });
-    const mapBtn = screen.getByRole('button', { name: /Vue Carte/i });
-    expect(gridBtn).toBeDefined();
-    expect(mapBtn).toBeDefined();
+    const gridBtn = screen.getByRole('button', { name: 'Grille' });
+    const mapBtn = screen.getByRole('button', { name: 'Carte' });
+    expect(gridBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(mapBtn.getAttribute('aria-pressed')).toBe('false');
 
     // Click on Map view button
     fireEvent.click(mapBtn);

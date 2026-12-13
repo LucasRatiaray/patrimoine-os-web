@@ -8,6 +8,8 @@ import {
 } from '../../services/propertyService';
 import type { Property, PropertyStatus } from '../../types/property';
 import PropertyForm from './PropertyForm';
+import { PropertyCover } from './PropertyCover';
+import { Icon } from '../ui/Icon';
 import PropertyDetail from './PropertyDetail';
 import LeaseForm from './LeaseForm';
 import L from 'leaflet';
@@ -24,13 +26,12 @@ interface PropertyListProps {
 // ── Skeleton Loader for Property Card ───────────────────────────────
 function SkeletonCard() {
   return (
-    <div className="property-skeleton-card" aria-hidden="true">
-      <div className="property-skeleton-img" />
-      <div className="property-skeleton-body">
-        <div className="property-skeleton-badge" />
-        <div className="property-skeleton-title" />
-        <div className="property-skeleton-text" />
-        <div className="property-skeleton-footer" />
+    <div className="pl-card pl-card-skeleton" aria-hidden="true">
+      <div className="pl-card-cover ui-skeleton" />
+      <div className="pl-card-body">
+        <div className="ui-skeleton" style={{ width: 80, height: 24 }} />
+        <div className="ui-skeleton" style={{ width: '70%', height: 20 }} />
+        <div className="ui-skeleton" style={{ width: '90%', height: 14 }} />
       </div>
     </div>
   );
@@ -367,277 +368,242 @@ export default function PropertyList({
     });
   };
 
+  const STATUS_BADGE: Record<PropertyStatus, string> = {
+    libre: 'ui-badge-ok',
+    occupé: 'ui-badge-brand',
+    travaux: 'ui-badge-warn',
+  };
+
+  const statusChips: { value: 'all' | PropertyStatus; label: string; dot?: string }[] = [
+    { value: 'all', label: 'Tous' },
+    { value: 'libre', label: 'Libres', dot: 'ok' },
+    { value: 'occupé', label: 'Occupés', dot: 'brand' },
+    { value: 'travaux', label: 'En travaux', dot: 'warn' },
+  ];
+
+  const resetFilters = () => {
+    setSearchInput('');
+    setStatus('all');
+  };
+
+  const emptyState = (title: string, text: string) => (
+    <div className="ui-empty">
+      <span className="ui-empty-icon">
+        <Icon name="building" size={24} />
+      </span>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      <button type="button" className="ui-btn ui-btn-secondary" onClick={resetFilters}>
+        Réinitialiser les filtres
+      </button>
+    </div>
+  );
+
   return (
-    <div className="property-list-page">
+    <div className="property-list-page ui-page">
       {viewMode === 'list' ? (
         <>
-          {/* ── Page Header ─────────────────────────────────────────── */}
-          <div className="property-page-header">
-            <div>
-              <h2 className="property-page-title">Biens Immobiliers</h2>
-              <p className="property-page-subtitle">
-                Gérez votre patrimoine, suivez le statut de location et accédez aux contrats.
-              </p>
-            </div>
-            <div>
-              <button className="new-property-btn" onClick={handleOpenCreateForm}>
-                + Ajouter un bien
+          <div className="ui-page-head">
+            <p className="ui-page-intro">
+              {total > 0 ? (
+                <>
+                  <strong>
+                    {total} bien{total > 1 ? 's' : ''}
+                  </strong>{' '}
+                  · suivez leur statut, leurs baux, leurs photos et leurs documents.
+                </>
+              ) : (
+                'Ajoutez vos biens pour suivre leur statut, leurs baux et leurs documents.'
+              )}
+            </p>
+            <div className="ui-page-actions">
+              <button
+                type="button"
+                className="ui-btn ui-btn-primary"
+                onClick={handleOpenCreateForm}
+              >
+                <Icon name="plus" size={18} />
+                Ajouter un bien
               </button>
             </div>
           </div>
 
-          {/* ── Search & Filter Controls ────────────────────────────── */}
-          <div className="property-controls-bar">
-            {/* Search */}
-            <div className="property-search-wrapper">
-              <svg
-                className="property-search-icon"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
+          <div className="ui-toolbar">
+            <div className="ui-search">
+              <Icon name="search" size={18} />
               <input
-                type="text"
-                className="property-search-input"
-                placeholder="Rechercher par adresse ou nom..."
+                type="search"
+                placeholder="Rechercher par nom ou adresse"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 aria-label="Rechercher un bien"
               />
               {searchInput && (
                 <button
-                  className="property-search-clear"
+                  type="button"
+                  className="ui-search-clear"
                   onClick={() => setSearchInput('')}
                   aria-label="Effacer la recherche"
                 >
-                  ✕
+                  <Icon name="close" size={16} />
                 </button>
               )}
             </div>
 
-            {/* Status filters */}
-            <div className="property-status-filters" role="group" aria-label="Filtrer par statut">
-              <button
-                className={`filter-pill ${status === 'all' ? 'filter-pill--active' : ''}`}
-                onClick={() => handleStatusChange('all')}
-              >
-                Tous
-              </button>
-              <button
-                className={`filter-pill ${status === 'libre' ? 'filter-pill--active' : ''}`}
-                onClick={() => handleStatusChange('libre')}
-              >
-                <span className="pill-dot pill-dot--success" />
-                Libres
-              </button>
-              <button
-                className={`filter-pill ${status === 'occupé' ? 'filter-pill--active' : ''}`}
-                onClick={() => handleStatusChange('occupé')}
-              >
-                <span className="pill-dot pill-dot--brand" />
-                Occupés
-              </button>
-              <button
-                className={`filter-pill ${status === 'travaux' ? 'filter-pill--active' : ''}`}
-                onClick={() => handleStatusChange('travaux')}
-              >
-                <span className="pill-dot pill-dot--warning" />
-                En travaux
-              </button>
+            <div className="ui-chips" role="group" aria-label="Filtrer par statut">
+              {statusChips.map((chip) => (
+                <button
+                  key={chip.value}
+                  type="button"
+                  className="ui-chip"
+                  aria-pressed={status === chip.value}
+                  onClick={() => handleStatusChange(chip.value)}
+                >
+                  {chip.dot && (
+                    <span className={`ui-chip-dot ui-chip-dot-${chip.dot}`} aria-hidden="true" />
+                  )}
+                  {chip.label}
+                </button>
+              ))}
             </div>
 
-            {/* Display switch: Grid / Map */}
-            <div className="property-view-toggle" role="group" aria-label="Mode d'affichage">
-              <button
-                type="button"
-                className={`toggle-btn ${displayMode === 'grid' ? 'toggle-btn--active' : ''}`}
-                onClick={() => setDisplayMode('grid')}
-                aria-label="Vue Grille"
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect x="3" y="3" width="7" height="7" />
-                  <rect x="14" y="3" width="7" height="7" />
-                  <rect x="14" y="14" width="7" height="7" />
-                  <rect x="3" y="14" width="7" height="7" />
-                </svg>
-                <span>Grille</span>
-              </button>
-              <button
-                type="button"
-                className={`toggle-btn ${displayMode === 'map' ? 'toggle-btn--active' : ''}`}
-                onClick={() => setDisplayMode('map')}
-                aria-label="Vue Carte"
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-                  <line x1="8" y1="2" x2="8" y2="18" />
-                  <line x1="16" y1="6" x2="16" y2="22" />
-                </svg>
-                <span>Carte</span>
-              </button>
-            </div>
-
-            {/* Sort */}
-            <div className="property-sort-wrapper">
-              <label htmlFor="property-sort-select" className="property-sort-label">
-                Trier par
-              </label>
+            <label className="ui-field-inline">
+              Trier
               <select
-                id="property-sort-select"
-                className="property-sort-select"
+                className="ui-select"
                 value={sortOption}
                 onChange={(e) => handleSortChange(e.target.value)}
               >
                 <option value="addedDate-desc">Plus récents d'abord</option>
                 <option value="addedDate-asc">Plus anciens d'abord</option>
-                <option value="monthlyRent-asc">Loyer : croissant</option>
-                <option value="monthlyRent-desc">Loyer : décroissant</option>
+                <option value="monthlyRent-asc">Loyer croissant</option>
+                <option value="monthlyRent-desc">Loyer décroissant</option>
               </select>
+            </label>
+
+            <div className="ui-segmented" role="group" aria-label="Mode d'affichage">
+              <button
+                type="button"
+                aria-pressed={displayMode === 'grid'}
+                onClick={() => setDisplayMode('grid')}
+              >
+                <Icon name="grid" size={16} />
+                Grille
+              </button>
+              <button
+                type="button"
+                aria-pressed={displayMode === 'map'}
+                onClick={() => setDisplayMode('map')}
+              >
+                <Icon name="map" size={16} />
+                Carte
+              </button>
             </div>
           </div>
 
-          {/* ── View Render ─────────────────────────────────────────── */}
+          <h2 className="sr-only">Vos biens</h2>
+
           {displayMode === 'grid' ? (
             <>
-              <div className="property-cards-container">
-                {loading ? (
-                  <div
-                    className="property-cards-grid"
-                    aria-busy="true"
-                    aria-label="Chargement des biens"
-                  >
-                    {[1, 2, 3].map((i) => (
-                      <SkeletonCard key={i} />
-                    ))}
-                  </div>
-                ) : properties.length === 0 ? (
-                  <div className="property-empty-state">
-                    <span className="empty-state-icon">🏢</span>
-                    <h3>Aucun bien trouvé</h3>
-                    <p>
-                      Essayez de modifier vos filtres ou termes de recherche pour trouver ce que
-                      vous cherchez.
-                    </p>
-                    <button
-                      className="empty-state-btn"
-                      onClick={() => {
-                        setSearchInput('');
-                        setStatus('all');
-                      }}
-                    >
-                      Réinitialiser les filtres
-                    </button>
-                  </div>
-                ) : (
-                  <div className="property-cards-grid">
-                    {properties.map((property) => (
-                      <div
-                        key={property.id}
-                        className={`property-card ${selectedProperty?.id === property.id ? 'property-card--active' : ''}`}
-                        onClick={() => {
-                          setSelectedProperty(property);
-                          setViewMode('detail');
-                        }}
+              {loading ? (
+                <div className="pl-grid" aria-busy="true" aria-label="Chargement des biens">
+                  {[1, 2, 3].map((i) => (
+                    <SkeletonCard key={i} />
+                  ))}
+                </div>
+              ) : properties.length === 0 ? (
+                emptyState(
+                  'Aucun bien trouvé',
+                  'Modifiez vos filtres ou votre recherche, ou ajoutez un nouveau bien.',
+                )
+              ) : (
+                <ul className="pl-grid">
+                  {properties.map((property) => (
+                    <li key={property.id}>
+                      <article
+                        className={`pl-card ${selectedProperty?.id === property.id ? 'is-active' : ''}`}
                       >
-                        <div className="property-card-icon-wrapper">🏢</div>
-                        <div className="property-card-body">
-                          <div className="property-card-header">
-                            <span
-                              className={`property-badge ${getStatusBadgeClass(property.status)}`}
-                            >
+                        <PropertyCover property={property} className="pl-card-cover" />
+                        <div className="pl-card-body">
+                          <div className="pl-card-top">
+                            <span className={`ui-badge ${STATUS_BADGE[property.status]}`}>
                               {getStatusLabel(property.status)}
                             </span>
-                            <span className="property-card-date">
-                              {formatDate(property.addedDate)}
-                            </span>
+                            {property.listed && property.status === 'libre' && (
+                              <span className="ui-badge ui-badge-info">Annonce publiée</span>
+                            )}
                           </div>
-                          <h3 className="property-card-name">{property.name}</h3>
-                          <p className="property-card-address">{property.address}</p>
-                          <div className="property-card-footer">
-                            <div className="property-card-price">
-                              <span className="price-value">
-                                {formatCurrency(property.monthlyRent)}
-                              </span>
-                              <span className="price-unit">/ mois</span>
-                            </div>
-                            <span className="property-card-arrow" aria-hidden="true">
-                              →
+                          <h3 className="pl-card-name">
+                            <button
+                              type="button"
+                              className="ui-stretched-link"
+                              onClick={() => {
+                                setSelectedProperty(property);
+                                setViewMode('detail');
+                              }}
+                            >
+                              {property.name}
+                            </button>
+                          </h3>
+                          <p className="pl-card-address">{property.address}</p>
+                          <div className="pl-card-foot">
+                            <span className="pl-card-price num">
+                              {formatCurrency(property.monthlyRent)}
+                              <small> / mois</small>
+                            </span>
+                            <span className="pl-card-date">
+                              Ajouté le {formatDate(property.addedDate)}
                             </span>
                           </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+                      </article>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
-              {/* Pagination controls */}
               {totalPages > 1 && (
-                <div className="property-pagination" aria-label="Pagination">
-                  <span className="pagination-info">
-                    Affichage de <strong>{Math.min((page - 1) * limit + 1, total)}</strong> à{' '}
+                <nav className="ui-pagination" aria-label="Pagination des biens">
+                  <span>
+                    <strong>{Math.min((page - 1) * limit + 1, total)}</strong> à{' '}
                     <strong>{Math.min(page * limit, total)}</strong> sur <strong>{total}</strong>{' '}
                     biens
                   </span>
-                  <div className="pagination-buttons">
+                  <div className="ui-pagination-pages">
                     <button
-                      className="pagination-btn"
+                      type="button"
+                      className="ui-page-btn"
                       disabled={page === 1 || loading}
                       onClick={() => handlePageChange(page - 1)}
-                      aria-label="Page précédente"
                     >
-                      ‹ Précédent
+                      Précédent
                     </button>
                     {[...Array(totalPages)].map((_, idx) => {
                       const pageNum = idx + 1;
                       return (
                         <button
+                          type="button"
                           key={pageNum}
-                          className={`pagination-btn-number ${page === pageNum ? 'pagination-btn-number--active' : ''}`}
+                          className="ui-page-btn"
+                          aria-current={page === pageNum ? 'page' : undefined}
                           disabled={loading}
                           onClick={() => handlePageChange(pageNum)}
-                          aria-label={`Aller à la page ${pageNum}`}
+                          aria-label={`Page ${pageNum}`}
                         >
                           {pageNum}
                         </button>
                       );
                     })}
                     <button
-                      className="pagination-btn"
+                      type="button"
+                      className="ui-page-btn"
                       disabled={page === totalPages || loading}
                       onClick={() => handlePageChange(page + 1)}
-                      aria-label="Page suivante"
                     >
-                      Suivant ›
+                      Suivant
                     </button>
                   </div>
-                </div>
+                </nav>
               )}
             </>
           ) : (
@@ -649,26 +615,13 @@ export default function PropertyList({
                   aria-label="Chargement de la carte"
                 >
                   <div className="map-spinner" />
-                  <p>Chargement de la carte et des biens...</p>
+                  <p>Chargement de la carte et des biens…</p>
                 </div>
               ) : properties.length === 0 ? (
-                <div className="property-empty-state">
-                  <span className="empty-state-icon">🏢</span>
-                  <h3>Aucun bien trouvé pour la carte</h3>
-                  <p>
-                    Essayez de modifier vos filtres ou termes de recherche pour afficher les biens
-                    sur la carte.
-                  </p>
-                  <button
-                    className="empty-state-btn"
-                    onClick={() => {
-                      setSearchInput('');
-                      setStatus('all');
-                    }}
-                  >
-                    Réinitialiser les filtres
-                  </button>
-                </div>
+                emptyState(
+                  'Aucun bien à afficher sur la carte',
+                  'Modifiez vos filtres ou votre recherche pour afficher des biens.',
+                )
               ) : null}
               <div
                 id="property-map"
@@ -679,46 +632,36 @@ export default function PropertyList({
           )}
         </>
       ) : (
-        <div className="property-detail-full-page animate-fade-in-tab">
+        <div className="pl-detail">
           <button
-            className="back-to-list-btn"
+            type="button"
+            className="ui-btn ui-btn-ghost pl-back"
             onClick={() => {
               setSelectedProperty(null);
               setViewMode('list');
             }}
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ marginRight: '8px' }}
-            >
-              <line x1="19" y1="12" x2="5" y2="12" />
-              <polyline points="12 19 5 12 12 5" />
-            </svg>
-            Retour à la liste des biens
+            <Icon name="arrowRight" size={18} className="pl-back-icon" />
+            Retour aux biens
           </button>
-          {selectedProperty && (
-            <PropertyDetail
-              property={selectedProperty}
-              onClose={() => {
-                setSelectedProperty(null);
-                setViewMode('list');
-              }}
-              onEdit={handleOpenEditForm}
-              onDelete={handleDeleteProperty}
-              onRentOut={() => handleOpenLeaseForm(selectedProperty.id)}
-              onPropertyChange={(updated) => {
-                setSelectedProperty(updated);
-                setRefreshKey((prev) => prev + 1);
-              }}
-            />
-          )}
+          <div className="property-detail-full-page animate-fade-in-tab">
+            {selectedProperty && (
+              <PropertyDetail
+                property={selectedProperty}
+                onClose={() => {
+                  setSelectedProperty(null);
+                  setViewMode('list');
+                }}
+                onEdit={handleOpenEditForm}
+                onDelete={handleDeleteProperty}
+                onRentOut={() => handleOpenLeaseForm(selectedProperty.id)}
+                onPropertyChange={(updated) => {
+                  setSelectedProperty(updated);
+                  setRefreshKey((prev) => prev + 1);
+                }}
+              />
+            )}
+          </div>
         </div>
       )}
       <PropertyForm
