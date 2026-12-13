@@ -67,9 +67,21 @@ describe('OAuthCallbackPage', () => {
   });
 
   it('explains provider errors without calling the API', async () => {
+    openCallback('error=ACCESS_DENIED');
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Connexion Google annulée.');
+    expect(completeGoogleSignIn).not.toHaveBeenCalled();
+  });
+
+  it('offers to create the account when the Google account is unknown', async () => {
     openCallback('error=ACCOUNT_NOT_FOUND');
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(/Créez votre compte/);
+    expect(await screen.findByRole('heading', { name: 'Créer votre compte' })).toBeDefined();
+    expect(screen.queryByRole('alert')).toBeNull();
+    const owner = screen.getByRole('link', { name: /Je suis propriétaire/ });
+    const tenant = screen.getByRole('link', { name: /Je suis locataire/ });
+    expect(owner.getAttribute('href')).toMatch(/\/auth\/google\?role=owner$/);
+    expect(tenant.getAttribute('href')).toMatch(/\/auth\/google\?role=tenant$/);
     expect(completeGoogleSignIn).not.toHaveBeenCalled();
   });
 });

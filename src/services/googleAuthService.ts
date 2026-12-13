@@ -62,8 +62,8 @@ export async function completeGoogleSignIn(
 /** Messages des erreurs renvoyées par l'API dans le fragment de l'URL de retour. */
 export const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
   ACCESS_DENIED: 'Connexion Google annulée.',
-  ACCOUNT_NOT_FOUND:
-    'Aucun compte PatrimoineOS n’est associé à ce compte Google. Créez votre compte en choisissant votre profil, puis « Continuer avec Google ».',
+  // Normalement remplacé par le choix du profil (page de retour Google).
+  ACCOUNT_NOT_FOUND: 'Aucun compte PatrimoineOS n’est associé à ce compte Google.',
   EMAIL_NOT_VERIFIED: 'L’adresse e-mail de ce compte Google n’est pas vérifiée par Google.',
   ACCOUNT_NOT_ACTIVE: 'Ce compte n’est pas actif.',
   ACCOUNT_UNAVAILABLE:
