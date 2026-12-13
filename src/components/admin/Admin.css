@@ -1,0 +1,421 @@
+/* =====================================================================
+   Console d'administration : vue d'ensemble et gestion des comptes.
+   ===================================================================== */
+
+.admin-page .num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Indicateurs ---------- */
+.admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .admin-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-skeleton {
+  height: 140px;
+  border-radius: var(--radius-lg);
+}
+
+.admin-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px;
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--color-shadow);
+}
+
+.admin-kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.admin-kpi-top h3 {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.90625rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.admin-kpi-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand);
+}
+
+.admin-kpi-warn .admin-kpi-icon {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.admin-kpi-value {
+  margin: 2px 0 0;
+  color: var(--color-text-primary);
+  font: 700 2rem/1.1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.admin-kpi-sub {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.admin-kpi-sub b {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.admin-kpi-warn .admin-kpi-sub b {
+  color: var(--color-warning);
+}
+
+.admin-notice {
+  align-items: center;
+}
+
+.admin-notice span {
+  flex: 1;
+}
+
+/* ---------- Grilles de panneaux ---------- */
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Graphique des inscriptions ---------- */
+.admin-legend {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.admin-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.admin-dot-owner,
+.admin-bar-owner {
+  background-color: var(--color-brand);
+}
+
+.admin-dot-tenant,
+.admin-bar-tenant {
+  background-color: var(--color-info);
+}
+
+.admin-bars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  height: 200px;
+}
+
+.admin-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.admin-bar-total {
+  min-height: 1.2em;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.admin-bar-track {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  width: 100%;
+  max-width: 44px;
+  overflow: hidden;
+  border-radius: 6px 6px 2px 2px;
+  background-color: var(--color-bg-subtle);
+}
+
+.admin-bar {
+  display: block;
+  width: 100%;
+}
+
+.admin-bar-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-transform: capitalize;
+}
+
+/* ---------- Jauges ---------- */
+.admin-split {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-meter-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.admin-meter-label strong {
+  color: var(--color-text-primary);
+}
+
+.admin-meter {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-hover);
+}
+
+.admin-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--color-brand);
+}
+
+.admin-meter-tenant > span {
+  background-color: var(--color-info);
+}
+
+.admin-meter-admin > span {
+  background-color: var(--color-border-strong);
+}
+
+/* ---------- Liens de sécurité ---------- */
+.admin-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-links button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--control-md);
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-links button span {
+  flex: 1;
+}
+
+.admin-links button strong {
+  color: var(--color-text-primary);
+}
+
+.admin-links button svg {
+  color: var(--color-text-muted);
+}
+
+.admin-links button:hover {
+  background-color: var(--color-bg-hover);
+}
+
+/* ---------- Listes de faits ---------- */
+.admin-facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.admin-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-facts > div:last-child {
+  border-bottom: 0;
+}
+
+.admin-facts dt {
+  color: var(--color-text-secondary);
+}
+
+.admin-facts dd {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+  text-align: right;
+}
+
+.admin-facts-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.admin-facts-row > div {
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+}
+
+.admin-facts-row dt {
+  font-size: var(--font-size-sm);
+}
+
+.admin-facts-row dd {
+  text-align: left;
+}
+
+/* ---------- Tableau des comptes ---------- */
+.admin-row-skeleton {
+  height: 52px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-md);
+}
+
+.admin-table td {
+  vertical-align: middle;
+}
+
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+}
+
+.admin-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+}
+
+.admin-user-name {
+  display: block;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.admin-you {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
+}
+
+.admin-user-mail {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.admin-user-mail:hover {
+  color: var(--color-brand);
+  text-decoration: underline;
+}
+
+.admin-security {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.admin-security li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-security li.is-on {
+  color: var(--color-success);
+}
+
+.admin-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.admin-actions .ui-btn + .ui-btn {
+  margin-left: 6px;
+}
+
+.admin-no-action {
+  color: var(--color-text-muted);
+}
+
+.admin-modal-text {
+  margin: 0;
+  line-height: 1.6;
+}
