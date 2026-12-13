@@ -24,6 +24,9 @@ import ChatPortal from './components/dashboard/tenant/ChatPortal';
 import CandidatePortal from './components/dashboard/tenant/CandidatePortal';
 import LegalPages from './components/legal/LegalPages';
 import CookieBanner from './components/legal/CookieBanner';
+import AdminDashboard from './components/admin/AdminDashboard';
+import AdminUsers from './components/admin/AdminUsers';
+import type { AdminStatusFilter } from './types/admin';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import { analytics } from './services/analyticsService';
 import { useThemeStore } from './store/themeStore';
@@ -54,6 +57,7 @@ export default function App() {
     | 'tenants'
     | 'rents'
     | 'advisor'
+    | 'users'
     | 'receipts'
     | 'incidents'
     | 'chat'
@@ -95,6 +99,7 @@ export default function App() {
     if (path === '/tenants') return 'tenants';
     if (path === '/rents') return 'rents';
     if (path === '/advisor') return 'advisor';
+    if (path === '/users') return 'users';
     if (path === '/receipts') return 'receipts';
     if (path === '/incidents') return 'incidents';
     if (path === '/chat') return 'chat';
@@ -110,6 +115,7 @@ export default function App() {
     | 'tenants'
     | 'rents'
     | 'advisor'
+    | 'users'
     | 'receipts'
     | 'incidents'
     | 'chat'
@@ -136,6 +142,8 @@ export default function App() {
 
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
 
+  const [usersPresetStatus, setUsersPresetStatus] = useState<AdminStatusFilter>('all');
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
@@ -158,6 +166,7 @@ export default function App() {
         activeTab === 'tenants' ||
         activeTab === 'rents' ||
         activeTab === 'advisor' ||
+        activeTab === 'users' ||
         activeTab === 'receipts' ||
         activeTab === 'incidents' ||
         activeTab === 'chat' ||
@@ -185,6 +194,26 @@ export default function App() {
         }
       }
       // Note: verify-email is allowed for authenticated users (they may verify after login)
+
+      // L'administrateur n'a pas accès aux pages propriétaire ou locataire,
+      // et seul lui a accès à la gestion des comptes.
+      const adminOnly = activeTab === 'users';
+      const memberOnly = [
+        'properties',
+        'tenants',
+        'rents',
+        'advisor',
+        'receipts',
+        'incidents',
+        'chat',
+        'candidate',
+      ].includes(activeTab);
+      if (user.role === 'ADMIN' ? memberOnly : adminOnly) {
+        setActiveTab('dashboard');
+        if (window.location.pathname !== '/') {
+          window.history.replaceState(null, '', '/');
+        }
+      }
     }
   }, [user, activeTab]);
 
@@ -222,6 +251,8 @@ export default function App() {
         setActiveTab('rents');
       } else if (path === '/advisor') {
         setActiveTab('advisor');
+      } else if (path === '/users') {
+        setActiveTab('users');
       } else if (path === '/receipts') {
         setActiveTab('receipts');
       } else if (path === '/incidents') {
@@ -257,6 +288,7 @@ export default function App() {
       | 'tenants'
       | 'rents'
       | 'advisor'
+      | 'users'
       | 'receipts'
       | 'incidents'
       | 'chat'
@@ -281,292 +313,6 @@ export default function App() {
     if (window.location.pathname !== newPath) {
       window.history.pushState(null, '', newPath);
     }
-  };
-
-  const renderAdminDashboard = () => {
-    return (
-      <div className="dashboard-container">
-        {/* Header of the screen */}
-        <div className="page-header">
-          <div>
-            <p className="page-header-subtitle" style={{ marginTop: 0 }}>
-              Console d'administration globale du patrimoine et de la plateforme.
-            </p>
-          </div>
-          <div className="page-header-actions">
-            <button
-              style={{
-                backgroundColor: 'var(--color-brand)',
-                color: 'var(--color-on-brand)',
-                border: 'none',
-                padding: 'var(--spacing-sm) var(--spacing-md)',
-                borderRadius: 'var(--radius-md)',
-                fontWeight: 'var(--font-weight-semibold)',
-                cursor: 'pointer',
-              }}
-            >
-              ⚙️ Configurer
-            </button>
-            <button
-              style={{
-                backgroundColor: 'var(--color-bg-card)',
-                color: 'var(--color-text-primary)',
-                border: '1px solid var(--color-border)',
-                padding: 'var(--spacing-sm) var(--spacing-md)',
-                borderRadius: 'var(--radius-md)',
-                fontWeight: 'var(--font-weight-semibold)',
-                cursor: 'pointer',
-              }}
-            >
-              💾 Sauvegarde BDD
-            </button>
-          </div>
-        </div>
-
-        {/* Quick KPI Row */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 'var(--spacing-md)',
-            marginBottom: 'var(--spacing-xl)',
-          }}
-        >
-          {[
-            {
-              title: 'Utilisateurs Actifs',
-              value: '4 124',
-              change: '+14% cette semaine',
-              color: 'var(--color-success)',
-              bg: 'var(--color-success-bg)',
-              icon: '👥',
-            },
-            {
-              title: 'Uptime Système',
-              value: '99.98%',
-              change: 'Tous les services opérationnels',
-              color: 'var(--color-info)',
-              bg: 'var(--color-info-bg)',
-              icon: '⚡',
-            },
-            {
-              title: 'Alertes Actives',
-              value: '0',
-              change: 'Aucune anomalie',
-              color: 'var(--color-text-muted)',
-              bg: 'var(--color-border)',
-              icon: '🛡️',
-            },
-          ].map((kpi, idx) => (
-            <div
-              key={idx}
-              style={{
-                backgroundColor: 'var(--color-bg-card)',
-                border: '1px solid var(--color-border)',
-                borderRadius: 'var(--radius-xl)',
-                padding: 'var(--spacing-lg)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                boxShadow: 'var(--color-shadow)',
-                transition: 'background-color var(--transition-normal)',
-              }}
-            >
-              <div>
-                <span
-                  style={{
-                    fontSize: 'var(--font-size-sm)',
-                    color: 'var(--color-text-secondary)',
-                    fontWeight: 'var(--font-weight-medium)',
-                  }}
-                >
-                  {kpi.title}
-                </span>
-                <h2
-                  style={{
-                    margin: 'var(--spacing-xs) 0',
-                    fontSize: 'var(--font-size-3xl)',
-                    color: 'var(--color-text-primary)',
-                  }}
-                >
-                  {kpi.value}
-                </h2>
-                <span
-                  style={{
-                    fontSize: 'var(--font-size-xs)',
-                    color: kpi.color,
-                    fontWeight: 'var(--font-weight-semibold)',
-                  }}
-                >
-                  {kpi.change}
-                </span>
-              </div>
-              <div
-                style={{
-                  backgroundColor: kpi.bg,
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: 'var(--radius-lg)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '24px',
-                }}
-              >
-                {kpi.icon}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Layout Split */}
-        <div className="dashboard-split">
-          {/* Sidebar Admin Modules */}
-          <div
-            style={{
-              backgroundColor: 'var(--color-bg-card)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-xl)',
-              padding: 'var(--spacing-md)',
-              boxShadow: 'var(--color-shadow)',
-              alignSelf: 'start',
-              transition: 'background-color var(--transition-normal)',
-            }}
-          >
-            <h3
-              style={{
-                fontSize: 'var(--font-size-sm)',
-                color: 'var(--color-text-muted)',
-                textTransform: 'uppercase',
-                marginBottom: 'var(--spacing-md)',
-              }}
-            >
-              Administration
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)' }}>
-              {[
-                { label: 'Utilisateurs & Droits', active: true, count: 4124 },
-                { label: 'Logs Système', active: false, count: 18 },
-                { label: 'Monitoring API', active: false, count: 0 },
-                { label: 'Paramètres Généraux', active: false },
-              ].map((item, index) => (
-                <button
-                  key={index}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: 'var(--spacing-sm)',
-                    border: 'none',
-                    borderRadius: 'var(--radius-md)',
-                    backgroundColor: item.active ? 'var(--color-brand-bg)' : 'transparent',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    color: item.active ? 'var(--color-brand)' : 'var(--color-text-primary)',
-                    transition: 'background-color var(--transition-fast)',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontWeight: 'var(--font-weight-medium)',
-                      fontSize: 'var(--font-size-sm)',
-                    }}
-                  >
-                    {item.label}
-                  </span>
-                  {item.count !== undefined && (
-                    <span
-                      style={{
-                        backgroundColor: item.active ? 'var(--color-brand)' : 'var(--color-border)',
-                        color: item.active ? 'white' : 'var(--color-text-secondary)',
-                        padding: '2px 8px',
-                        borderRadius: 'var(--radius-full)',
-                        fontSize: 'var(--font-size-xs)',
-                        fontWeight: 'var(--font-weight-bold)',
-                      }}
-                    >
-                      {item.count}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Admin Control Center Mockup Card */}
-          <div
-            style={{
-              backgroundColor: 'var(--color-bg-card)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-xl)',
-              padding: 'var(--spacing-xl)',
-              boxShadow: 'var(--color-shadow)',
-              transition: 'background-color var(--transition-normal)',
-            }}
-          >
-            <h2
-              style={{
-                margin: 0,
-                fontSize: 'var(--font-size-xl)',
-                marginBottom: 'var(--spacing-md)',
-              }}
-            >
-              Statut des Services Plateforme
-            </h2>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
-              {[
-                {
-                  name: 'Service Auth (Keycloak)',
-                  status: 'Opérationnel',
-                  color: 'var(--color-success)',
-                },
-                {
-                  name: 'Base de données PostgreSQL',
-                  status: 'Opérationnel',
-                  color: 'var(--color-success)',
-                },
-                {
-                  name: 'Serveur de fichiers S3',
-                  status: 'Opérationnel',
-                  color: 'var(--color-success)',
-                },
-                {
-                  name: 'API Gateway',
-                  status: 'Ralentissement (120ms)',
-                  color: 'var(--color-warning)',
-                },
-              ].map((service, i) => (
-                <div
-                  key={i}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    padding: 'var(--spacing-sm)',
-                    borderBottom: '1px solid var(--color-border)',
-                  }}
-                >
-                  <span
-                    style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}
-                  >
-                    {service.name}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 'var(--font-size-sm)',
-                      fontWeight: 'var(--font-weight-bold)',
-                      color: service.color,
-                    }}
-                  >
-                    {service.status}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
   };
 
   // Page d'accueil publique : sa propre mise en page, sans le menu de l'application.
@@ -652,6 +398,10 @@ export default function App() {
         <RentTracking />
       ) : activeTab === 'advisor' ? (
         <AdvisorPage />
+      ) : activeTab === 'users' ? (
+        user?.role === 'ADMIN' ? (
+          <AdminUsers currentUserId={user.id} initialStatus={usersPresetStatus} />
+        ) : null
       ) : !user &&
         (activeTab === 'receipts' ||
           activeTab === 'incidents' ||
@@ -668,7 +418,12 @@ export default function App() {
       ) : user?.role === 'TENANT' ? (
         <TenantDashboard user={user} />
       ) : user?.role === 'ADMIN' ? (
-        renderAdminDashboard()
+        <AdminDashboard
+          onOpenUsers={(status) => {
+            setUsersPresetStatus(status ?? 'all');
+            handleTabChange('users');
+          }}
+        />
       ) : user?.role === 'OWNER' ? (
         <OwnerDashboard
           user={user}

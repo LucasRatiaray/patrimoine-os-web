@@ -10,7 +10,7 @@ import RgpdModal from '../legal/RgpdModal';
 import { openCookieSettings } from '../legal/CookieBanner';
 import { Icon, type IconName } from '../ui/Icon';
 import { Logo } from '../ui/Logo';
-import { type LayoutTab, isOwnerSide, usePageMeta } from './pageMeta';
+import { type LayoutTab, isAdmin, isOwnerSide, usePageMeta } from './pageMeta';
 import './MainLayout.css';
 
 export type { LayoutTab };
@@ -57,6 +57,19 @@ function navigationFor(user: User | null, unreadChat: number): NavGroup[] {
           { tab: 'login', label: 'Connexion', icon: 'login' },
           { tab: 'register', label: 'Créer un compte', icon: 'userPlus' },
         ],
+      },
+      resources,
+    ];
+  }
+
+  // Les pages propriétaire s'appuient sur des données propres à chaque
+  // propriétaire : l'administrateur a sa propre console.
+  if (isAdmin(user)) {
+    return [
+      { entries: [{ tab: 'dashboard', label: 'Tableau de bord', icon: 'home' }] },
+      {
+        label: 'Administration',
+        entries: [{ tab: 'users', label: 'Comptes', icon: 'users' }],
       },
       resources,
     ];

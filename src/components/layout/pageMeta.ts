@@ -8,6 +8,7 @@ export type LayoutTab =
   | 'tenants'
   | 'rents'
   | 'advisor'
+  | 'users'
   | 'receipts'
   | 'incidents'
   | 'chat'
@@ -39,6 +40,7 @@ const INDEXABLE_TABS: LayoutTab[] = [
 ];
 
 export const isOwnerSide = (user: User) => user.role === 'OWNER' || user.role === 'ADMIN';
+export const isAdmin = (user: User) => user.role === 'ADMIN';
 
 /** Titre affiché de chaque page (en-tête et onglet du navigateur). */
 export function pageTitleFor(tab: LayoutTab, user: User | null): string {
@@ -51,6 +53,8 @@ export function pageTitleFor(tab: LayoutTab, user: User | null): string {
       return 'Locataires et baux';
     case 'rents':
       return 'Loyers';
+    case 'users':
+      return 'Comptes';
     case 'advisor':
       return 'Conseiller et rendements';
     case 'receipts':

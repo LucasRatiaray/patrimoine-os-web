@@ -346,6 +346,8 @@
 
 .ui-segmented {
   display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
   gap: 2px;
   padding: 4px;
   border: 1px solid var(--color-border-strong);
@@ -354,6 +356,7 @@
 }
 
 .ui-segmented button {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -398,6 +401,9 @@
 
 /* ---------- Tableaux ---------- */
 .ui-table-wrap {
+  /* Bloc de référence des textes « sr-only » : sans lui, ils sortent du
+     défilement horizontal et élargissent toute la page. */
+  position: relative;
   overflow-x: auto;
 }
 
