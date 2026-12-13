@@ -139,7 +139,9 @@ export default function ResetPasswordPage({
       <div className="login-container">
         <Card className="login-card">
           <div style={{ padding: 'var(--spacing-lg)', textAlign: 'center' }}>
-            <div style={{ fontSize: '48px', marginBottom: 'var(--spacing-md)' }}>🎉</div>
+            <span className="reset-success-icon" aria-hidden="true">
+              <Icon name="check" size={28} />
+            </span>
             <h1 className="login-title">Mot de passe mis à jour !</h1>
             <p className="login-subtitle">
               Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter à

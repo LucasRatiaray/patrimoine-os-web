@@ -1,7 +1,6 @@
 /* =====================================================================
    Tenant Dashboard Component Stylesheet [F-306]
    ===================================================================== */
-
 .tenant-dashboard-container {
   display: flex;
   flex-direction: column;
@@ -54,7 +53,7 @@
 
 .tenant-alert-banner--success {
   background-color: var(--color-success-bg);
-  border: 1px solid var(--color-success);
+  border: 1px solid var(--color-success-line);
 }
 
 .tenant-alert-banner--success .alert-title {
@@ -66,12 +65,12 @@
 }
 
 .tenant-alert-banner--warning {
-  background-color: var(--color-brand-bg);
-  border: 1px solid var(--color-brand);
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-line);
 }
 
 .tenant-alert-banner--warning .alert-title {
-  color: var(--color-brand);
+  color: var(--color-warning);
 }
 
 .tenant-alert-banner--warning .alert-text {
@@ -80,7 +79,7 @@
 
 .tenant-alert-banner--danger {
   background-color: var(--color-danger-bg);
-  border: 1px solid var(--color-danger);
+  border: 1px solid var(--color-danger-line);
 }
 
 .tenant-alert-banner--danger .alert-title {
@@ -92,7 +91,9 @@
 }
 
 .alert-icon {
-  font-size: 24px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0;
   line-height: 1;
 }
 
@@ -171,18 +172,6 @@
   font-weight: var(--font-weight-semibold);
   margin-top: var(--spacing-xs);
   display: inline-block;
-}
-
-.tenant-status-indicator--payé {
-  color: var(--color-success);
-}
-
-.tenant-status-indicator--en\ retard {
-  color: var(--color-brand);
-}
-
-.tenant-status-indicator--impayé {
-  color: var(--color-danger);
 }
 
 /* Split layout grid columns */

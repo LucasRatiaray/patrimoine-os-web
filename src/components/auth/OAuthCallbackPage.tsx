@@ -107,7 +107,7 @@ export default function OAuthCallbackPage({
           {status === 'verifying' && (
             <div className="magic-link-status-container" role="status" aria-live="polite">
               <span className="magic-link-status-icon magic-link-icon-spinner" aria-hidden="true">
-                ⏳
+                <Icon name="clock" size={22} />
               </span>
               <h1 className="magic-link-title">Connexion avec Google…</h1>
               <p className="magic-link-subtitle">Nous ouvrons votre session sécurisée.</p>
@@ -117,7 +117,7 @@ export default function OAuthCallbackPage({
           {status === '2fa' && (
             <div className="magic-link-status-container">
               <span className="magic-link-status-icon" aria-hidden="true">
-                🔐
+                <Icon name="shield" size={28} />
               </span>
               <h1 className="magic-link-title">Double Authentification</h1>
               <p className="magic-link-subtitle">

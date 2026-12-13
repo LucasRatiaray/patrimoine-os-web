@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Icon } from '../../ui/Icon';
 import type { User } from '../../../types/api';
 import type { RentPayment, RentReminder, RentStatus } from '../../../types/rent';
 import type { Tenant } from '../../../types/tenant';
@@ -136,12 +137,12 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
   };
 
   return (
-    <div className="tenant-dashboard-container">
+    <div className="tenant-dashboard-container ui-page">
       {/* Page Header */}
-      <div className="tenant-dashboard-header">
+      <div className="tenant-dashboard-header ui-page-head">
         <div>
-          <h2 className="tenant-dashboard-title">Mon Espace Locataire</h2>
-          <p className="tenant-dashboard-subtitle">
+          <h2 className="tenant-dashboard-title sr-only">Mon Espace Locataire</h2>
+          <p className="tenant-dashboard-subtitle ui-page-intro">
             Consultez votre contrat de bail, téléchargez vos quittances de loyer et suivez vos
             règlements.
           </p>
@@ -152,7 +153,9 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
       <div className="tenant-alerts-section">
         {hasMiseEnDemeure ? (
           <div className="tenant-alert-banner tenant-alert-banner--danger">
-            <span className="alert-icon">🚨</span>
+            <span className="alert-icon">
+              <Icon name="alert" size={16} />
+            </span>
             <div className="alert-content">
               <h3 className="alert-title">Mise en demeure de payer reçue</h3>
               <p className="alert-text">
@@ -164,7 +167,9 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
           </div>
         ) : unpaidRent ? (
           <div className="tenant-alert-banner tenant-alert-banner--warning">
-            <span className="alert-icon">⚠️</span>
+            <span className="alert-icon">
+              <Icon name="alert" size={16} />
+            </span>
             <div className="alert-content">
               <h3 className="alert-title">Loyer en attente de règlement</h3>
               <p className="alert-text">
@@ -176,7 +181,9 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
           </div>
         ) : (
           <div className="tenant-alert-banner tenant-alert-banner--success">
-            <span className="alert-icon">✅</span>
+            <span className="alert-icon">
+              <Icon name="check" size={16} />
+            </span>
             <div className="alert-content">
               <h3 className="alert-title">Situation à jour</h3>
               <p className="alert-text">
@@ -191,7 +198,7 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
       <div className="tenant-kpi-row">
         <div className="tenant-kpi-card">
           <div className="tenant-kpi-info">
-            <span className="tenant-kpi-label">Loyer mensuel HC</span>
+            <span className="tenant-kpi-label">Loyer mensuel hors charges</span>
             <span className="tenant-kpi-value">
               {formatCurrency(tenant.activeLease?.monthlyRent || 0)}
             </span>
@@ -199,12 +206,14 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
               Charges : +{formatCurrency(tenant.activeLease?.charges || 0)}/mois
             </span>
           </div>
-          <div className="tenant-kpi-icon">🪙</div>
+          <div className="tenant-kpi-icon">
+            <Icon name="euro" size={16} />
+          </div>
         </div>
 
         <div className="tenant-kpi-card">
           <div className="tenant-kpi-info">
-            <span className="tenant-kpi-label">Statut du Bail</span>
+            <span className="tenant-kpi-label">Bail</span>
             <span
               className="tenant-kpi-value"
               style={{
@@ -213,13 +222,15 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
                 marginTop: '8px',
               }}
             >
-              Actif (en cours)
+              En cours
             </span>
             <span className="tenant-kpi-detail">
               Débuté le {tenant.activeLease ? formatDate(tenant.activeLease.leaseStart) : ''}
             </span>
           </div>
-          <div className="tenant-kpi-icon">📄</div>
+          <div className="tenant-kpi-icon">
+            <Icon name="doc" size={16} />
+          </div>
         </div>
 
         {nextRent && (
@@ -227,7 +238,7 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
             className={`tenant-kpi-card ${nextRent.status !== 'payé' ? 'tenant-kpi-card--highlight' : ''}`}
           >
             <div className="tenant-kpi-info">
-              <span className="tenant-kpi-label">Dernier / Prochain Loyer ({nextRent.period})</span>
+              <span className="tenant-kpi-label">Dernier loyer ({nextRent.period})</span>
               <span className="tenant-kpi-value">{formatCurrency(nextRent.amount)}</span>
               <span
                 className={`tenant-status-indicator tenant-status-indicator--${nextRent.status}`}
@@ -235,7 +246,9 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
                 {getStatusLabel(nextRent.status)} (Échéance : {formatDate(nextRent.dueDate)})
               </span>
             </div>
-            <div className="tenant-kpi-icon">📅</div>
+            <div className="tenant-kpi-icon">
+              <Icon name="calendar" size={16} />
+            </div>
           </div>
         )}
       </div>
@@ -244,7 +257,7 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
       <div className="tenant-main-split">
         {/* Left Side: History of Rents & receipts */}
         <div className="tenant-history-panel">
-          <h3 className="tenant-panel-title">Historique des Loyers & Quittances</h3>
+          <h3 className="tenant-panel-title">Loyers et quittances</h3>
 
           {rents.length === 0 ? (
             <div className="tenant-history-empty">Aucun loyer enregistré dans l'historique.</div>
@@ -281,10 +294,10 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
                             onClick={() => handleDownloadReceipt(r)}
                             title="Télécharger la quittance au format PDF"
                           >
-                            📄 Quittance PDF
+                            <Icon name="doc" size={16} /> Quittance PDF
                           </button>
                         ) : (
-                          <span className="tenant-no-action">Aucun doc dispos</span>
+                          <span className="tenant-no-action">Pas de quittance</span>
                         )}
                       </td>
                     </tr>
@@ -302,10 +315,14 @@ export default function TenantDashboard({ user }: TenantDashboardProps) {
 
             <div className="tenant-lease-card">
               <div className="lease-card-header">
-                <span className="lease-home-icon">🏠</span>
+                <span className="lease-home-icon">
+                  <Icon name="home" size={16} />
+                </span>
                 <div>
                   <h4 className="lease-property-name">{tenant.activeLease.propertyName}</h4>
-                  <p className="lease-property-address">📍 {tenant.activeLease.propertyAddress}</p>
+                  <p className="lease-property-address">
+                    <Icon name="pin" size={16} /> {tenant.activeLease.propertyAddress}
+                  </p>
                 </div>
               </div>
 

@@ -1,7 +1,6 @@
 /* =====================================================================
    Incident Portal Dashboard Stylesheet [F-308]
    ===================================================================== */
-
 .incident-portal-container {
   display: flex;
   flex-direction: column;
@@ -177,51 +176,6 @@
   font-size: var(--font-size-xxs);
   font-weight: var(--font-weight-bold);
   letter-spacing: 0.05em;
-}
-
-/* Urgency theme coloring rules */
-.urgency-option--faible {
-  border-color: var(--color-border);
-  color: var(--color-text-secondary);
-}
-.urgency-option--faible.urgency-option--selected {
-  background-color: #f1f5f9;
-  border-color: #64748b;
-  color: #1e293b;
-}
-
-.urgency-option--moyenne {
-  border-color: var(--color-warning);
-  color: var(--color-warning);
-}
-.urgency-option--moyenne.urgency-option--selected {
-  background-color: #fef9c3;
-  border-color: #ca8a04;
-  color: #854d0e;
-}
-
-.urgency-option--haute {
-  border-color: #fdba74;
-  color: #c2410c;
-}
-
-[data-theme='dark'] .urgency-option--haute {
-  color: #fb923c;
-}
-.urgency-option--haute.urgency-option--selected {
-  background-color: #ffedd5;
-  border-color: #ea580c;
-  color: #9a3412;
-}
-
-.urgency-option--critique {
-  border-color: var(--color-danger);
-  color: var(--color-danger);
-}
-.urgency-option--critique.urgency-option--selected {
-  background-color: #fee2e2;
-  border-color: #dc2626;
-  color: #991b1b;
 }
 
 /* Upload dropzone area */
@@ -432,7 +386,6 @@
 
 .incident-card-item:hover {
   border-color: var(--color-brand);
-  transform: translateY(-2px);
 }
 
 .incident-card-item--selected {
@@ -506,18 +459,18 @@
 
 /* Urgency badges */
 .urgency--low {
-  background-color: #f1f5f9;
-  color: #475569;
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
 }
 
 .urgency--medium {
-  background-color: #fef9c3;
-  color: #854d0e;
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
 }
 
 .urgency--high {
-  background-color: #ffedd5;
-  color: #ea580c;
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
 }
 
 .urgency--critical {
@@ -588,8 +541,8 @@
 }
 
 .category-tag {
-  background-color: #f3f4f6;
-  color: #4b5563;
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-xxs);
   font-weight: var(--font-weight-bold);
   padding: 2px 6px;
@@ -735,7 +688,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
-  background-color: #f8fafc;
+  background-color: var(--color-bg-subtle);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--spacing-lg);
@@ -849,7 +802,7 @@ button.incident-card-item:focus-visible,
   align-items: center;
   justify-content: center;
   font-size: 24px;
-  background-color: var(--color-bg-secondary, #f3f4f6);
+  background-color: var(--color-bg-secondary, var(--color-bg-subtle));
 }
 
 .details-attachment-thumb {

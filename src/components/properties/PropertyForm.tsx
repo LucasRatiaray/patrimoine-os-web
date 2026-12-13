@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Icon, type IconName } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
@@ -43,7 +44,7 @@ interface PendingFile {
   progress: number | null;
 }
 
-const KIND_ICON: Record<PropertyFileKind, string> = { photo: '🖼️', document: '📄' };
+const KIND_ICON: Record<PropertyFileKind, IconName> = { photo: 'image', document: 'doc' };
 
 function SavedFileThumb({ file }: { file: PropertyFile }) {
   const { url } = useApiFileUrl(file.kind === 'photo' ? file.url : null);
@@ -51,7 +52,7 @@ function SavedFileThumb({ file }: { file: PropertyFile }) {
     <img src={url} alt="" className="file-thumb" />
   ) : (
     <span className="file-icon" aria-hidden="true">
-      {KIND_ICON[file.kind]}
+      <Icon name={KIND_ICON[file.kind]} size={20} />
     </span>
   );
 }
@@ -442,7 +443,7 @@ export default function PropertyForm({
       <form onSubmit={handleSubmit} className="property-form-element" noValidate>
         {submitError && (
           <div className="form-submit-error" role="alert">
-            ⚠️ {submitError}
+            <Icon name="alert" size={16} /> {submitError}
           </div>
         )}
         {/* Step 1: General Info */}
@@ -510,7 +511,7 @@ export default function PropertyForm({
                   display: 'block',
                 }}
               >
-                ⚠️ {errors.description}
+                <Icon name="alert" size={16} /> {errors.description}
               </span>
             )}
           </div>
@@ -691,7 +692,7 @@ export default function PropertyForm({
               }}
             />
             <span className="dropzone-icon" aria-hidden="true">
-              📤
+              <Icon name="upload" size={22} />
             </span>
             <p className="dropzone-text">
               <strong>Glissez-déposez</strong> des fichiers ici ou <strong>cliquez</strong> pour en
@@ -705,7 +706,7 @@ export default function PropertyForm({
 
           {fileError && (
             <p className="file-error" role="alert">
-              ⚠️ {fileError}
+              <Icon name="alert" size={16} /> {fileError}
             </p>
           )}
 
@@ -720,7 +721,8 @@ export default function PropertyForm({
                       <span className="file-size">{formatFileSize(file.size)}</span>
                     </div>
                     <span className="file-status-success">
-                      ✓ {file.kind === 'photo' ? 'Photo' : 'Document'} enregistré
+                      <Icon name="check" size={16} /> {file.kind === 'photo' ? 'Photo' : 'Document'}{' '}
+                      enregistré
                       {file.kind === 'photo' ? 'e' : ''}
                     </span>
                   </div>
@@ -731,7 +733,7 @@ export default function PropertyForm({
                     disabled={isSubmitting}
                     aria-label={`Retirer le fichier ${file.name}`}
                   >
-                    ✕
+                    <Icon name="close" size={22} />
                   </button>
                 </li>
               ))}
@@ -741,7 +743,7 @@ export default function PropertyForm({
                     <img src={file.previewUrl} alt="" className="file-thumb" />
                   ) : (
                     <span className="file-icon" aria-hidden="true">
-                      {KIND_ICON[file.kind]}
+                      <Icon name={KIND_ICON[file.kind]} size={20} />
                     </span>
                   )}
                   <div className="file-info-container">
@@ -777,7 +779,7 @@ export default function PropertyForm({
                     disabled={isSubmitting}
                     aria-label={`Retirer le fichier ${file.file.name}`}
                   >
-                    ✕
+                    <Icon name="close" size={22} />
                   </button>
                 </li>
               ))}

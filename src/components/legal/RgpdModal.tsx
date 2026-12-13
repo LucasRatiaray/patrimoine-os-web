@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Icon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
@@ -150,7 +151,7 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
             <span style={{ fontSize: '20px' }} aria-hidden="true">
-              📦
+              <Icon name="download" size={20} />
             </span>
             <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700 }}>
               Droit à la portabilité (Article 20 du RGPD)
@@ -169,7 +170,7 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
             avec leur lien de téléchargement.
           </p>
           <Button variant="outline" size="sm" onClick={handleExportData} disabled={isExporting}>
-            {isExporting ? 'Génération de l’archive...' : '📥 Télécharger mes données (.json)'}
+            {isExporting ? 'Génération de l’archive...' : 'Télécharger mes données (.json)'}
           </Button>
           {exportSuccess && (
             <div
@@ -181,7 +182,7 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
               }}
               role="status"
             >
-              ✅ Fichier téléchargé avec succès !
+              <Icon name="check" size={16} /> Fichier téléchargé avec succès !
             </div>
           )}
           {exportError && (
@@ -210,7 +211,7 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
             <span style={{ fontSize: '20px' }} aria-hidden="true">
-              ⚠️
+              <Icon name="alert" size={22} />
             </span>
             <h3
               style={{
@@ -246,7 +247,7 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
                 borderColor: 'rgba(239, 68, 68, 0.5)',
               }}
             >
-              🗑️ Demander la suppression définitive du compte
+              <Icon name="trash" size={16} /> Demander la suppression définitive du compte
             </Button>
           ) : (
             <form
@@ -265,14 +266,14 @@ export default function RgpdModal({ isOpen, onClose, user }: RgpdModalProps) {
                   }}
                   role="alert"
                 >
-                  ⚠️ {deleteError}
+                  <Icon name="alert" size={16} /> {deleteError}
                 </div>
               )}
               {emailLinkSent ? (
                 <p style={{ margin: 0, fontSize: '13px' }} role="status">
-                  📧 Un lien de confirmation, valable 30 minutes, a été envoyé à{' '}
-                  <strong>{user.email}</strong>. Votre compte ne sera supprimé qu’après avoir
-                  confirmé depuis ce lien.
+                  <Icon name="mail" size={16} /> Un lien de confirmation, valable 30 minutes, a été
+                  envoyé à <strong>{user.email}</strong>. Votre compte ne sera supprimé qu’après
+                  avoir confirmé depuis ce lien.
                 </p>
               ) : hasPassword ? (
                 <>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Icon } from '../ui/Icon';
 import { apiClient } from '../../services/apiClient';
 import type { User } from '../../types/api';
 import { Button } from '../ui/Button';
@@ -145,7 +146,9 @@ export default function TwoFactorModal({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)' }}>
-            <span style={{ fontSize: '24px' }}>🛡️</span>
+            <span style={{ fontSize: '24px' }}>
+              <Icon name="shield" size={16} />
+            </span>
             <h2 style={{ margin: 0, fontSize: 'var(--font-size-xl)' }}>
               Double Authentification (2FA)
             </h2>
@@ -160,7 +163,7 @@ export default function TwoFactorModal({
               color: 'var(--color-text-secondary)',
             }}
           >
-            ✕
+            <Icon name="close" size={22} />
           </button>
         </div>
 
@@ -175,7 +178,7 @@ export default function TwoFactorModal({
               fontSize: 'var(--font-size-sm)',
             }}
           >
-            ⚠️ {error}
+            <Icon name="alert" size={16} /> {error}
           </div>
         )}
 
@@ -191,7 +194,7 @@ export default function TwoFactorModal({
               fontWeight: 600,
             }}
           >
-            ✓ {success}
+            <Icon name="check" size={16} /> {success}
           </div>
         )}
 
@@ -207,7 +210,9 @@ export default function TwoFactorModal({
                 marginBottom: 'var(--spacing-lg)',
               }}
             >
-              <div style={{ fontSize: '32px', marginBottom: 'var(--spacing-xs)' }}>🔒</div>
+              <div style={{ fontSize: '32px', marginBottom: 'var(--spacing-xs)' }}>
+                <Icon name="lock" size={16} />
+              </div>
               <p style={{ margin: 0, fontWeight: 'bold' }}>2FA actuellement active</p>
               <p style={{ margin: 'var(--spacing-xs) 0 0 0', fontSize: 'var(--font-size-xs)' }}>
                 Votre compte est protégé par un code TOTP temporaire (Google Authenticator,

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '../ui/Icon';
 import { Button } from '../ui/Button';
 import { Card, CardBody } from '../ui/Card';
 import { Input } from '../ui/Input';
@@ -346,7 +347,9 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
                     border: '1px solid var(--color-border, #e2e8f0)',
                   }}
                 >
-                  <div style={{ fontWeight: 700, marginBottom: '6px' }}>📧 Support Général</div>
+                  <div style={{ fontWeight: 700, marginBottom: '6px' }}>
+                    <Icon name="mail" size={16} /> Support Général
+                  </div>
                   <div style={{ fontSize: '14px', color: 'var(--color-text-secondary, #475569)' }}>
                     support@patrimoine-os.fr
                   </div>
@@ -369,7 +372,9 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
                     border: '1px solid var(--color-border, #e2e8f0)',
                   }}
                 >
-                  <div style={{ fontWeight: 700, marginBottom: '6px' }}>🛡️ Délégué RGPD (DPO)</div>
+                  <div style={{ fontWeight: 700, marginBottom: '6px' }}>
+                    <Icon name="shield" size={16} /> Délégué RGPD (DPO)
+                  </div>
                   <div style={{ fontSize: '14px', color: 'var(--color-text-secondary, #475569)' }}>
                     dpo@patrimoine-os.fr
                   </div>
@@ -397,7 +402,9 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
                   }}
                   role="status"
                 >
-                  <div style={{ fontSize: '32px', marginBottom: '8px' }}>✅</div>
+                  <div style={{ fontSize: '32px', marginBottom: '8px' }}>
+                    <Icon name="check" size={16} />
+                  </div>
                   <h3 style={{ margin: '0 0 6px 0', fontSize: '18px', fontWeight: 700 }}>
                     Message transmis avec succès !
                   </h3>

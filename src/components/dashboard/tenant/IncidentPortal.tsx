@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Icon } from '../../ui/Icon';
 import type { User } from '../../../types/api';
 import type {
   Incident,
@@ -234,14 +235,15 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
   });
 
   return (
-    <div className="incident-portal-container">
+    <div className="incident-portal-container ui-page">
       {/* Page Header */}
-      <div className="incident-portal-header">
+      <div className="incident-portal-header ui-page-head">
         <div>
-          <h2 className="incident-portal-title">Gestion des Incidents & Interventions</h2>
-          <p className="incident-portal-subtitle">
-            Signalez une panne ou un dysfonctionnement dans votre logement et suivez la résolution
-            de l'intervention.
+          <h2 className="incident-portal-title sr-only">Gestion des Incidents & Interventions</h2>
+          <p className="incident-portal-subtitle ui-page-intro">
+            {user.role === 'TENANT'
+              ? 'Signalez une panne ou un dysfonctionnement dans votre logement, avec photos, et suivez son traitement.'
+              : 'Les incidents signalés par vos locataires : prenez-les en charge, échangez et suivez leur résolution.'}
           </p>
         </div>
       </div>
@@ -257,7 +259,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
               setSelectedIncidentId(null);
             }}
           >
-            🛠️ Signaler un dysfonctionnement
+            <Icon name="wrench" size={16} /> Signaler un dysfonctionnement
           </button>
           <button
             type="button"
@@ -267,7 +269,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
               setSelectedIncidentId(null);
             }}
           >
-            📋 Suivi de mes demandes ({incidents.length})
+            <Icon name="doc" size={16} /> Suivi de mes demandes ({incidents.length})
           </button>
         </div>
       )}
@@ -326,13 +328,15 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                     value={category}
                     onChange={(e) => setCategory(e.target.value as IncidentCategory)}
                   >
-                    <option value="plomberie">🚰 Plomberie (Fuite, robinet, canalisation)</option>
+                    <option value="plomberie">Plomberie (Fuite, robinet, canalisation)</option>
                     <option value="électricité">
-                      ⚡ Électricité (Prise, court-circuit, éclairage)
+                      Électricité (Prise, court-circuit, éclairage)
                     </option>
-                    <option value="chauffage">🔥 Chauffage / Chauffe-eau</option>
-                    <option value="serrurerie">🔑 Serrurerie / Porte d'entrée</option>
-                    <option value="autre">⚙️ Autre dysfonctionnement</option>
+                    <option value="chauffage">Chauffage / Chauffe-eau</option>
+                    <option value="serrurerie">
+                      <Icon name="key" size={16} /> Serrurerie / Porte d'entrée
+                    </option>
+                    <option value="autre">Autre dysfonctionnement</option>
                   </select>
                 </div>
 
@@ -406,7 +410,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
               {/* Form actions */}
               <div className="incident-form-actions">
                 <button type="submit" disabled={submitting} className="incident-submit-btn">
-                  {submitting ? 'Enregistrement...' : '🚀 Envoyer le signalement'}
+                  {submitting ? 'Enregistrement...' : 'Envoyer le signalement'}
                 </button>
               </div>
             </form>
@@ -498,7 +502,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
 
                     {user.role !== 'TENANT' && (
                       <div className="card-item-tenant">
-                        👤 {inc.tenantName} - {inc.propertyName}
+                        <Icon name="users" size={16} /> {inc.tenantName} - {inc.propertyName}
                       </div>
                     )}
 
@@ -672,7 +676,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                         </div>
 
                         <button type="submit" className="console-submit-btn">
-                          📝 Enregistrer la mise à jour
+                          <Icon name="pencil" size={16} /> Enregistrer la mise à jour
                         </button>
                       </form>
                     </div>
@@ -680,7 +684,9 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
               </div>
             ) : (
               <div className="details-panel-empty">
-                <span className="empty-details-icon">📋</span>
+                <span className="empty-details-icon">
+                  <Icon name="doc" size={16} />
+                </span>
                 <h3>Détails du dossier</h3>
                 <p>
                   Sélectionnez un incident dans la liste de gauche pour consulter l'historique et
