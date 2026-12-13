@@ -7,24 +7,6 @@
   box-sizing: border-box;
 }
 
-.tenants-header-section {
-  margin-bottom: var(--spacing-xl);
-}
-
-.tenants-page-title {
-  font-family: var(--font-primary);
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  margin: 0 0 var(--spacing-xs) 0;
-}
-
-.tenants-page-subtitle {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  margin: 0;
-}
-
 /* Split-screen Responsive Grid */
 .tenants-split-layout {
   display: flex;
@@ -60,54 +42,6 @@
   .tenants-list-pane {
     max-height: 450px;
   }
-}
-
-/* Search bar styling */
-.tenant-search-bar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.tenant-search-icon {
-  position: absolute;
-  left: 12px;
-  color: var(--color-text-muted);
-  pointer-events: none;
-}
-
-.tenant-search-input {
-  width: 100%;
-  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm) 40px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-bg-page);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-  transition: all var(--transition-fast);
-}
-
-.tenant-search-input:focus {
-  outline: none;
-  border-color: var(--color-brand);
-  background-color: var(--color-bg-card);
-  box-shadow: 0 0 0 3px var(--color-brand-bg);
-}
-
-.tenant-search-clear {
-  position: absolute;
-  right: 12px;
-  background: none;
-  border: none;
-  color: var(--color-text-muted);
-  font-size: 14px;
-  cursor: pointer;
-  padding: 4px;
-}
-
-.tenant-search-clear:hover {
-  color: var(--color-text-primary);
 }
 
 /* Cards scroll container */
@@ -166,8 +100,8 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-brand) 0%, #a78bfa 100%);
-  color: white;
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -224,27 +158,6 @@
   font-style: italic;
 }
 
-/* Status Badges */
-.status-badge {
-  font-size: 10px;
-  font-weight: var(--font-weight-bold);
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-
-.status-badge--active {
-  background-color: var(--color-success-bg);
-  color: var(--color-success);
-}
-
-.status-badge--inactive {
-  background-color: var(--color-border);
-  color: var(--color-text-secondary);
-}
-
 /* Right Pane: Detailed Profile Sheet */
 .tenants-detail-pane {
   flex: 1.2;
@@ -285,8 +198,8 @@
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-brand) 0%, #a78bfa 100%);
-  color: white;
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -617,17 +530,6 @@
   transform: translateY(-1px);
 }
 
-.btn-add-tenant {
-  padding: 10px 18px;
-  border: none;
-  border-radius: 8px;
-  background-color: var(--color-brand);
-  color: var(--color-on-brand);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btn-add-tenant:focus-visible,
 .btn-profile-action:focus-visible,
 .btn-terminate-lease:focus-visible,
 .tenant-card:focus-visible {
@@ -643,7 +545,6 @@ button.tenant-card {
   color: inherit;
 }
 
-.tenants-error-banner,
 .tenant-form-error {
   margin-bottom: 16px;
   padding: 12px 16px;
@@ -696,4 +597,39 @@ button.tenant-card {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px;
+}
+
+/* =====================================================================
+   Refonte : recherche et cartes alignées sur les motifs ui-
+   ===================================================================== */
+.tenants-list-pane .tenant-search {
+  flex: 0 0 auto;
+}
+
+.tenant-card {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tenant-card:hover {
+  background-color: var(--color-bg-hover);
+}
+
+.tenant-card--active,
+.tenant-card--active:hover {
+  border-color: var(--color-brand-line);
+  background-color: var(--color-brand-bg);
+  box-shadow: inset 3px 0 0 var(--color-brand);
+}
+
+.tenant-card-property {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
