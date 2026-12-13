@@ -10,7 +10,9 @@ import RgpdModal from '../legal/RgpdModal';
 import { openCookieSettings } from '../legal/CookieBanner';
 import { Icon, type IconName } from '../ui/Icon';
 import { Logo } from '../ui/Logo';
+import NotificationBell from './NotificationBell';
 import { type LayoutTab, isAdmin, isOwnerSide, usePageMeta } from './pageMeta';
+import type { AppNotification } from '../../services/notificationService';
 import './MainLayout.css';
 
 export type { LayoutTab };
@@ -232,6 +234,21 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
     }
   };
 
+  // Une notification ouvre la page de l'élément concerné.
+  const openNotification = (notification: AppNotification) => {
+    switch (notification.type) {
+      case 'incident':
+        onTabChange('incidents');
+        break;
+      case 'rent':
+        onTabChange(user?.role === 'TENANT' ? 'receipts' : 'rents');
+        break;
+      case 'application':
+        onTabChange('candidate');
+        break;
+    }
+  };
+
   const pageTitle = usePageMeta(activeTab, user);
 
   const groups = navigationFor(user, unreadChatCount);
@@ -406,6 +423,9 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
           </div>
 
           <div className="header-actions">
+            {user && (user.role === 'OWNER' || user.role === 'TENANT') && (
+              <NotificationBell onOpen={openNotification} />
+            )}
             <button type="button" onClick={toggleTheme} className="icon-button">
               <Icon name={theme === 'light' ? 'moon' : 'sun'} size={20} />
               <span className="sr-only">
