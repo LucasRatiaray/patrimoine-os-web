@@ -5,7 +5,11 @@ import { Card, CardFooter } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { getApiErrorMessage } from '../../services/apiError';
-import { GOOGLE_ERROR_MESSAGES, completeGoogleSignIn } from '../../services/googleAuthService';
+import {
+  GOOGLE_ERROR_MESSAGES,
+  completeGoogleSignIn,
+  googleSignInUrl,
+} from '../../services/googleAuthService';
 import './MagicLinkPage.css';
 
 interface OAuthCallbackPageProps {
@@ -13,7 +17,7 @@ interface OAuthCallbackPageProps {
   onNavigateToLogin: () => void;
 }
 
-type Status = 'verifying' | '2fa' | 'error';
+type Status = 'verifying' | '2fa' | 'signup' | 'error';
 
 let lastFragment = new URLSearchParams();
 
@@ -43,7 +47,15 @@ export default function OAuthCallbackPage({
   const ticket = fragment.get('ticket');
   const providerError = fragment.get('error');
 
-  const [status, setStatus] = useState<Status>(ticket && !providerError ? 'verifying' : 'error');
+  // Compte Google inconnu depuis la page de connexion : on propose de créer
+  // le compte (il faut seulement choisir le profil) plutôt qu'une impasse.
+  const [status, setStatus] = useState<Status>(
+    providerError === 'ACCOUNT_NOT_FOUND'
+      ? 'signup'
+      : ticket && !providerError
+        ? 'verifying'
+        : 'error',
+  );
   const [errorMessage, setErrorMessage] = useState(
     providerError
       ? (GOOGLE_ERROR_MESSAGES[providerError] ?? GOOGLE_ERROR_MESSAGES.GOOGLE_ERROR)
@@ -146,6 +158,47 @@ export default function OAuthCallbackPage({
                   {submitting ? 'Vérification…' : 'Valider et me connecter'}
                 </Button>
               </form>
+            </div>
+          )}
+
+          {status === 'signup' && (
+            <div className="magic-link-status-container">
+              <span className="magic-link-status-icon" aria-hidden="true">
+                <Icon name="userPlus" size={28} />
+              </span>
+              <h1 className="magic-link-title">Créer votre compte</h1>
+              <p className="magic-link-subtitle">
+                Ce compte Google n’est encore relié à aucun compte PatrimoineOS. Choisissez votre
+                profil pour le créer : Google vous demandera de confirmer le compte à utiliser.
+              </p>
+              <ul className="oauth-role-choices">
+                <li>
+                  <a className="oauth-role-choice" href={googleSignInUrl('OWNER')}>
+                    <span className="oauth-role-icon" aria-hidden="true">
+                      <Icon name="building" size={22} />
+                    </span>
+                    <span className="oauth-role-text">
+                      <span className="oauth-role-name">Je suis propriétaire</span>
+                      <span className="oauth-role-desc">Je gère mes biens, baux et loyers.</span>
+                    </span>
+                    <Icon name="arrowRight" size={18} />
+                  </a>
+                </li>
+                <li>
+                  <a className="oauth-role-choice" href={googleSignInUrl('TENANT')}>
+                    <span className="oauth-role-icon" aria-hidden="true">
+                      <Icon name="users" size={22} />
+                    </span>
+                    <span className="oauth-role-text">
+                      <span className="oauth-role-name">Je suis locataire</span>
+                      <span className="oauth-role-desc">
+                        Je suis mon logement, mes loyers et mes quittances.
+                      </span>
+                    </span>
+                    <Icon name="arrowRight" size={18} />
+                  </a>
+                </li>
+              </ul>
             </div>
           )}
 
