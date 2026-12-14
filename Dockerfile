@@ -22,12 +22,15 @@ ARG VITE_APP_RELEASE=dev
 RUN test -n "$VITE_API_URL" && test -n "$VITE_SITE_URL" \
  || (echo "VITE_API_URL et VITE_SITE_URL sont obligatoires" && exit 1)
 RUN npm run build
+# En-têtes de sécurité : la CSP autorise l'origine de l'API de ce build.
+RUN ./render-nginx-conf.sh security-headers.conf /app/security-headers.rendered.conf
 
 # --- Image servie en production : nginx sans droits root (port 8080) ---
 FROM nginxinc/nginx-unprivileged:stable-alpine AS prod
 LABEL org.opencontainers.image.source="https://github.com/LucasRatiaray/patrimoine-os-web" \
       org.opencontainers.image.title="patrimoine-os-web"
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/security-headers.rendered.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
