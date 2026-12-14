@@ -3,11 +3,17 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import RentTracking from './RentTracking';
 import { fetchRents, updateRentStatus } from '../../services/rentService';
+import { generateQuittancePDF } from '../../services/pdfGenerator';
 
 // Mock the services
 vi.mock('../../services/rentService', () => ({
   fetchRents: vi.fn(),
   updateRentStatus: vi.fn(),
+}));
+
+// La vraie génération écrirait le PDF sur le disque (jsPDF hors navigateur).
+vi.mock('../../services/pdfGenerator', () => ({
+  generateQuittancePDF: vi.fn(),
 }));
 
 vi.mock('../../services/propertyService', () => ({
@@ -197,5 +203,9 @@ describe('RentTracking Component', () => {
       );
       expect(fetchRents).toHaveBeenCalledTimes(2); // Initial + reload on status change
     });
+    expect(generateQuittancePDF).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'rent-2', tenantName: 'Jean Valjean', status: 'payé' }),
+      expect.anything(),
+    );
   });
 });
