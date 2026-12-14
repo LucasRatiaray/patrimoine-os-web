@@ -64,6 +64,8 @@ export default function CookieBanner() {
     } catch {
       // Ignore storage errors in test or private mode
     }
+    // Prévient la mesure d'audience (chargée seulement après consentement).
+    window.dispatchEvent(new CustomEvent('cookie-consent-changed'));
     setIsVisible(false);
     setIsCustomizing(false);
   };
