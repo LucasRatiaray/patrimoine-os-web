@@ -327,13 +327,62 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
-                5. Politique de conservation et sécurité
+                5. Destinataires et sous-traitants
               </h3>
               <p>
-                Les données sont hébergées au sein de l’Union Européenne avec sauvegardes
-                redondantes (politique 3-2-1). Les mots de passe et secrets 2FA sont hachés ou
-                chiffrés. En cas d’inactivité prolongée supérieure à 36 mois, le compte est archivé
-                puis supprimé.
+                Vos données ne sont ni vendues ni cédées. Seuls les prestataires techniques suivants
+                les traitent pour notre compte, chacun pour sa mission :
+              </p>
+              <ul>
+                <li>
+                  <strong>OVH SAS (France) :</strong> hébergement du serveur de l’application et de
+                  la base de données, en France.
+                </li>
+                <li>
+                  <strong>Cloudflare, Inc. (États-Unis) :</strong> gestion du nom de domaine et
+                  protection du site web ; reçoit l’adresse IP et les requêtes des visiteurs du
+                  site.
+                </li>
+                <li>
+                  <strong>Cloudflare R2 et Backblaze, Inc. (États-Unis) :</strong> stockage des
+                  copies de sauvegarde de la base de données et des documents, dans des centres de
+                  données situés dans l’Union européenne.
+                </li>
+                <li>
+                  <strong>Resend (États-Unis) :</strong> envoi des e-mails du service (vérification
+                  d’adresse, liens de connexion, rappels) ; reçoit votre adresse e-mail et le
+                  contenu de ces messages.
+                </li>
+                <li>
+                  <strong>Google LLC (États-Unis) :</strong> uniquement si vous choisissez « Se
+                  connecter avec Google » ; Google nous transmet alors votre nom et votre adresse
+                  e-mail.
+                </li>
+                <li>
+                  <strong>Functional Software, Inc. (Sentry, États-Unis) :</strong> signalement des
+                  erreurs techniques, avec stockage dans l’Union européenne (voir section 4).
+                </li>
+                <li>
+                  <strong>OpenStreetMap Foundation (Royaume-Uni) et unpkg :</strong> affichage de la
+                  carte des biens (fonds de carte et icônes) ; reçoivent l’adresse IP du navigateur
+                  qui affiche la carte.
+                </li>
+              </ul>
+              <p>
+                Lorsque le prestataire est établi hors de l’Union européenne, le transfert est
+                encadré par le cadre de protection des données UE-États-Unis (Data Privacy
+                Framework) ou par les clauses contractuelles types de la Commission européenne. Le
+                Royaume-Uni bénéficie d’une décision d’adéquation de la Commission européenne.
+              </p>
+
+              <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
+                6. Politique de conservation et sécurité
+              </h3>
+              <p>
+                L’application et la base de données sont hébergées en France, avec des sauvegardes
+                redondantes stockées dans l’Union européenne (politique 3-2-1). Les mots de passe et
+                secrets 2FA sont hachés ou chiffrés. En cas d’inactivité prolongée supérieure à 36
+                mois, le compte est archivé puis supprimé.
               </p>
             </article>
           )}

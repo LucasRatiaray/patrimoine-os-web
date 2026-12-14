@@ -33,6 +33,8 @@ describe('LegalPages Component', () => {
     fireEvent.click(privacyTab);
     expect(screen.getByText(/Responsable de Traitement et Délégué/i)).toBeDefined();
     expect(screen.getByText(/dpo@patrimoine-os\.fr/i)).toBeDefined();
+    expect(screen.getByRole('heading', { name: /Destinataires et sous-traitants/i })).toBeDefined();
+    expect(screen.getByText(/OVH SAS \(France\)/)).toBeDefined();
 
     // Switch to Contact
     const contactTab = screen.getByRole('tab', { name: /Contact & DPO/i });
