@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1
 
 # --- Développement (compose.dev.yml) ---
-FROM node:24-alpine AS dev
+# Fichiers statiques indépendants du processeur : la compilation tourne sur
+# l'architecture de la machine de build, même pour une image ARM.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS dev
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --legacy-peer-deps --ignore-scripts
