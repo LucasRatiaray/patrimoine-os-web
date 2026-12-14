@@ -5,25 +5,21 @@ interface LogoProps {
   compact?: boolean;
 }
 
-/** Pictogramme maison + nom « PatrimoineOS ». Décoratif : le lien parent porte le nom. */
+/**
+ * Logo PatrimoineOS : pictogramme officiel (maison) + nom. Décoratif : le lien
+ * parent porte le nom. Le pictogramme existe en deux versions, la seconde
+ * (parties marine passées en blanc) pour les fonds foncés.
+ */
 export function Logo({ compact = false }: LogoProps) {
   return (
     <span className="logo" aria-hidden="true">
       <span className="logo-mark">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M4 20V10l8-6 8 6v10" />
-          <path d="M9 20v-6h6v6" />
-        </svg>
+        <img className="logo-mark-light" src="/logo-mark.png" alt="" width={32} height={33} />
+        <img className="logo-mark-dark" src="/logo-mark-dark.png" alt="" width={32} height={33} />
       </span>
       {!compact && (
         <span className="logo-word">
-          Patrimoine<span>OS</span>
+          patrimoine<span>OS</span>
         </span>
       )}
     </span>

@@ -87,15 +87,15 @@
 }
 
 .public-logo-on-dark .logo-word span {
-  color: #5eead4;
+  color: #34c7ac;
 }
 
-.public-logo-on-dark .logo-mark {
-  background-color: #2dd4bf;
+.public-logo-on-dark .logo-mark-light {
+  display: none;
 }
 
-.public-logo-on-dark .logo-mark svg {
-  stroke: #04201d;
+.public-logo-on-dark .logo-mark-dark {
+  display: block;
 }
 
 [data-theme='dark'] .public-logo-on-dark .logo-word {
