@@ -78,10 +78,9 @@ export default function MagicLinkPage({ onLoginSuccess, onNavigateToLogin }: Mag
         };
       };
 
-      if (
-        axiosError.response?.data?.code === 'TWO_FACTOR_REQUIRED' ||
-        axiosError.response?.data?.message?.includes('deux facteurs')
-      ) {
+      // Seul le code d'erreur signale une demande de code : le message de
+      // l'erreur « code invalide » contient aussi « deux facteurs ».
+      if (axiosError.response?.data?.code === 'TWO_FACTOR_REQUIRED') {
         setStatus('2fa');
         return;
       }

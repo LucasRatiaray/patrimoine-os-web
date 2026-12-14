@@ -165,6 +165,44 @@ describe('LoginPage Component', () => {
     });
   });
 
+  it('shows an error under the code field when the 2FA code is wrong', async () => {
+    const post = vi.spyOn(apiClient, 'post').mockRejectedValueOnce({
+      response: {
+        status: 401,
+        data: {
+          code: 'TWO_FACTOR_REQUIRED',
+          message: 'Code d’authentification à deux facteurs (TOTP) requis.',
+        },
+      },
+    });
+
+    render(<LoginPage {...defaultProps} />);
+    fireEvent.change(screen.getByLabelText(/Adresse e-mail/i), {
+      target: { value: 'secure@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/Mot de passe/i), {
+      target: { value: 'MySecretPassword123!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Se connecter$/i }));
+    const codeInput = await screen.findByPlaceholderText('123456');
+
+    // Message réel de l'API, sans code d'erreur, qui contient « deux facteurs ».
+    post.mockRejectedValueOnce({
+      response: {
+        status: 401,
+        data: { message: 'Code d’authentification à deux facteurs invalide ou expiré.' },
+      },
+    });
+    fireEvent.change(codeInput, { target: { value: '000000' } });
+    fireEvent.click(screen.getByRole('button', { name: /Vérifier le code et se connecter/i }));
+
+    expect(
+      await screen.findByText('Code d’authentification à deux facteurs invalide ou expiré.'),
+    ).toBeDefined();
+    expect(screen.getByRole('heading', { name: /Double Authentification/i })).toBeDefined();
+    expect((screen.getByPlaceholderText('123456') as HTMLInputElement).value).toBe('');
+  });
+
   it('switches to magic link tab and shows magic link request form', () => {
     render(<LoginPage {...defaultProps} />);
 

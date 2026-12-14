@@ -158,6 +158,40 @@ describe('MagicLinkPage Component', () => {
     expect(useAuthStore.getState().user?.email).toBe('secure@example.com');
   });
 
+  it('shows an error when the 2FA code is wrong', async () => {
+    Object.defineProperty(window, 'location', {
+      value: { ...window.location, search: '?token=valid_token_with_2fa' },
+      writable: true,
+    });
+
+    const mockPost = vi.spyOn(apiClient, 'post').mockRejectedValueOnce({
+      response: {
+        status: 401,
+        data: {
+          code: 'TWO_FACTOR_REQUIRED',
+          message: 'Code d’authentification à deux facteurs (TOTP) requis.',
+        },
+      },
+    });
+
+    render(<MagicLinkPage {...defaultProps} />);
+    const totpInput = await screen.findByPlaceholderText('123456');
+
+    // Message réel de l'API, sans code d'erreur, qui contient « deux facteurs ».
+    mockPost.mockRejectedValueOnce({
+      response: {
+        status: 401,
+        data: { message: 'Code d’authentification à deux facteurs invalide ou expiré.' },
+      },
+    });
+    fireEvent.change(totpInput, { target: { value: '000000' } });
+    fireEvent.click(screen.getByRole('button', { name: /Valider et me connecter/i }));
+
+    expect(
+      await screen.findByText('Code d’authentification à deux facteurs invalide ou expiré.'),
+    ).toBeDefined();
+  });
+
   it('calls onNavigateToLogin when clicking back button', async () => {
     Object.defineProperty(window, 'location', {
       value: { ...window.location, search: '' },

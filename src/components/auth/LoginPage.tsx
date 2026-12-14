@@ -166,13 +166,21 @@ export default function LoginPage({
         };
       };
 
-      if (
-        axiosError.response?.data?.code === 'TWO_FACTOR_REQUIRED' ||
-        axiosError.response?.data?.message?.includes('deux facteurs')
-      ) {
+      // Seul le code d'erreur signale une demande de code : le message de
+      // l'erreur « code invalide » contient aussi « deux facteurs ».
+      if (axiosError.response?.data?.code === 'TWO_FACTOR_REQUIRED') {
         setIsTwoFactorStep(true);
         setErrors({});
         setIsSubmitting(false);
+        return;
+      }
+
+      if (isTwoFactorStep && axiosError.response?.status === 401) {
+        setErrors({
+          twoFactorCode:
+            axiosError.response.data?.message || 'Code d’authentification invalide ou expiré.',
+        });
+        setTwoFactorCode('');
         return;
       }
 
