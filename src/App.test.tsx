@@ -69,6 +69,30 @@ describe('App Routing', () => {
     expect(screen.queryByRole('button', { name: /^Tableau de bord$/ })).toBeNull();
   });
 
+  it('shows the cookie banner on the home page for a first visit', () => {
+    localStorage.removeItem('patrimoine_cookie_consent');
+    render(<App />);
+
+    expect(screen.getByRole('region', { name: 'Gestion des cookies' })).toBeDefined();
+  });
+
+  it('reopens the cookie settings from the home page footer', () => {
+    localStorage.setItem(
+      'patrimoine_cookie_consent',
+      JSON.stringify({
+        necessary: true,
+        analytics: false,
+        preferences: true,
+        timestamp: new Date().toISOString(),
+      }),
+    );
+    render(<App />);
+    expect(screen.queryByRole('region', { name: 'Gestion des cookies' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Gestion des cookies' }));
+    expect(screen.getByRole('region', { name: 'Gestion des cookies' })).toBeDefined();
+  });
+
   it('opens sign-up with the owner type preselected from the home page', () => {
     render(<App />);
 

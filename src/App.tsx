@@ -327,6 +327,7 @@ export default function App() {
           }}
           onOpenLegal={(page) => handleTabChange(page)}
         />
+        <CookieBanner />
       </ErrorBoundary>
     );
   }
