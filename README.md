@@ -116,3 +116,19 @@ Si le serveur back-end est hors ligne ou indisponible, vous pouvez vous connecte
 ## 🛠️ Code de repli (Fallback)
 
 Les fonctions de connexion (`LoginPage.tsx`), de récupération des biens (`fetchProperties`) et de synthèse du dashboard (`fetchOwnerSummary`) intègrent un mécanisme de repli automatique (fallback) en cas de défaillance réseau ou d'absence du back-end. Elles effectuent la validation, le filtrage (recherche, statut), le tri (date, loyer) et la pagination côté client directement sur ces données locales afin de garantir une expérience utilisateur fluide en mode autonome.
+
+## Production
+
+`Dockerfile` (cible `prod`) : build Vite puis nginx sans droits root. Les
+adresses sont intégrées au build :
+
+| Argument de build | Exemple |
+| --- | --- |
+| `VITE_API_URL` | `https://patrimoine-os.me/api/v1` |
+| `VITE_SITE_URL` | `https://patrimoine-os.me` (robots.txt, sitemap) |
+| `VITE_SENTRY_DSN` | DSN du projet « Site » dans GlitchTip (facultatif) |
+| `VITE_PLAUSIBLE_SRC`, `VITE_PLAUSIBLE_DOMAIN` | mesure d'audience, chargée après consentement (facultatif) |
+
+La CI construit et publie l'image sur GHCR à chaque push sur `main` puis la
+déploie. Infrastructure : dépôt
+[patrimoine-os-infra](https://github.com/LucasRatiaray/patrimoine-os-infra).
