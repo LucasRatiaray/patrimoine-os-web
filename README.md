@@ -131,4 +131,4 @@ adresses sont intégrées au build :
 
 La CI construit et publie l'image sur GHCR à chaque push sur `main` puis la
 déploie. Infrastructure : dépôt
-[patrimoine-os-infra](https://github.com/LucasRatiaray/patrimoine-os-infra).
+[patrimoine-os-infra](https://github.com/Nasraoui1/patrimoine-os-infra).
