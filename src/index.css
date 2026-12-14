@@ -1,4 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap');
+/*
+ * Polices servies par le site lui-même (paquets @fontsource) : aucun appel à
+ * Google Fonts, donc aucune adresse IP transmise à un tiers (RGPD).
+ */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter-tight/600.css';
+@import '@fontsource/inter-tight/700.css';
 
 /*
  * Jetons de design — direction « fintech sobre ».
