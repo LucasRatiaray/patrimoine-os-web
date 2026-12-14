@@ -17,10 +17,11 @@ api_ws_origin=$(printf '%s' "$api_origin" | sed -E 's#^http#ws#')
 
 script_extra=""
 connect_extra=""
-plausible=$(origin "${VITE_PLAUSIBLE_SRC:-}")
-if [ -n "$plausible" ]; then
-  script_extra=" $plausible"
-  connect_extra=" $plausible"
+# Umami : le script et les envois (/api/send) partagent la même origine.
+umami=$(origin "${VITE_UMAMI_SRC:-}")
+if [ -n "$umami" ]; then
+  script_extra=" $umami"
+  connect_extra=" $umami"
 fi
 if [ -n "${VITE_SENTRY_DSN:-}" ]; then
   # https://clé@sentry.exemple.fr/1 -> https://sentry.exemple.fr

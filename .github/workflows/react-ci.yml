@@ -96,8 +96,8 @@ jobs:
             VITE_API_URL=${{ vars.SITE_URL }}/api/v1
             VITE_SITE_URL=${{ vars.SITE_URL }}
             VITE_SENTRY_DSN=${{ vars.WEB_SENTRY_DSN }}
-            VITE_PLAUSIBLE_SRC=${{ vars.PLAUSIBLE_SRC }}
-            VITE_PLAUSIBLE_DOMAIN=${{ vars.PLAUSIBLE_DOMAIN }}
+            VITE_UMAMI_SRC=${{ vars.UMAMI_SRC }}
+            VITE_UMAMI_WEBSITE_ID=${{ vars.UMAMI_WEBSITE_ID }}
             VITE_APP_RELEASE=${{ github.sha }}
 
   # Déploiement sur le serveur : la clé SSH ne peut lancer que le script de

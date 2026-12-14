@@ -1,36 +1,50 @@
 import { getStoredCookieConsent } from '../components/legal/CookieBanner';
 
 /**
- * Mesure d'audience avec Plausible (auto-hébergé, sans cookie). Le script
- * n'est chargé qu'après consentement à la catégorie « Mesure d'audience » du
+ * Mesure d'audience avec Umami (auto-hébergé, sans cookie). Le script n'est
+ * chargé qu'après consentement à la catégorie « Mesure d'audience » du
  * bandeau cookies ; un retrait du consentement coupe aussitôt les envois.
- * Désactivé sans VITE_PLAUSIBLE_SRC / VITE_PLAUSIBLE_DOMAIN.
+ * Désactivé sans VITE_UMAMI_SRC / VITE_UMAMI_WEBSITE_ID.
+ *
+ * Le suivi automatique d'Umami est coupé (data-auto-track="false") : les
+ * pages vues sont envoyées par l'application, qui change d'écran sans
+ * changer d'URL.
  */
 
-type PlausibleFn = ((event: string, options?: Record<string, unknown>) => void) & {
-  q?: unknown[];
-};
+type UmamiPayload = Record<string, unknown>;
+
+interface Umami {
+  track: {
+    (): void;
+    (event: string, data?: Record<string, string | number | boolean>): void;
+    (payload: (props: UmamiPayload) => UmamiPayload): void;
+  };
+}
 
 declare global {
   interface Window {
-    plausible?: PlausibleFn;
+    umami?: Umami;
   }
 }
 
 export const CONSENT_CHANGED_EVENT = 'cookie-consent-changed';
 
+type PendingCall = (umami: Umami) => void;
+
 class AnalyticsService {
   private scriptLoaded = false;
+  /** Appels faits avant la fin du chargement du script, envoyés ensuite. */
+  private pending: PendingCall[] = [];
 
   private readonly scriptSrc: string | undefined;
-  private readonly domain: string | undefined;
+  private readonly websiteId: string | undefined;
 
   constructor(
-    scriptSrc = import.meta.env.VITE_PLAUSIBLE_SRC as string | undefined,
-    domain = import.meta.env.VITE_PLAUSIBLE_DOMAIN as string | undefined,
+    scriptSrc = import.meta.env.VITE_UMAMI_SRC as string | undefined,
+    websiteId = import.meta.env.VITE_UMAMI_WEBSITE_ID as string | undefined,
   ) {
     this.scriptSrc = scriptSrc;
-    this.domain = domain;
+    this.websiteId = websiteId;
   }
 
   public hasConsent(): boolean {
@@ -49,38 +63,38 @@ class AnalyticsService {
   }
 
   public trackPageView(path: string): void {
-    this.send('pageview', { u: `${window.location.origin}${path}` });
+    this.send((umami) => umami.track((props) => ({ ...props, url: path })));
   }
 
   /** Événement métier (ex. inscription, bien créé), sans donnée personnelle. */
   public trackEvent(name: string, props?: Record<string, string | number | boolean>): void {
-    this.send(name, props ? { props } : undefined);
+    this.send((umami) => umami.track(name, props));
   }
 
-  private send(event: string, options?: Record<string, unknown>): void {
-    if (!this.hasConsent() || typeof window.plausible !== 'function') return;
-    window.plausible(event, options);
+  private send(call: PendingCall): void {
+    if (!this.scriptLoaded || !this.hasConsent()) return;
+    if (window.umami) call(window.umami);
+    else this.pending.push(call);
+  }
+
+  private flush(): void {
+    const calls = this.pending;
+    this.pending = [];
+    if (!window.umami || !this.hasConsent()) return;
+    calls.forEach((call) => call(window.umami!));
   }
 
   private loadIfAllowed(): void {
-    if (this.scriptLoaded || !this.scriptSrc || !this.domain || !this.hasConsent()) return;
+    if (this.scriptLoaded || !this.scriptSrc || !this.websiteId || !this.hasConsent()) return;
     this.scriptLoaded = true;
-
-    // File d'attente officielle : les appels faits avant le chargement du
-    // script sont envoyés dès qu'il est prêt.
-    window.plausible =
-      window.plausible ??
-      Object.assign(
-        (...args: unknown[]) => {
-          (window.plausible!.q = window.plausible!.q ?? []).push(args);
-        },
-        { q: [] as unknown[] },
-      );
 
     const script = document.createElement('script');
     script.defer = true;
     script.src = this.scriptSrc;
-    script.dataset.domain = this.domain;
+    script.dataset.websiteId = this.websiteId;
+    script.dataset.autoTrack = 'false';
+    script.dataset.doNotTrack = 'true';
+    script.addEventListener('load', () => this.flush());
     document.head.appendChild(script);
     this.trackPageView(window.location.pathname);
   }

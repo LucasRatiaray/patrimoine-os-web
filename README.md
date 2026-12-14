@@ -123,7 +123,7 @@ Fichier `.env` (modèle : [`.env.example`](.env.example)). Les variables
 | `VITE_SITE_URL` | build | `http://localhost:5173` | adresse publique du site (robots.txt, sitemap.xml) |
 | `VITE_SENTRY_DSN` | non | vide | signalement des erreurs vers Sentry ou GlitchTip |
 | `VITE_SENTRY_ENVIRONMENT` | non | `development` | environnement affiché dans les rapports |
-| `VITE_PLAUSIBLE_SRC` / `VITE_PLAUSIBLE_DOMAIN` | non | vides | mesure d'audience Plausible, chargée seulement après accord dans le bandeau cookies |
+| `VITE_UMAMI_SRC` / `VITE_UMAMI_WEBSITE_ID` | non | vides | mesure d'audience Umami, chargée seulement après accord dans le bandeau cookies |
 | `VITE_APP_RELEASE` | non | `dev` | version affichée dans les rapports d'erreur |
 
 L'origine du site (`http://localhost:5173`) doit figurer dans `CORS_ORIGIN`
