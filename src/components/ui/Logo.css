@@ -5,35 +5,43 @@
 }
 
 .logo-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background-color: var(--color-text-primary);
-  display: grid;
-  place-items: center;
+  display: inline-flex;
   flex-shrink: 0;
 }
 
-.logo-mark svg {
-  width: 18px;
-  height: 18px;
-  stroke: var(--color-bg-card);
+.logo-mark img {
+  width: 32px;
+  height: auto;
 }
 
-[data-theme='dark'] .logo-mark {
-  background-color: var(--color-brand);
+/* Version claire du pictogramme : fonds foncés et thème sombre. */
+.logo-mark-dark {
+  display: none;
 }
 
-[data-theme='dark'] .logo-mark svg {
-  stroke: var(--color-on-brand);
+[data-theme='dark'] .logo-mark-light {
+  display: none;
 }
 
+[data-theme='dark'] .logo-mark-dark {
+  display: block;
+}
+
+/* Couleurs du logo officiel ; le vert est assombri pour rester lisible (AA). */
 .logo-word {
   font: 700 18px var(--font-display);
-  color: var(--color-text-primary);
+  color: #0f1f40;
   letter-spacing: -0.02em;
 }
 
 .logo-word span {
-  color: var(--color-brand);
+  color: #0e7a68;
+}
+
+[data-theme='dark'] .logo-word {
+  color: var(--color-text-primary);
+}
+
+[data-theme='dark'] .logo-word span {
+  color: #34c7ac;
 }
