@@ -310,7 +310,24 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
               </ul>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
-                4. Politique de conservation et sécurité
+                4. Mesure d’audience et signalement des erreurs
+              </h3>
+              <p>
+                <strong>Mesure d’audience :</strong> uniquement si vous l’acceptez dans le bandeau
+                cookies, nous mesurons la fréquentation du site avec Umami, un outil hébergé sur nos
+                propres serveurs, sans cookie et sans transmission à un tiers. Les statistiques sont
+                agrégées et ne permettent pas de vous identifier. Vous pouvez retirer votre accord à
+                tout moment depuis le bandeau cookies.
+              </p>
+              <p>
+                <strong>Signalement des erreurs :</strong> lorsqu’une erreur technique survient, un
+                rapport est envoyé au service Sentry (Functional Software, Inc.), dont les données
+                sont stockées dans l’Union européenne, afin que nous puissions la corriger. Ce
+                rapport ne contient ni adresse IP, ni contenu de formulaire, ni jeton de connexion.
+              </p>
+
+              <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
+                5. Politique de conservation et sécurité
               </h3>
               <p>
                 Les données sont hébergées au sein de l’Union Européenne avec sauvegardes
