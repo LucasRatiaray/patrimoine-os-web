@@ -1,0 +1,11 @@
+/* Lien interne à la page : un bouton, car il change d'onglet sans changer d'adresse. */
+.legal-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-brand);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  cursor: pointer;
+}

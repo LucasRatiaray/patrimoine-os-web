@@ -32,7 +32,6 @@ describe('LegalPages Component', () => {
     const privacyTab = screen.getByRole('tab', { name: /Politique de Confidentialité/i });
     fireEvent.click(privacyTab);
     expect(screen.getByText(/Responsable de Traitement et Délégué/i)).toBeDefined();
-    expect(screen.getByText(/dpo@patrimoine-os\.fr/i)).toBeDefined();
     expect(screen.getByRole('heading', { name: /Destinataires et sous-traitants/i })).toBeDefined();
     expect(screen.getByText(/OVH SAS \(France\)/)).toBeDefined();
 
@@ -41,5 +40,16 @@ describe('LegalPages Component', () => {
     fireEvent.click(contactTab);
     expect(screen.getByLabelText(/Votre nom complet/i)).toBeDefined();
     expect(screen.getByLabelText(/Votre adresse e-mail/i)).toBeDefined();
+  });
+
+  it('opens the contact form from the privacy policy', () => {
+    render(<LegalPages initialTab="privacy" />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'formulaire de contact' }));
+
+    const contactTab = screen.getByRole('tab', { name: /Contact & DPO/i });
+    expect(contactTab.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(contactTab);
+    expect(screen.getByLabelText('Votre message')).toBeDefined();
   });
 });

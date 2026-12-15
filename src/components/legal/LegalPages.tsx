@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Icon } from '../ui/Icon';
 import { Card, CardBody } from '../ui/Card';
 import ContactForm from './ContactForm';
+import './LegalPages.css';
 
 export type LegalTab = 'cgu' | 'cgv' | 'privacy' | 'contact';
 
@@ -11,6 +11,12 @@ interface LegalPagesProps {
 
 export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
   const [activeTab, setActiveTab] = useState<LegalTab>(initialTab);
+
+  // Le focus suit l'onglet ouvert : le lien cliqué disparaît avec l'ancien contenu.
+  function openContact() {
+    setActiveTab('contact');
+    document.getElementById('legal-tab-contact')?.focus();
+  }
 
   return (
     <div
@@ -75,6 +81,7 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
           return (
             <button
               key={tab.id}
+              id={`legal-tab-${tab.id}`}
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id as LegalTab)}
@@ -249,8 +256,11 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
               <p>
                 Le responsable du traitement des données est l’équipe de développement du projet
                 PatrimoineOS. Pour toute question relative à vos données personnelles, vous pouvez
-                contacter notre Délégué à la Protection des Données (DPO) à l’adresse :{' '}
-                <strong>dpo@patrimoine-os.fr</strong>.
+                contacter notre Délégué à la Protection des Données (DPO) avec le{' '}
+                <button type="button" className="legal-link" onClick={openContact}>
+                  formulaire de contact
+                </button>
+                .
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
@@ -385,67 +395,9 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
               </h2>
               <p style={{ color: 'var(--color-text-secondary, #64748b)', marginBottom: '24px' }}>
                 Une question sur vos données personnelles, un problème technique ou une demande
-                d’exercice de vos droits RGPD ? Remplissez le formulaire ci-dessous.
+                d’exercice de vos droits RGPD ? Remplissez le formulaire ci-dessous. Pour joindre le
+                DPO, gardez l’objet « Exercice des droits RGPD ».
               </p>
-
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-                  gap: '24px',
-                  marginBottom: '32px',
-                }}
-              >
-                <div
-                  style={{
-                    backgroundColor: 'var(--color-bg-page, #f8fafc)',
-                    padding: '16px',
-                    borderRadius: 'var(--radius-lg, 12px)',
-                    border: '1px solid var(--color-border, #e2e8f0)',
-                  }}
-                >
-                  <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-                    <Icon name="mail" size={16} /> Support Général
-                  </div>
-                  <div style={{ fontSize: '14px', color: 'var(--color-text-secondary, #475569)' }}>
-                    support@patrimoine-os.fr
-                  </div>
-                  <div
-                    style={{
-                      fontSize: '12px',
-                      color: 'var(--color-text-muted, #94a3b8)',
-                      marginTop: '4px',
-                    }}
-                  >
-                    Réponse sous 24 à 48h ouvrées
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    backgroundColor: 'var(--color-bg-page, #f8fafc)',
-                    padding: '16px',
-                    borderRadius: 'var(--radius-lg, 12px)',
-                    border: '1px solid var(--color-border, #e2e8f0)',
-                  }}
-                >
-                  <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-                    <Icon name="shield" size={16} /> Délégué RGPD (DPO)
-                  </div>
-                  <div style={{ fontSize: '14px', color: 'var(--color-text-secondary, #475569)' }}>
-                    dpo@patrimoine-os.fr
-                  </div>
-                  <div
-                    style={{
-                      fontSize: '12px',
-                      color: 'var(--color-text-muted, #94a3b8)',
-                      marginTop: '4px',
-                    }}
-                  >
-                    Exercice de vos droits (accès, rectification, effacement)
-                  </div>
-                </div>
-              </div>
 
               <ContactForm />
             </div>
