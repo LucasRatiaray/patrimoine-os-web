@@ -13,6 +13,7 @@ import { Icon } from '../ui/Icon';
 import PropertyDetail from './PropertyDetail';
 import LeaseForm from './LeaseForm';
 import L from 'leaflet';
+import { buildPropertyPopup, setLocalMarkerIcons } from './propertyMap';
 import { getApiErrorMessage } from '../../services/apiError';
 import './PropertyList.css';
 
@@ -182,13 +183,7 @@ export default function PropertyList({
     if (!mapContainer) return;
 
     if (!mapRef.current) {
-      // Overwrite Leaflet default icon paths to unpkg CDN to avoid Vite build resolution issues
-      delete (L.Icon.Default.prototype as any)._getIconUrl;
-      L.Icon.Default.mergeOptions({
-        iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-        iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-        shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-      });
+      setLocalMarkerIcons();
 
       // Initialize map
       mapRef.current = L.map('property-map').setView([46.2276, 2.2137], 6);
@@ -210,32 +205,17 @@ export default function PropertyList({
         const { lat, lng } = property.coordinates;
         const marker = L.marker([lat, lng]).addTo(mapRef.current!);
 
-        const statusLabel = getStatusLabel(property.status);
-        const statusClass = getStatusBadgeClass(property.status);
-
-        const popupContent = `
-          <div class="map-popup-card">
-            <h4 class="map-popup-title">${property.name}</h4>
-            <p class="map-popup-address">${property.address}</p>
-            <div class="map-popup-details">
-              <span class="map-popup-badge ${statusClass}">${statusLabel}</span>
-              <span class="map-popup-price">${formatCurrency(property.monthlyRent)}/mois</span>
-            </div>
-            <button class="map-popup-btn" data-id="${property.id}">Voir la fiche</button>
-          </div>
-        `;
-
-        marker.bindPopup(popupContent);
-
-        marker.on('popupopen', () => {
-          const btn = document.querySelector(`.map-popup-btn[data-id="${property.id}"]`);
-          if (btn) {
-            btn.addEventListener('click', () => {
+        marker.bindPopup(
+          buildPropertyPopup(property, {
+            statusLabel: getStatusLabel(property.status),
+            statusClass: getStatusBadgeClass(property.status),
+            price: formatCurrency(property.monthlyRent),
+            onOpen: () => {
               setSelectedProperty(property);
               setViewMode('detail');
-            });
-          }
-        });
+            },
+          }),
+        );
 
         markersRef.current.push(marker);
         bounds.push([lat, lng]);

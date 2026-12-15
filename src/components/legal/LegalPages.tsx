@@ -363,9 +363,8 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
                   erreurs techniques, avec stockage dans l’Union européenne (voir section 4).
                 </li>
                 <li>
-                  <strong>OpenStreetMap Foundation (Royaume-Uni) et unpkg :</strong> affichage de la
-                  carte des biens (fonds de carte et icônes) ; reçoivent l’adresse IP du navigateur
-                  qui affiche la carte.
+                  <strong>OpenStreetMap Foundation (Royaume-Uni) :</strong> fond de carte des biens
+                  ; reçoit l’adresse IP du navigateur qui affiche la carte.
                 </li>
               </ul>
               <p>
