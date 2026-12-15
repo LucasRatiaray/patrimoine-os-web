@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Icon } from '../ui/Icon';
 import { Button } from '../ui/Button';
+import './CookieBanner.css';
 
 export interface CookieConsent {
   necessary: boolean;
@@ -77,54 +78,17 @@ export default function CookieBanner() {
   if (!isVisible) return null;
 
   return (
-    <aside
-      aria-label="Gestion des cookies"
-      role="region"
-      style={{
-        position: 'fixed',
-        bottom: '24px',
-        left: '20px',
-        right: '20px',
-        maxWidth: '720px',
-        margin: '0 auto',
-        zIndex: 9999,
-        backgroundColor: 'var(--color-bg-card, #ffffff)',
-        border: '1px solid var(--color-border, #e2e8f0)',
-        borderRadius: 'var(--radius-xl, 16px)',
-        padding: 'var(--spacing-lg, 20px)',
-        boxShadow:
-          'var(--shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1))',
-        backdropFilter: 'blur(10px)',
-        animation: 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-        <span style={{ fontSize: '24px', lineHeight: 1 }} aria-hidden="true">
+    <aside aria-label="Gestion des cookies" role="region" className="cookie-banner">
+      <div className="cookie-banner-intro">
+        <span className="cookie-banner-icon" aria-hidden="true">
           <Icon name="cookie" size={22} />
         </span>
-        <div style={{ flex: 1 }}>
-          <h2
-            style={{
-              fontSize: 'var(--font-size-md, 16px)',
-              fontWeight: 700,
-              color: 'var(--color-text-primary, #0f172a)',
-              marginBottom: '6px',
-            }}
-          >
-            Respect de votre vie privée & Cookies (CNIL / RGPD)
-          </h2>
-          <p
-            style={{
-              fontSize: 'var(--font-size-sm, 14px)',
-              color: 'var(--color-text-secondary, #475569)',
-              lineHeight: 1.5,
-              margin: 0,
-            }}
-          >
-            PatrimoineOS utilise des cookies techniques indispensables au fonctionnement du service
-            (authentification sécurisée, protection CSRF/2FA). Avec votre consentement, nous
-            utilisons également des cookies de mesure d'audience anonyme et de personnalisation de
-            l'affichage.
+        <div>
+          <h2>Respect de votre vie privée & Cookies</h2>
+          <p>
+            Des cookies sont indispensables à la connexion et à la sécurité du service. Avec votre
+            accord, nous en utilisons aussi pour la mesure d’audience anonyme et vos préférences
+            d’affichage.
           </p>
         </div>
       </div>
@@ -248,16 +212,7 @@ export default function CookieBanner() {
         </div>
       )}
 
-      <div
-        style={{
-          marginTop: 'var(--spacing-md, 16px)',
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 'var(--spacing-sm, 8px)',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-        }}
-      >
+      <div className="cookie-banner-actions">
         {isCustomizing ? (
           <>
             <Button variant="outline" size="sm" onClick={() => setIsCustomizing(false)}>

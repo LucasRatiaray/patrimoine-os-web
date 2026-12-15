@@ -1,0 +1,74 @@
+/* Bandeau de consentement : en bas de l'écran, sans jamais dépasser sa hauteur. */
+.cookie-banner {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  left: 20px;
+  z-index: 9999;
+  max-width: 720px;
+  max-height: calc(100vh - 48px);
+  margin: 0 auto;
+  padding: 20px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-bg-card);
+  box-shadow: var(--shadow-raised);
+}
+
+.cookie-banner-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cookie-banner-icon {
+  line-height: 1;
+}
+
+.cookie-banner h2 {
+  margin: 0 0 6px;
+  font-size: var(--font-size-base);
+}
+
+.cookie-banner p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.cookie-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Téléphone : bandeau compact, refuser et accepter de même taille côte à côte. */
+@media (max-width: 560px) {
+  .cookie-banner {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    max-height: calc(100dvh - 24px);
+    padding: 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  .cookie-banner-icon {
+    display: none;
+  }
+
+  .cookie-banner-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 12px;
+  }
+
+  .cookie-banner-actions > :first-child {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+}
