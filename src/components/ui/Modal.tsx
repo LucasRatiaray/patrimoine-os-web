@@ -11,6 +11,12 @@ export interface ModalProps {
 
 export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) => {
   const modalRef = useRef<HTMLDivElement>(null);
+  // Lue par l'écouteur clavier : une nouvelle fonction onClose à chaque rendu du
+  // parent ne doit pas rejouer l'ouverture et voler le focus pendant la saisie.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -33,7 +39,7 @@ export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) 
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
       }
 
       if (e.key === 'Tab') {
@@ -69,7 +75,7 @@ export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) 
         previousFocus.focus();
       }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -160,10 +166,11 @@ export const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) 
         aria-labelledby="ui-modal-title"
       >
         <div style={headerStyle} className="ui-modal-header">
-          <h3 id="ui-modal-title" style={{ margin: 0, fontSize: 'var(--font-size-lg)' }}>
+          <h2 id="ui-modal-title" style={{ margin: 0, fontSize: 'var(--font-size-lg)' }}>
             {title}
-          </h3>
+          </h2>
           <button
+            type="button"
             onClick={onClose}
             style={closeBtnStyle}
             className="ui-modal-close"

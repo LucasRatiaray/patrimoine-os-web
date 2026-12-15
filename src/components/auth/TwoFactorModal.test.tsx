@@ -131,4 +131,22 @@ describe('TwoFactorModal Component', () => {
       expect(onStatusChange).toHaveBeenCalledWith(false);
     });
   });
+
+  it('is an accessible dialog: named, closable by button and by Escape', () => {
+    render(
+      <TwoFactorModal
+        isOpen={true}
+        onClose={onClose}
+        user={mockUserEnabled}
+        onStatusChange={onStatusChange}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog', { name: 'Double authentification (2FA)' });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer la boîte de dialogue' }));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
 });
