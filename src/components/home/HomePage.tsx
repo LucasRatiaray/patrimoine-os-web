@@ -17,7 +17,7 @@ const FACTS: { icon: IconName; text: string }[] = [
   { icon: 'doc', text: 'Quittance PDF dès l’encaissement' },
   { icon: 'send', text: 'Relance des retards en un clic' },
   { icon: 'shield', text: 'Export et suppression RGPD' },
-  { icon: 'bell', text: 'Application mobile avec notifications' },
+  { icon: 'bell', text: 'Application mobile pour les locataires' },
 ];
 
 const STEPS = [
@@ -132,7 +132,7 @@ const FAQ = [
   },
   {
     q: 'Y a-t-il une application mobile ?',
-    a: 'Oui, pour les propriétaires comme pour les locataires, avec notifications des messages et des incidents.',
+    a: 'Oui, pour les locataires et les candidats : quittances, incidents, messagerie, dossier de candidature et notifications. Elle n’est pas encore disponible sur les stores. Les propriétaires utilisent le site, adapté au téléphone.',
   },
 ];
 
