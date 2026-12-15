@@ -5,7 +5,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xl);
-  padding: var(--spacing-sm);
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
@@ -181,7 +180,7 @@
 }
 
 .rent-table th {
-  padding: var(--spacing-md) var(--spacing-lg);
+  padding: var(--spacing-md) 12px;
   font-weight: var(--font-weight-bold);
   color: var(--color-text-secondary);
   border-bottom: 2px solid var(--color-border);
@@ -192,7 +191,7 @@
 }
 
 .rent-table td {
-  padding: var(--spacing-md) var(--spacing-lg);
+  padding: var(--spacing-md) 12px;
   color: var(--color-text-primary);
   border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
@@ -218,6 +217,7 @@
 }
 
 .tenant-avatar-small {
+  flex-shrink: 0;
   width: 28px;
   height: 28px;
   border-radius: var(--radius-full);
@@ -229,11 +229,6 @@
   align-items: center;
   justify-content: center;
   text-transform: uppercase;
-}
-
-.rent-cell-property {
-  display: flex;
-  flex-direction: column;
 }
 
 .prop-name-text {
@@ -397,10 +392,6 @@
   padding: 0;
 }
 
-.rent-tracking-container .rent-table {
-  min-width: 860px;
-}
-
 .rent-tracking-container .rent-empty {
   border: 0;
 }
@@ -425,11 +416,6 @@
   text-transform: none;
   letter-spacing: 0;
   font-size: var(--font-size-xs);
-}
-
-/* Les cellules restent des cellules : la mise en page se fait à l'intérieur. */
-.rent-tracking-container .rent-table td {
-  display: table-cell;
 }
 
 .rent-tracking-container .rent-cell-property .prop-address-text {

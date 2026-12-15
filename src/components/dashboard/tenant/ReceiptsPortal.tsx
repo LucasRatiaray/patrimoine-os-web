@@ -148,7 +148,8 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
             <Icon name="search" size={16} />
           </span>
           <input
-            type="text"
+            type="search"
+            aria-label="Rechercher une quittance"
             placeholder={
               user.role === 'TENANT'
                 ? 'Rechercher par période ou logement...'
@@ -211,8 +212,10 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
                       </td>
                     )}
                     <td data-label="Bien immobilier">
-                      <div className="receipt-property-name">{r.propertyName}</div>
-                      <div className="receipt-property-address">{r.propertyAddress}</div>
+                      <div>
+                        <div className="receipt-property-name">{r.propertyName}</div>
+                        <div className="receipt-property-address">{r.propertyAddress}</div>
+                      </div>
                     </td>
                     <td className="receipt-cell-bold" data-label="Période">
                       {r.period}
@@ -226,15 +229,15 @@ export default function ReceiptsPortal({ user }: ReceiptsPortalProps) {
                         {getStatusLabel(r.status)}
                       </span>
                     </td>
-                    <td style={{ textAlign: 'right' }} data-label="Téléchargement">
+                    <td style={{ textAlign: 'right' }} data-label="Quittance">
                       {r.status === 'payé' ? (
                         <button
                           type="button"
                           className="receipt-btn-action"
                           onClick={() => handleDownloadReceipt(r)}
-                          title="Télécharger la quittance au format PDF"
+                          aria-label={`Télécharger la quittance PDF, ${r.tenantName}, ${r.period}`}
                         >
-                          <Icon name="doc" size={16} /> Quittance PDF
+                          <Icon name="doc" size={16} /> Télécharger
                         </button>
                       ) : (
                         <span className="receipt-no-doc">Non disponible</span>

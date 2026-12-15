@@ -805,3 +805,14 @@
     border-color: CanvasText;
   }
 }
+
+@media (max-width: 560px) {
+  .chart-table {
+    font-size: var(--font-size-xs);
+  }
+
+  .chart-table th,
+  .chart-table td {
+    padding-inline: 2px;
+  }
+}

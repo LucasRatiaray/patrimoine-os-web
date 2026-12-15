@@ -340,7 +340,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-width: 220px;
+  min-width: 160px;
 }
 
 .admin-avatar {

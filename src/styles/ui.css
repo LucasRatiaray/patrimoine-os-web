@@ -405,6 +405,7 @@
      défilement horizontal et élargissent toute la page. */
   position: relative;
   overflow-x: auto;
+  container-type: inline-size;
 }
 
 .ui-table {
@@ -443,6 +444,78 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* Place insuffisante : chaque ligne devient une fiche « libellé : valeur ». La
+   largeur mesurée est celle du tableau, pas de l'écran (le menu latéral compte). */
+@container (max-width: 960px) {
+  .ui-table.ui-table-cards,
+  .ui-table-cards > tbody,
+  .ui-table-cards > tbody > tr {
+    display: block;
+    min-width: 0;
+  }
+
+  /* Intitulés masqués à l'œil seulement ; le tri reste utilisable au clavier. */
+  .ui-table-cards > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .ui-table-cards > tbody > tr {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .ui-table-cards > tbody > tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ui-table.ui-table-cards > tbody > tr > td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 0;
+    border: 0;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .ui-table.ui-table-cards > tbody > tr > td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* Première cellule (le titre de la fiche) et boutons : toute la largeur. */
+  .ui-table.ui-table-cards > tbody > tr > td:not([data-label]) {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .ui-table-cards > tbody > tr > td > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Entre les deux, les fiches passent sur deux colonnes pour rester compactes. */
+@container (min-width: 600px) and (max-width: 960px) {
+  .ui-table.ui-table-cards > tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+
+  .ui-table.ui-table-cards > tbody > tr > td:not([data-label]) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* En-tête de colonne triable : bouton, l'ordre est annoncé par aria-sort. */
@@ -623,6 +696,11 @@
 
   .ui-toolbar {
     padding: 12px;
+  }
+
+  /* Tous les choix restent visibles : ils passent à la ligne au lieu de défiler. */
+  .ui-segmented {
+    flex-wrap: wrap;
   }
 }
 

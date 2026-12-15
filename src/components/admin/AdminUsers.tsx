@@ -269,7 +269,7 @@ export default function AdminUsers({ currentUserId, initialStatus = 'all' }: Adm
           </div>
         ) : (
           <div className="ui-table-wrap">
-            <table className="ui-table admin-table">
+            <table className="ui-table ui-table-cards admin-table">
               <caption className="sr-only">Comptes de la plateforme</caption>
               <thead>
                 <tr>
@@ -308,15 +308,15 @@ export default function AdminUsers({ currentUserId, initialStatus = 'all' }: Adm
                           </div>
                         </div>
                       </td>
-                      <td>
+                      <td data-label="Rôle">
                         <span className={`ui-badge ${ROLE_BADGE[user.role]}`}>
                           {ROLE_LABEL[user.role]}
                         </span>
                       </td>
-                      <td>
+                      <td data-label="Statut">
                         <StatusBadge user={user} />
                       </td>
-                      <td>
+                      <td data-label="Sécurité">
                         <ul className="admin-security">
                           <li className={user.twoFactorEnabled ? 'is-on' : undefined}>
                             <Icon name={user.twoFactorEnabled ? 'shield' : 'lock'} size={14} />
@@ -325,8 +325,10 @@ export default function AdminUsers({ currentUserId, initialStatus = 'all' }: Adm
                           {user.googleLinked && <li>Relié à Google</li>}
                         </ul>
                       </td>
-                      <td>{user.lastLoginAt ? formatDate(user.lastLoginAt) : 'Jamais'}</td>
-                      <td>{formatDate(user.createdAt)}</td>
+                      <td data-label="Dernière connexion">
+                        {user.lastLoginAt ? formatDate(user.lastLoginAt) : 'Jamais'}
+                      </td>
+                      <td data-label="Inscription">{formatDate(user.createdAt)}</td>
                       <td className="admin-actions">
                         {protectedAccount ? (
                           <span className="admin-no-action">

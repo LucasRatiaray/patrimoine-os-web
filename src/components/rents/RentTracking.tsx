@@ -292,7 +292,7 @@ export default function RentTracking() {
             </p>
           </div>
         ) : (
-          <table className="rent-table ui-table">
+          <table className="rent-table ui-table ui-table-cards">
             <caption className="sr-only">Échéances de loyer</caption>
             <thead>
               <tr>
@@ -337,14 +337,18 @@ export default function RentTracking() {
                       <span>{p.tenantName}</span>
                     </div>
                   </td>
-                  <td className="rent-cell-property">
-                    <div className="prop-name-text">{p.propertyName}</div>
-                    <div className="prop-address-text">{p.propertyAddress}</div>
+                  <td className="rent-cell-property" data-label="Bien">
+                    <div>
+                      <div className="prop-name-text">{p.propertyName}</div>
+                      <div className="prop-address-text">{p.propertyAddress}</div>
+                    </div>
                   </td>
-                  <td>{p.period}</td>
-                  <td>{formatDate(p.dueDate)}</td>
-                  <td className="rent-cell-amount ui-num">{formatCurrency(p.amount)}</td>
-                  <td>
+                  <td data-label="Période">{p.period}</td>
+                  <td data-label="Échéance">{formatDate(p.dueDate)}</td>
+                  <td className="rent-cell-amount ui-num" data-label="Montant">
+                    {formatCurrency(p.amount)}
+                  </td>
+                  <td data-label="Statut">
                     <span className={`ui-badge ${RENT_BADGE[p.status].tone}`}>
                       <Icon name={RENT_BADGE[p.status].icon} size={13} />
                       {getStatusLabel(p.status)}

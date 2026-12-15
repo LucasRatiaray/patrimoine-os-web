@@ -55,7 +55,7 @@
   position: relative;
   flex-grow: 1;
   max-width: 480px;
-  min-width: 260px;
+  min-width: min(260px, 100%);
 }
 
 .search-icon {
@@ -86,6 +86,8 @@
 }
 
 .receipts-filter-group {
+  flex: 0 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
@@ -110,7 +112,8 @@
   border-radius: var(--radius-md);
   outline: none;
   cursor: pointer;
-  min-width: 180px;
+  flex: 1;
+  min-width: min(180px, 100%);
   transition: all var(--transition-fast);
 }
 
@@ -150,13 +153,15 @@
   background-color: var(--color-bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: var(--spacing-xl);
+  padding: var(--spacing-lg);
   box-shadow: var(--color-shadow);
   transition: background-color var(--transition-normal);
 }
 
 .receipts-table-wrapper {
+  position: relative;
   overflow-x: auto;
+  container-type: inline-size;
 }
 
 .receipts-table {
@@ -167,14 +172,14 @@
 
 .receipts-table th {
   text-align: left;
-  padding: var(--spacing-md) var(--spacing-sm);
+  padding: var(--spacing-md) 6px;
   color: var(--color-text-secondary);
   border-bottom: 2px solid var(--color-border);
   font-weight: var(--font-weight-semibold);
 }
 
 .receipts-table td {
-  padding: var(--spacing-md) var(--spacing-sm);
+  padding: var(--spacing-md) 6px;
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text-primary);
   vertical-align: middle;
@@ -210,8 +215,8 @@
 }
 
 .receipt-badge--warning {
-  background-color: var(--color-brand-bg);
-  color: var(--color-brand);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
 }
 
 .receipt-badge--danger {
@@ -243,8 +248,8 @@
   color: var(--color-text-muted);
 }
 
-/* Mobile responsive card format table */
-@media (max-width: 768px) {
+/* Fiches quand la place manque (largeur du tableau, menu latéral déduit). */
+@container (max-width: 640px) {
   .receipts-table thead {
     display: none;
   }
@@ -265,6 +270,7 @@
   .receipts-table td {
     display: flex;
     justify-content: space-between;
+    gap: var(--spacing-md);
     align-items: center;
     border-bottom: 1px dashed var(--color-border);
     padding: var(--spacing-sm) var(--spacing-md);
@@ -274,10 +280,14 @@
   .receipts-table td:last-child {
     border-bottom: none;
     padding-top: var(--spacing-sm);
-    justify-content: flex-end;
+  }
+  .receipts-table td > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .receipts-table td::before {
     content: attr(data-label);
+    flex-shrink: 0;
     font-weight: var(--font-weight-semibold);
     color: var(--color-text-secondary);
     text-align: left;
@@ -298,4 +308,15 @@
   border-radius: 8px;
   background-color: var(--color-danger-bg);
   color: var(--color-danger);
+}
+
+@media (max-width: 560px) {
+  .receipts-filter-bar,
+  .receipts-list-card {
+    padding: var(--spacing-md);
+  }
+
+  .receipts-filter-group {
+    width: 100%;
+  }
 }
