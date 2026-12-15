@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Icon } from '../../ui/Icon';
 import type { User } from '../../../types/api';
 import type { ChatConversation, ChatMessage } from '../../../types/chat';
@@ -38,7 +39,11 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const streamRef = useRef<HTMLDivElement>(null);
+  const backButtonRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  // La première conversation s'ouvre seule, une fois : pas quand on revient à la liste.
+  const autoOpened = useRef(false);
   // Conversation ouverte, lue par l'écouteur temps réel sans le réabonner.
   const selectedRef = useRef<string | null>(null);
   useEffect(() => {
@@ -49,7 +54,10 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
     try {
       const data = await fetchConversations();
       setConversations(data);
-      setSelectedConvId((current) => current ?? data[0]?.id ?? null);
+      if (!autoOpened.current && data.length > 0) {
+        autoOpened.current = true;
+        setSelectedConvId((current) => current ?? data[0].id);
+      }
       setError('');
     } catch (err) {
       setError(getApiErrorMessage(err, 'Impossible de charger vos conversations.'));
@@ -133,10 +141,24 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
   );
 
   useEffect(() => {
-    if (messagesEndRef.current && typeof messagesEndRef.current.scrollIntoView === 'function') {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
+    // Seul le fil défile : scrollIntoView ferait aussi défiler toute la page.
+    if (streamRef.current) streamRef.current.scrollTop = streamRef.current.scrollHeight;
   }, [messages.length, selectedConvId]);
+
+  // Sur téléphone, un seul volet est visible : le focus suit celui qui s'affiche.
+  const openConversation = (id: string) => {
+    flushSync(() => setSelectedConvId(id));
+    if (backButtonRef.current?.offsetParent) backButtonRef.current.focus();
+  };
+
+  const backToList = () => {
+    const previous = selectedConvId;
+    flushSync(() => setSelectedConvId(null));
+    const items = sidebarRef.current?.querySelectorAll<HTMLElement>('[data-conversation]') ?? [];
+    Array.from(items)
+      .find((item) => item.dataset.conversation === previous)
+      ?.focus();
+  };
 
   const loadOlder = async () => {
     if (!selectedConvId || messages.length === 0) return;
@@ -195,8 +217,10 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
   );
 
   return (
-    <div className="chat-portal-container">
-      <div className="chat-sidebar">
+    <div
+      className={`chat-portal-container ${selectedConv || (error && conversations.length === 0) ? 'chat-portal-container--open' : ''}`}
+    >
+      <div className="chat-sidebar" ref={sidebarRef}>
         <div className="chat-sidebar-header">
           <h2 className="chat-sidebar-title">Messages</h2>
           {user.role !== 'TENANT' && (
@@ -227,7 +251,8 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
                 key={conv.id}
                 className={`chat-conversation-item ${selectedConvId === conv.id ? 'chat-conversation-item--selected' : ''}`}
                 aria-pressed={selectedConvId === conv.id}
-                onClick={() => setSelectedConvId(conv.id)}
+                data-conversation={conv.id}
+                onClick={() => openConversation(conv.id)}
               >
                 <div className="conv-avatar" aria-hidden="true">
                   {conv.counterpartName[0] ?? '?'}
@@ -266,17 +291,33 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
           <>
             <div className="chat-window-header">
               <div className="chat-header-info">
+                <button
+                  type="button"
+                  ref={backButtonRef}
+                  className="chat-back-btn"
+                  aria-label="Retour aux conversations"
+                  onClick={backToList}
+                >
+                  <Icon name="arrowRight" size={18} />
+                </button>
                 <div className="chat-header-avatar" aria-hidden="true">
                   {selectedConv.counterpartName[0] ?? '?'}
                 </div>
                 <div>
-                  <h3 className="chat-header-name">{recipientLabel(selectedConv)}</h3>
+                  <h2 className="chat-header-name">{recipientLabel(selectedConv)}</h2>
                   <span className="chat-header-property">Bien : {selectedConv.propertyName}</span>
                 </div>
               </div>
             </div>
 
-            <div className="chat-messages-stream" aria-live="polite">
+            {/* Zone défilante : focalisable pour être lue au clavier (flèches). */}
+            <div
+              className="chat-messages-stream"
+              role="log"
+              aria-label="Messages de la conversation"
+              tabIndex={0}
+              ref={streamRef}
+            >
               {hasOlder && (
                 <button type="button" className="chat-load-older" onClick={() => void loadOlder()}>
                   Charger les messages précédents
@@ -319,7 +360,6 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
                   );
                 })
               )}
-              <div ref={messagesEndRef} />
             </div>
 
             {error && (
@@ -361,7 +401,7 @@ export default function ChatPortal({ user, onUnreadChange }: ChatPortalProps) {
             <span className="chat-empty-icon">
               <Icon name="chat" size={16} />
             </span>
-            <h3>Messagerie Instantanée</h3>
+            <h2>Messagerie instantanée</h2>
             {error ? (
               <p role="alert">{error}</p>
             ) : (

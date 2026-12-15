@@ -154,4 +154,31 @@ describe('ChatPortal Component', () => {
 
     expect(await screen.findByText(/chaque bail en cours ouvre une conversation/i)).toBeDefined();
   });
+
+  it('goes back to the list and keeps the focus on the conversation just left', async () => {
+    render(<ChatPortal user={mockTenantUser} />);
+    const back = await screen.findByRole('button', { name: 'Retour aux conversations' });
+
+    fireEvent.click(back);
+
+    expect(screen.queryByRole('log')).toBeNull();
+    expect(document.activeElement?.getAttribute('data-conversation')).toBe('conv-1');
+
+    fireEvent.click(document.activeElement as HTMLElement);
+    expect(await screen.findByRole('log', { name: 'Messages de la conversation' })).toBeDefined();
+  });
+
+  it('scrolls the message list only, never the whole page', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    render(<ChatPortal user={mockTenantUser} />);
+
+    const stream = await screen.findByRole('log');
+    Object.defineProperty(stream, 'scrollHeight', { value: 900 });
+    const push = vi.mocked(onChatMessage).mock.calls.at(-1)![0];
+    act(() => push(message({ id: 'msg-9', content: 'Dernier message' })));
+
+    expect(stream.scrollTop).toBe(900);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
 });
