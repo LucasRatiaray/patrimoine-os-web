@@ -43,6 +43,16 @@ describe('LegalPages Component', () => {
     expect(screen.getByLabelText(/Votre adresse e-mail/i)).toBeDefined();
   });
 
+  it('describes the free service actually offered in the CGV', () => {
+    const { container } = render(<LegalPages initialTab="cgv" />);
+
+    expect(screen.getByText(/Son utilisation est actuellement gratuite/)).toBeDefined();
+    expect(screen.getByText(/ne propose pas de signature électronique/)).toBeDefined();
+    expect(screen.getByText(/Dernière mise à jour : 15 décembre 2026/)).toBeDefined();
+    // Prestataires et moyens de paiement qui n'existent pas dans l'application.
+    expect(container.textContent).not.toMatch(/DocuSign|Yousign|Twilio|SMS|SEPA|carte bancaire/i);
+  });
+
   it('opens the contact form from the privacy policy', () => {
     render(<LegalPages initialTab="privacy" />);
 

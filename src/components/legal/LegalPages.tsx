@@ -98,7 +98,7 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
                 Conditions Générales d’Utilisation (CGU)
               </h2>
               <p style={{ color: 'var(--color-text-muted, #64748b)', fontSize: '13px' }}>
-                Dernière mise à jour : 24 octobre 2026
+                Dernière mise à jour : 15 décembre 2026
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '24px' }}>
@@ -115,9 +115,8 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
                 Article 2. Inscription et sécurité des accès
               </h3>
               <p>
-                L’accès aux services de gestion locative, transmission de quittances et signatures
-                électroniques nécessite la création d’un compte utilisateur. Conformément aux
-                recommandations de la CNIL :
+                L’accès aux services de gestion locative et aux quittances nécessite la création
+                d’un compte utilisateur. Conformément aux recommandations de la CNIL :
               </p>
               <ul>
                 <li>
@@ -163,54 +162,65 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
                 Conditions Générales de Vente (CGV)
               </h2>
               <p style={{ color: 'var(--color-text-muted, #64748b)', fontSize: '13px' }}>
-                Dernière mise à jour : 24 octobre 2026
+                Dernière mise à jour : 15 décembre 2026
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '24px' }}>
                 Article 1. Services proposés
               </h3>
               <p>
-                PatrimoineOS propose des formules de services numériques dédiées aux propriétaires
-                et gestionnaires de biens immobiliers :
+                PatrimoineOS est un service en ligne de gestion locative destiné aux propriétaires,
+                à leurs locataires et aux candidats à la location. Il permet de :
               </p>
               <ul>
+                <li>suivre les loyers et générer les quittances au format PDF ;</li>
+                <li>publier une annonce, recevoir des candidatures et créer les baux ;</li>
+                <li>signaler et suivre les incidents, avec photos ;</li>
+                <li>échanger par messagerie entre propriétaire et locataire ;</li>
+                <li>conserver les documents et les photos de chaque bien ;</li>
                 <li>
-                  Gestion automatisée des loyers et génération instantanée de quittances certifiées
-                  PDF.
+                  être prévenu par e-mail ou par notification, et relancer un locataire par e-mail
+                  en cas de retard.
                 </li>
-                <li>
-                  Signature électronique de baux et états des lieux (intégrations DocuSign /
-                  Yousign).
-                </li>
-                <li>Module de messagerie instantanée sécurisée propriétaire - locataire.</li>
-                <li>Outils d’alertes automatisées par SMS et email (Twilio / Mailpit).</li>
               </ul>
+              <p>
+                PatrimoineOS ne propose pas de signature électronique et n’encaisse pas les loyers :
+                le bail se signe et le loyer se règle directement entre le propriétaire et le
+                locataire. Le propriétaire enregistre ensuite les paiements reçus.
+              </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
-                Article 2. Tarification et modalités de paiement
+                Article 2. Tarifs et paiement
               </h3>
               <p>
-                Les tarifs des abonnements sont indiqués en euros toutes taxes comprises (TTC). Le
-                règlement s’effectue par prélèvement bancaire SEPA ou carte bancaire sécurisée. Les
-                factures sont mises à disposition dans l’espace gestionnaire.
+                PatrimoineOS est édité dans le cadre d’un projet annuel d’études.{' '}
+                <strong>Son utilisation est actuellement gratuite</strong> : aucun abonnement payant
+                ne peut être souscrit et aucun moyen de paiement n’est demandé. Les tarifs mensuels
+                présentés sur la page d’accueil sont donnés à titre indicatif et ne donnent lieu à
+                aucune facturation.
+              </p>
+              <p>
+                Si une offre payante était proposée, les présentes conditions seraient mises à jour
+                avant son ouverture.
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
                 Article 3. Droit de rétractation
               </h3>
               <p>
-                Conformément à l’article L. 221-18 du Code de la consommation, le client
-                consommateur dispose d’un délai de quatorze (14) jours francs à compter de la
-                souscription pour exercer son droit de rétractation sans avoir à motiver sa
-                décision.
+                Aucune vente n’étant conclue à ce jour, le droit de rétractation n’a pas lieu de
+                s’exercer. Pour une éventuelle offre payante, le client consommateur disposerait
+                d’un délai de quatorze (14) jours à compter de la conclusion du contrat pour se
+                rétracter sans avoir à motiver sa décision, conformément à l’article L. 221-18 du
+                Code de la consommation.
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
                 Article 4. Résiliation
               </h3>
               <p>
-                Les abonnements sans engagement peuvent être résiliés à tout moment directement
-                depuis l’espace utilisateur avec effet au terme de la période mensuelle en cours.
+                L’utilisateur peut cesser d’utiliser le service à tout moment et sans frais, en
+                supprimant son compte depuis « Mes données personnelles ».
               </p>
             </article>
           )}
