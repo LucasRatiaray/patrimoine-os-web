@@ -32,6 +32,7 @@ describe('LegalPages Component', () => {
     const privacyTab = screen.getByRole('tab', { name: /Confidentialité & RGPD/i });
     fireEvent.click(privacyTab);
     expect(screen.getByText(/Responsable de Traitement et Délégué/i)).toBeDefined();
+    expect(screen.getByText(/Dernière mise à jour : 15 décembre 2026/)).toBeDefined();
     expect(screen.getByRole('heading', { name: /Destinataires et sous-traitants/i })).toBeDefined();
     expect(screen.getByText(/OVH SAS \(France\)/)).toBeDefined();
 

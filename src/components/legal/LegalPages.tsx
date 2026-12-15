@@ -223,6 +223,8 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
               <p style={{ color: 'var(--color-text-muted, #64748b)', fontSize: '13px' }}>
                 Conformité Règlement Général sur la Protection des Données (UE 2016/679) & Loi
                 Informatique et Libertés
+                <br />
+                Dernière mise à jour : 15 décembre 2026
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '24px' }}>
