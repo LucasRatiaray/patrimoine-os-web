@@ -60,21 +60,11 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
       </div>
 
       {/* Onglets de navigation */}
-      <div
-        style={{
-          display: 'flex',
-          gap: '8px',
-          borderBottom: '1px solid var(--color-border, #e2e8f0)',
-          marginBottom: 'var(--spacing-xl, 32px)',
-          flexWrap: 'wrap',
-          paddingBottom: '4px',
-        }}
-        role="tablist"
-      >
+      <div className="legal-tabs" role="tablist">
         {[
-          { id: 'cgu', label: 'Conditions Générales d’Utilisation (CGU)' },
-          { id: 'cgv', label: 'Conditions Générales de Vente (CGV)' },
-          { id: 'privacy', label: 'Politique de Confidentialité & RGPD' },
+          { id: 'cgu', label: 'Conditions d’utilisation (CGU)' },
+          { id: 'cgv', label: 'Conditions de vente (CGV)' },
+          { id: 'privacy', label: 'Confidentialité & RGPD' },
           { id: 'contact', label: 'Contact & DPO' },
         ].map((tab) => {
           const isActive = activeTab === tab.id;
@@ -85,22 +75,7 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id as LegalTab)}
-              style={{
-                background: 'none',
-                border: 'none',
-                borderBottom: isActive
-                  ? '2px solid var(--color-brand, #3b82f6)'
-                  : '2px solid transparent',
-                color: isActive
-                  ? 'var(--color-brand, #3b82f6)'
-                  : 'var(--color-text-secondary, #64748b)',
-                fontWeight: isActive ? 700 : 500,
-                fontSize: 'var(--font-size-sm, 14px)',
-                padding: '10px 12px',
-                textAlign: 'left',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
+              className="legal-tab"
             >
               {tab.label}
             </button>

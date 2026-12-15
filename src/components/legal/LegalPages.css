@@ -1,3 +1,37 @@
+/* ---------- Onglets ---------- */
+.legal-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--spacing-xl);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Même graisse dans tous les états : un onglet qui s'élargit renvoie les autres à la ligne. */
+.legal-tab {
+  padding: 10px 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-text-secondary);
+  font: var(--font-weight-medium) var(--font-size-sm) / 1.4 var(--font-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.legal-tab:hover {
+  color: var(--color-text-primary);
+}
+
+.legal-tab[aria-selected='true'] {
+  border-bottom-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
 /* Lien interne à la page : un bouton, car il change d'onglet sans changer d'adresse. */
 .legal-link {
   padding: 0;

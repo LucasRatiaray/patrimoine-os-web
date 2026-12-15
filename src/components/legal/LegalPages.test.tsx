@@ -24,12 +24,12 @@ describe('LegalPages Component', () => {
     render(<LegalPages />);
 
     // Switch to CGV
-    const cgvTab = screen.getByRole('tab', { name: /Conditions Générales de Vente/i });
+    const cgvTab = screen.getByRole('tab', { name: /Conditions de vente/i });
     fireEvent.click(cgvTab);
     expect(screen.getByText(/Article 1\. Services proposés/i)).toBeDefined();
 
     // Switch to Privacy
-    const privacyTab = screen.getByRole('tab', { name: /Politique de Confidentialité/i });
+    const privacyTab = screen.getByRole('tab', { name: /Confidentialité & RGPD/i });
     fireEvent.click(privacyTab);
     expect(screen.getByText(/Responsable de Traitement et Délégué/i)).toBeDefined();
     expect(screen.getByRole('heading', { name: /Destinataires et sous-traitants/i })).toBeDefined();
