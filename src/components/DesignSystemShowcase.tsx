@@ -179,7 +179,14 @@ export default function DesignSystemShowcase() {
   };
 
   return (
-    <div style={{ padding: 'var(--spacing-xl)', maxWidth: '1200px', margin: '0 auto' }}>
+    <div
+      style={{
+        padding: 'clamp(0px, 3vw, 32px)',
+        overflowWrap: 'anywhere',
+        maxWidth: '1200px',
+        margin: '0 auto',
+      }}
+    >
       <header
         style={{
           marginBottom: 'var(--spacing-2xl)',
@@ -230,7 +237,7 @@ export default function DesignSystemShowcase() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))',
                 gap: 'var(--spacing-md)',
               }}
             >
@@ -533,7 +540,7 @@ export default function DesignSystemShowcase() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
                 gap: 'var(--spacing-lg)',
               }}
             >
@@ -611,7 +618,7 @@ export default function DesignSystemShowcase() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
                 gap: 'var(--spacing-lg)',
               }}
             >

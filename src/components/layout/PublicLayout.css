@@ -157,6 +157,7 @@
   background: none;
   color: var(--color-text-primary);
   font: var(--font-weight-semibold) var(--font-size-sm) var(--font-primary);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -291,13 +292,35 @@
 }
 
 @media (max-width: 560px) {
+  /* Logo et thème sur la première ligne, lien de retour en dessous. */
   .public-panel-bar,
   .public-document-bar {
-    padding: 0 16px;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 14px 16px 8px;
+  }
+
+  .public-actions {
+    display: contents;
   }
 
   .public-back {
-    padding: 0 10px;
+    order: 1;
+    flex: 0 0 auto;
+    padding: 0 8px 0 4px;
+  }
+
+  /* Force le retour à la ligne avant le lien. */
+  .public-panel-bar::after,
+  .public-document-bar::after {
+    content: '';
+    order: 1;
+    flex: 1 0 40%;
+  }
+
+  /* Deux lignes fixes prendraient trop de place à la lecture. */
+  .public-document-header {
+    position: static;
   }
 
   .public-panel-main {

@@ -74,7 +74,7 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
           gap: '8px',
           borderBottom: '1px solid var(--color-border, #e2e8f0)',
           marginBottom: 'var(--spacing-xl, 32px)',
-          overflowX: 'auto',
+          flexWrap: 'wrap',
           paddingBottom: '4px',
         }}
         role="tablist"
@@ -103,9 +103,9 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
                   : 'var(--color-text-secondary, #64748b)',
                 fontWeight: isActive ? 700 : 500,
                 fontSize: 'var(--font-size-sm, 14px)',
-                padding: '10px 16px',
+                padding: '10px 12px',
+                textAlign: 'left',
                 cursor: 'pointer',
-                whiteSpace: 'nowrap',
                 transition: 'all 0.2s ease',
               }}
             >
@@ -117,7 +117,13 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
 
       {/* Contenu de chaque onglet */}
       <Card style={{ backgroundColor: 'var(--color-bg-card, #ffffff)' }}>
-        <CardBody style={{ padding: 'var(--spacing-xl, 32px)', lineHeight: 1.7 }}>
+        <CardBody
+          style={{
+            padding: 'clamp(0px, 3vw, 32px)',
+            lineHeight: 1.7,
+            overflowWrap: 'break-word',
+          }}
+        >
           {activeTab === 'cgu' && (
             <article>
               <h2 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '16px' }}>
@@ -399,7 +405,7 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
                   gap: '24px',
                   marginBottom: '32px',
                 }}
@@ -494,7 +500,13 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
                   onSubmit={handleContactSubmit}
                   style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
                 >
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
+                      gap: '16px',
+                    }}
+                  >
                     <Input
                       label="Votre nom complet"
                       placeholder="Jean Dupont"

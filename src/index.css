@@ -16,6 +16,9 @@
  * ceux utilisés par tous les composants.
  */
 :root {
+  /* Listes, dates et barres de défilement du navigateur suivent le thème. */
+  color-scheme: light;
+
   /* Marque : sarcelle profond */
   --color-brand: #0f766e;
   --color-brand-hover: #115e59;
@@ -119,6 +122,8 @@
 
 /* Thème sombre : chaque teinte est choisie pour son fond, pas inversée. */
 [data-theme='dark'] {
+  color-scheme: dark;
+
   --color-brand: #2dd4bf;
   --color-brand-hover: #5eead4;
   --color-brand-bg: #0d2a28;
@@ -183,6 +188,11 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Sans couleur explicite, un champ écrit en noir, illisible en thème sombre. */
+:where(input, select, textarea) {
+  color: var(--color-text-primary);
 }
 
 /* Montants alignés en colonne. */
@@ -333,7 +343,37 @@ code {
   outline-offset: 2px !important;
 }
 
+/* Téléphone : un libellé long passe à la ligne au lieu de sortir du bouton. */
+@media (max-width: 560px) {
+  .ui-button {
+    max-width: 100%;
+    padding-block: 8px !important;
+    white-space: normal !important;
+  }
+
+  .ui-card {
+    padding: var(--spacing-md) !important;
+  }
+
+  .ui-card-footer {
+    flex-wrap: wrap;
+  }
+}
+
 /* 2. Input Styles */
+.ui-input {
+  min-width: 0;
+}
+
+/* Safari sur iPhone agrandit la page quand un champ a un texte de moins de 16 px. */
+@media (max-width: 768px) and (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 .ui-input:hover:not(:disabled) {
   border-color: var(--color-text-muted) !important;
 }

@@ -128,6 +128,7 @@ html:has(.home) {
   color: var(--color-text-secondary);
   font-size: 0.9375rem;
   font-weight: var(--font-weight-medium);
+  white-space: nowrap;
 }
 
 .home-nav a:hover {
@@ -344,6 +345,7 @@ html:has(.home) {
 
 .home-window-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 12px;
   padding: 16px;
@@ -882,7 +884,8 @@ html:has(.home) {
   }
 }
 
-@media (max-width: 900px) {
+/* En dessous, liens et boutons ne tiennent plus sur une ligne : menu déroulant. */
+@media (max-width: 1060px) {
   .home-nav {
     display: none;
   }
@@ -906,7 +909,24 @@ html:has(.home) {
   .home-menu-toggle {
     display: grid;
   }
+}
 
+@media (max-width: 720px) {
+  .home-hide-sm {
+    display: none;
+  }
+
+  .home-nav.is-open .home-nav-compact {
+    display: block;
+  }
+
+  .home-nav-compact .home-btn {
+    width: 100%;
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 900px) {
   .home-hero-grid,
   .home-audiences,
   .home-pricing,
@@ -931,17 +951,39 @@ html:has(.home) {
 }
 
 @media (max-width: 560px) {
-  .home-hide-sm {
-    display: none;
+  .home-header-inner {
+    gap: 12px;
   }
 
-  .home-nav.is-open .home-nav-compact {
-    display: block;
+  .home-bento {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .home-nav-compact .home-btn {
-    width: 100%;
-    margin-top: 8px;
+  .home-feature,
+  .home-feature-wide {
+    grid-column: auto;
+    padding: 20px;
+  }
+
+  .home-feature-visual > div {
+    flex-wrap: wrap;
+  }
+
+  .home-audience,
+  .home-cta {
+    padding: 24px;
+  }
+
+  .home-btn {
+    max-width: 100%;
+    padding-block: 10px;
+    white-space: normal;
+  }
+
+  /* Aperçu : le nom du logement passe avant les marges. */
+  .home-window-kpis > div,
+  .home-window-row {
+    padding-inline: 6px;
   }
 
   .home-trust,
