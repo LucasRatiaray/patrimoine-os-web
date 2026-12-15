@@ -42,22 +42,4 @@ describe('LegalPages Component', () => {
     expect(screen.getByLabelText(/Votre nom complet/i)).toBeDefined();
     expect(screen.getByLabelText(/Votre adresse e-mail/i)).toBeDefined();
   });
-
-  it('handles contact form submission', () => {
-    render(<LegalPages initialTab="contact" />);
-
-    const nameInput = screen.getByLabelText(/Votre nom complet/i);
-    const emailInput = screen.getByLabelText(/Votre adresse e-mail/i);
-    const messageInput = screen.getByLabelText(/Votre message/i);
-    const submitBtn = screen.getByRole('button', { name: /Envoyer ma demande/i });
-
-    fireEvent.change(nameInput, { target: { value: 'Alice Smith' } });
-    fireEvent.change(emailInput, { target: { value: 'alice@example.com' } });
-    fireEvent.change(messageInput, { target: { value: 'Je souhaite exporter mes données.' } });
-
-    fireEvent.click(submitBtn);
-
-    expect(screen.getByText(/Message transmis avec succès !/i)).toBeDefined();
-    expect(screen.getByText(/alice@example\.com/i)).toBeDefined();
-  });
 });

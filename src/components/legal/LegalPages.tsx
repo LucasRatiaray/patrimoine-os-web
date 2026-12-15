@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../ui/Icon';
-import { Button } from '../ui/Button';
 import { Card, CardBody } from '../ui/Card';
-import { Input } from '../ui/Input';
+import ContactForm from './ContactForm';
 
 export type LegalTab = 'cgu' | 'cgv' | 'privacy' | 'contact';
 
@@ -12,19 +11,6 @@ interface LegalPagesProps {
 
 export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
   const [activeTab, setActiveTab] = useState<LegalTab>(initialTab);
-
-  // Formulaire de contact
-  const [contactName, setContactName] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [contactSubject, setContactSubject] = useState('rgpd');
-  const [contactMessage, setContactMessage] = useState('');
-  const [contactSubmitted, setContactSubmitted] = useState(false);
-
-  const handleContactSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!contactName || !contactEmail || !contactMessage) return;
-    setContactSubmitted(true);
-  };
 
   return (
     <div
@@ -356,8 +342,8 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
                 </li>
                 <li>
                   <strong>Resend (États-Unis) :</strong> envoi des e-mails du service (vérification
-                  d’adresse, liens de connexion, rappels) ; reçoit votre adresse e-mail et le
-                  contenu de ces messages.
+                  d’adresse, liens de connexion, rappels) et des messages du formulaire de contact ;
+                  reçoit votre adresse e-mail et le contenu de ces messages.
                 </li>
                 <li>
                   <strong>Google LLC (États-Unis) :</strong> uniquement si vous choisissez « Se
@@ -461,144 +447,7 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
                 </div>
               </div>
 
-              {contactSubmitted ? (
-                <div
-                  style={{
-                    backgroundColor: 'var(--color-success-bg, #ecfdf5)',
-                    color: 'var(--color-success, #059669)',
-                    padding: '24px',
-                    borderRadius: 'var(--radius-lg, 12px)',
-                    border: '1px solid var(--color-success, #059669)',
-                    textAlign: 'center',
-                  }}
-                  role="status"
-                >
-                  <div style={{ fontSize: '32px', marginBottom: '8px' }}>
-                    <Icon name="check" size={16} />
-                  </div>
-                  <h3 style={{ margin: '0 0 6px 0', fontSize: '18px', fontWeight: 700 }}>
-                    Message transmis avec succès !
-                  </h3>
-                  <p style={{ margin: 0, fontSize: '14px' }}>
-                    Votre demande a été enregistrée. Notre DPO / équipe technique vous répondra à
-                    l’adresse <strong>{contactEmail}</strong> dans les plus brefs délais.
-                  </p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    style={{ marginTop: '16px' }}
-                    onClick={() => {
-                      setContactSubmitted(false);
-                      setContactMessage('');
-                    }}
-                  >
-                    Envoyer un autre message
-                  </Button>
-                </div>
-              ) : (
-                <form
-                  onSubmit={handleContactSubmit}
-                  style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
-                >
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
-                      gap: '16px',
-                    }}
-                  >
-                    <Input
-                      label="Votre nom complet"
-                      placeholder="Jean Dupont"
-                      value={contactName}
-                      onChange={(e) => setContactName(e.target.value)}
-                      required
-                    />
-                    <Input
-                      label="Votre adresse e-mail"
-                      type="email"
-                      placeholder="jean.dupont@example.com"
-                      value={contactEmail}
-                      onChange={(e) => setContactEmail(e.target.value)}
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-subject"
-                      style={{
-                        display: 'block',
-                        fontSize: 'var(--font-size-sm, 14px)',
-                        fontWeight: 600,
-                        marginBottom: '6px',
-                        color: 'var(--color-text-primary, #0f172a)',
-                      }}
-                    >
-                      Objet de votre demande
-                    </label>
-                    <select
-                      id="contact-subject"
-                      value={contactSubject}
-                      onChange={(e) => setContactSubject(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '10px 14px',
-                        borderRadius: 'var(--radius-md, 8px)',
-                        border: '1px solid var(--color-border, #cbd5e1)',
-                        backgroundColor: 'var(--color-bg-page, #ffffff)',
-                        color: 'var(--color-text-primary, #0f172a)',
-                        fontSize: 'var(--font-size-sm, 14px)',
-                      }}
-                    >
-                      <option value="rgpd">
-                        Exercice des droits RGPD (Portabilité / Suppression)
-                      </option>
-                      <option value="technique">Support technique & accès aux services</option>
-                      <option value="gestion">Question sur les baux ou les quittances</option>
-                      <option value="autre">Autre demande</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-message"
-                      style={{
-                        display: 'block',
-                        fontSize: 'var(--font-size-sm, 14px)',
-                        fontWeight: 600,
-                        marginBottom: '6px',
-                        color: 'var(--color-text-primary, #0f172a)',
-                      }}
-                    >
-                      Votre message
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      rows={5}
-                      required
-                      placeholder="Décrivez votre demande en quelques lignes..."
-                      value={contactMessage}
-                      onChange={(e) => setContactMessage(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '12px 14px',
-                        borderRadius: 'var(--radius-md, 8px)',
-                        border: '1px solid var(--color-border, #cbd5e1)',
-                        backgroundColor: 'var(--color-bg-page, #ffffff)',
-                        color: 'var(--color-text-primary, #0f172a)',
-                        fontSize: 'var(--font-size-sm, 14px)',
-                        fontFamily: 'inherit',
-                        resize: 'vertical',
-                      }}
-                    />
-                  </div>
-
-                  <Button type="submit" variant="primary" style={{ alignSelf: 'flex-start' }}>
-                    Envoyer ma demande
-                  </Button>
-                </form>
-              )}
+              <ContactForm />
             </div>
           )}
         </CardBody>
