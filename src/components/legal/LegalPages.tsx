@@ -1,21 +1,20 @@
-import { useState } from 'react';
 import { Card, CardBody } from '../ui/Card';
 import ContactForm from './ContactForm';
 import './LegalPages.css';
 
-export type LegalTab = 'cgu' | 'cgv' | 'privacy' | 'contact';
+export type LegalTab = 'mentions-legales' | 'cgu' | 'cgv' | 'privacy' | 'contact';
 
 interface LegalPagesProps {
-  initialTab?: LegalTab;
+  activeTab: LegalTab;
+  /** Chaque onglet a son adresse : c'est l'application qui change de page. */
+  onTabChange: (tab: LegalTab) => void;
 }
 
-export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
-  const [activeTab, setActiveTab] = useState<LegalTab>(initialTab);
-
+export default function LegalPages({ activeTab, onTabChange }: LegalPagesProps) {
   // Le focus suit l'onglet ouvert : le lien cliqué disparaît avec l'ancien contenu.
-  function openContact() {
-    setActiveTab('contact');
-    document.getElementById('legal-tab-contact')?.focus();
+  function openTab(tab: LegalTab) {
+    onTabChange(tab);
+    document.getElementById(`legal-tab-${tab}`)?.focus();
   }
 
   return (
@@ -62,6 +61,7 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
       {/* Onglets de navigation */}
       <div className="legal-tabs" role="tablist">
         {[
+          { id: 'mentions-legales', label: 'Mentions légales' },
           { id: 'cgu', label: 'Conditions d’utilisation (CGU)' },
           { id: 'cgv', label: 'Conditions de vente (CGV)' },
           { id: 'privacy', label: 'Confidentialité & RGPD' },
@@ -74,7 +74,7 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
               id={`legal-tab-${tab.id}`}
               role="tab"
               aria-selected={isActive}
-              onClick={() => setActiveTab(tab.id as LegalTab)}
+              onClick={() => onTabChange(tab.id as LegalTab)}
               className="legal-tab"
             >
               {tab.label}
@@ -92,6 +92,63 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
             overflowWrap: 'break-word',
           }}
         >
+          {activeTab === 'mentions-legales' && (
+            <article>
+              <h2 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '16px' }}>
+                Mentions légales
+              </h2>
+              <p style={{ color: 'var(--color-text-muted, #64748b)', fontSize: '13px' }}>
+                Dernière mise à jour : 15 décembre 2026
+              </p>
+
+              <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '24px' }}>
+                1. Éditeurs du site
+              </h3>
+              <p>
+                PatrimoineOS est un projet annuel d’études, gratuit et édité à titre non
+                professionnel par :
+              </p>
+              <ul>
+                <li>Lucas Ratiaray</li>
+                <li>Aziz Nasraoui</li>
+              </ul>
+              <p>
+                Ils sont responsables de la publication. Pour les joindre, utilisez le{' '}
+                <button type="button" className="legal-link" onClick={() => openTab('contact')}>
+                  formulaire de contact
+                </button>
+                .
+              </p>
+
+              <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>2. Hébergeur</h3>
+              <p>
+                Le site, l’application et la base de données sont hébergés en France par{' '}
+                <strong>OVH SAS</strong>, 2 rue Kellermann, 59100 Roubaix, France (RCS Lille
+                Métropole 424 761 419).{' '}
+                <a
+                  className="legal-link"
+                  href="https://www.ovhcloud.com/fr/contact/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Contacter OVHcloud
+                </a>
+              </p>
+
+              <h3 style={{ fontSize: '16px', fontWeight: 600, marginTop: '20px' }}>
+                3. Données personnelles et cookies
+              </h3>
+              <p>
+                L’utilisation de vos données, les prestataires qui les traitent et vos droits sont
+                décrits dans la{' '}
+                <button type="button" className="legal-link" onClick={() => openTab('privacy')}>
+                  politique de confidentialité
+                </button>
+                . Vos choix sur les cookies se modifient à tout moment depuis le bas de chaque page.
+              </p>
+            </article>
+          )}
+
           {activeTab === 'cgu' && (
             <article>
               <h2 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '16px' }}>
@@ -244,7 +301,7 @@ export default function LegalPages({ initialTab = 'cgu' }: LegalPagesProps) {
                 Le responsable du traitement des données est l’équipe de développement du projet
                 PatrimoineOS. Pour toute question relative à vos données personnelles, vous pouvez
                 contacter notre Délégué à la Protection des Données (DPO) avec le{' '}
-                <button type="button" className="legal-link" onClick={openContact}>
+                <button type="button" className="legal-link" onClick={() => openTab('contact')}>
                   formulaire de contact
                 </button>
                 .

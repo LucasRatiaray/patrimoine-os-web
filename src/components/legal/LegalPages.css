@@ -32,7 +32,7 @@
   color: var(--color-brand);
 }
 
-/* Lien interne à la page : un bouton, car il change d'onglet sans changer d'adresse. */
+/* Lien dans le texte : bouton qui change d'onglet, ou lien vers un autre site. */
 .legal-link {
   padding: 0;
   border: none;

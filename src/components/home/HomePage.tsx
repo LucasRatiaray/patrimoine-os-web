@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useThemeStore } from '../../store/themeStore';
 import { openCookieSettings } from '../legal/CookieBanner';
+import type { LegalTab } from '../legal/LegalPages';
 import { Icon, type IconName } from '../ui/Icon';
 import { Logo } from '../ui/Logo';
 import './HomePage.css';
-
-type LegalPage = 'cgu' | 'cgv' | 'privacy' | 'contact';
 
 interface HomePageProps {
   onLogin: () => void;
   /** Inscription, avec le type de compte présélectionné. */
   onRegister: (role: 'owner' | 'tenant') => void;
-  onOpenLegal: (page: LegalPage) => void;
+  onOpenLegal: (page: LegalTab) => void;
 }
 
 const FACTS: { icon: IconName; text: string }[] = [
@@ -646,6 +645,11 @@ export default function HomePage({ onLogin, onRegister, onOpenLegal }: HomePageP
           <nav aria-labelledby="footer-legal">
             <h2 id="footer-legal">Légal</h2>
             <ul>
+              <li>
+                <button type="button" onClick={() => onOpenLegal('mentions-legales')}>
+                  Mentions légales
+                </button>
+              </li>
               <li>
                 <button type="button" onClick={() => onOpenLegal('cgu')}>
                   CGU

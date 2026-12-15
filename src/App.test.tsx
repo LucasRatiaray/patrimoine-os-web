@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, within, fireEvent, cleanup } from '@testing-library/react';
 import App from './App';
 import { useAuthStore } from './store/authStore';
 
@@ -88,6 +88,31 @@ describe('App Routing', () => {
 
     expect(window.location.pathname).toBe('/cgu');
     expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0, behavior: 'instant' });
+  });
+
+  it('opens the legal notice from its own address', () => {
+    window.history.replaceState(null, '', '/mentions-legales');
+    render(<App />);
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Mentions légales' })).toBeDefined();
+    expect(document.title).toContain('Mentions légales');
+  });
+
+  it('changes the legal page from the footer of another legal page', () => {
+    window.history.replaceState(null, '', '/cgu');
+    render(<App />);
+
+    const footer = within(screen.getByRole('navigation', { name: 'Informations légales' }));
+    fireEvent.click(footer.getByRole('button', { name: 'Mentions légales' }));
+
+    expect(window.location.pathname).toBe('/mentions-legales');
+    expect(
+      screen.getByRole('tab', { name: 'Mentions légales' }).getAttribute('aria-selected'),
+    ).toBe('true');
+
+    // Dans l'autre sens, un onglet change l'adresse : la page se recharge et se partage.
+    fireEvent.click(screen.getByRole('tab', { name: /Conditions de vente/ }));
+    expect(window.location.pathname).toBe('/cgv');
   });
 
   it('shows the cookie banner on the home page for a first visit', () => {

@@ -2,12 +2,11 @@ import type { ReactNode } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { useThemeStore } from '../../store/themeStore';
 import { openCookieSettings } from '../legal/CookieBanner';
+import type { LegalTab } from '../legal/LegalPages';
 import { Icon } from '../ui/Icon';
 import { Logo } from '../ui/Logo';
 import { type LayoutTab, usePageMeta } from './pageMeta';
 import './PublicLayout.css';
-
-type LegalTab = 'cgu' | 'cgv' | 'privacy' | 'contact';
 
 interface PublicLayoutProps {
   /** « auth » : formulaire à côté d'un panneau de marque. « document » : page de lecture. */
@@ -29,6 +28,11 @@ function LegalLinks({ onOpenLegal }: { onOpenLegal: (tab: LegalTab) => void }) {
   return (
     <nav aria-label="Informations légales">
       <ul className="public-legal">
+        <li>
+          <button type="button" onClick={() => onOpenLegal('mentions-legales')}>
+            Mentions légales
+          </button>
+        </li>
         <li>
           <button type="button" onClick={() => onOpenLegal('cgu')}>
             CGU

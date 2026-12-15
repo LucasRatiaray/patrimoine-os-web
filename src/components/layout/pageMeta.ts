@@ -23,6 +23,7 @@ export type LayoutTab =
   | 'magic-link'
   | 'delete-account'
   | 'oauth-callback'
+  | 'mentions-legales'
   | 'cgu'
   | 'cgv'
   | 'privacy'
@@ -33,6 +34,7 @@ const INDEXABLE_TABS: LayoutTab[] = [
   'home',
   'login',
   'register',
+  'mentions-legales',
   'cgu',
   'cgv',
   'privacy',
@@ -81,6 +83,8 @@ export function pageTitleFor(tab: LayoutTab, user: User | null): string {
       return 'Connexion par lien magique';
     case 'register-success':
       return 'Inscription envoyée';
+    case 'mentions-legales':
+      return 'Mentions légales';
     case 'cgu':
       return 'Conditions générales d’utilisation';
     case 'cgv':

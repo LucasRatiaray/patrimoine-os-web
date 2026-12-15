@@ -2,7 +2,16 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 /** Pages publiques à indexer ; le reste de l'application demande une connexion. */
-const PUBLIC_PATHS = ['/', '/login', '/register', '/cgu', '/cgv', '/privacy', '/contact'];
+const PUBLIC_PATHS = [
+  '/',
+  '/login',
+  '/register',
+  '/mentions-legales',
+  '/cgu',
+  '/cgv',
+  '/privacy',
+  '/contact',
+];
 
 /**
  * Génère robots.txt et sitemap.xml au build, avec l'URL publique du site

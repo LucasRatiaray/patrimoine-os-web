@@ -44,7 +44,7 @@ const AUTH_TABS: string[] = [
   'oauth-callback',
   'delete-account',
 ];
-const LEGAL_TABS: string[] = ['cgu', 'cgv', 'privacy', 'contact'];
+const LEGAL_TABS: string[] = ['mentions-legales', 'cgu', 'cgv', 'privacy', 'contact'];
 
 export default function App() {
   const { theme } = useThemeStore();
@@ -72,6 +72,7 @@ export default function App() {
     | 'magic-link'
     | 'delete-account'
     | 'oauth-callback'
+    | 'mentions-legales'
     | 'cgu'
     | 'cgv'
     | 'privacy'
@@ -79,6 +80,7 @@ export default function App() {
     if (typeof window === 'undefined') return 'login';
     const path = window.location.pathname;
     const search = new URLSearchParams(window.location.search);
+    if (path === '/mentions-legales') return 'mentions-legales';
     if (path === '/cgu') return 'cgu';
     if (path === '/cgv') return 'cgv';
     if (path === '/privacy' || path === '/confidentialite') return 'privacy';
@@ -130,6 +132,7 @@ export default function App() {
     | 'magic-link'
     | 'delete-account'
     | 'oauth-callback'
+    | 'mentions-legales'
     | 'cgu'
     | 'cgv'
     | 'privacy'
@@ -263,6 +266,8 @@ export default function App() {
         setActiveTab('candidate');
       } else if (path === '/login') {
         setActiveTab('login');
+      } else if (path === '/mentions-legales') {
+        setActiveTab('mentions-legales');
       } else if (path === '/cgu') {
         setActiveTab('cgu');
       } else if (path === '/cgv') {
@@ -311,6 +316,7 @@ export default function App() {
       | 'magic-link'
       | 'delete-account'
       | 'oauth-callback'
+      | 'mentions-legales'
       | 'cgu'
       | 'cgv'
       | 'privacy'
@@ -382,11 +388,12 @@ export default function App() {
           onNavigateToRegister={() => handleTabChange('register')}
           onNavigateToForgotPassword={() => handleTabChange('forgot-password')}
         />
-      ) : activeTab === 'cgu' ||
+      ) : activeTab === 'mentions-legales' ||
+        activeTab === 'cgu' ||
         activeTab === 'cgv' ||
         activeTab === 'privacy' ||
         activeTab === 'contact' ? (
-        <LegalPages initialTab={activeTab} />
+        <LegalPages activeTab={activeTab} onTabChange={handleTabChange} />
       ) : activeTab === 'properties' ? (
         <PropertyList
           presetStatus={propertiesPresetFilter}

@@ -443,6 +443,11 @@ export default function MainLayout({ activeTab, onTabChange, children }: MainLay
           <nav aria-label="Informations légales">
             <ul className="app-footer-links">
               <li>
+                <button type="button" onClick={() => onTabChange('mentions-legales')}>
+                  Mentions légales
+                </button>
+              </li>
+              <li>
                 <button type="button" onClick={() => onTabChange('cgu')}>
                   CGU
                 </button>

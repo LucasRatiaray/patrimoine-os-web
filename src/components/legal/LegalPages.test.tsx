@@ -1,15 +1,22 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
-import LegalPages from './LegalPages';
+import { useState } from 'react';
+import LegalPages, { type LegalTab } from './LegalPages';
+
+/** Joue le rôle de l'application, qui garde la page ouverte. */
+function Legal({ initialTab = 'cgu' }: { initialTab?: LegalTab }) {
+  const [activeTab, setActiveTab] = useState(initialTab);
+  return <LegalPages activeTab={activeTab} onTabChange={setActiveTab} />;
+}
 
 describe('LegalPages Component', () => {
   afterEach(() => {
     cleanup();
   });
 
-  it('renders CGU by default', () => {
-    render(<LegalPages />);
+  it('renders the CGU', () => {
+    render(<Legal />);
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Informations légales et RGPD' }),
@@ -21,7 +28,7 @@ describe('LegalPages Component', () => {
   });
 
   it('switches between tabs (CGV, Privacy, Contact)', () => {
-    render(<LegalPages />);
+    render(<Legal />);
 
     // Switch to CGV
     const cgvTab = screen.getByRole('tab', { name: /Conditions de vente/i });
@@ -44,7 +51,7 @@ describe('LegalPages Component', () => {
   });
 
   it('describes the free service actually offered in the CGV', () => {
-    const { container } = render(<LegalPages initialTab="cgv" />);
+    const { container } = render(<Legal initialTab="cgv" />);
 
     expect(screen.getByText(/Son utilisation est actuellement gratuite/)).toBeDefined();
     expect(screen.getByText(/ne propose pas de signature électronique/)).toBeDefined();
@@ -53,8 +60,28 @@ describe('LegalPages Component', () => {
     expect(container.textContent).not.toMatch(/DocuSign|Yousign|Twilio|SMS|SEPA|carte bancaire/i);
   });
 
+  it('names the publishers and the host in the legal notice', () => {
+    render(<Legal initialTab="mentions-legales" />);
+
+    expect(screen.getByText('Lucas Ratiaray')).toBeDefined();
+    expect(screen.getByText('Aziz Nasraoui')).toBeDefined();
+    expect(screen.getByText(/2 rue Kellermann, 59100 Roubaix/)).toBeDefined();
+  });
+
+  it.each([
+    ['formulaire de contact', /Contact & DPO/],
+    ['politique de confidentialité', /Confidentialité & RGPD/],
+  ])('opens the %s from the legal notice', (link, name) => {
+    render(<Legal initialTab="mentions-legales" />);
+
+    fireEvent.click(screen.getByRole('button', { name: link }));
+    const tab = screen.getByRole('tab', { name });
+    expect(tab.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(tab);
+  });
+
   it('opens the contact form from the privacy policy', () => {
-    render(<LegalPages initialTab="privacy" />);
+    render(<Legal initialTab="privacy" />);
 
     fireEvent.click(screen.getByRole('button', { name: 'formulaire de contact' }));
 
