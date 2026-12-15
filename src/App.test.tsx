@@ -69,6 +69,18 @@ describe('App Routing', () => {
     expect(screen.queryByRole('button', { name: /^Tableau de bord$/ })).toBeNull();
   });
 
+  it('keeps the home page in place when a section link changes the hash', () => {
+    render(<App />);
+    const heading = screen.getByRole('heading', { level: 1 });
+
+    // Le navigateur déclenche popstate au clic sur une ancre, sans changer de page.
+    window.history.pushState(null, '', '/#tarifs');
+    fireEvent.popState(window);
+
+    // Même élément : l'accueil n'a pas été remonté, la position de lecture est gardée.
+    expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
+  });
+
   it('shows the cookie banner on the home page for a first visit', () => {
     localStorage.removeItem('patrimoine_cookie_consent');
     render(<App />);

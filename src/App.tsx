@@ -272,7 +272,9 @@ export default function App() {
       } else if (path === '/contact') {
         setActiveTab('contact');
       } else {
-        setActiveTab('dashboard');
+        // Un clic sur une ancre (#tarifs) déclenche aussi popstate : passer par le
+        // tableau de bord remonterait l'accueil et ramènerait la page en haut.
+        setActiveTab(useAuthStore.getState().user ? 'dashboard' : 'home');
       }
     };
 

@@ -35,6 +35,18 @@ describe('HomePage', () => {
     );
   });
 
+  it('scrolls to the section of a direct link', () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    window.history.replaceState(null, '', '/#tarifs');
+    try {
+      setup();
+      expect(scrollIntoView.mock.contexts).toEqual([document.getElementById('tarifs')]);
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
   it('sends owners and tenants to sign-up with the right account type', () => {
     const { onRegister, onLogin } = setup();
 

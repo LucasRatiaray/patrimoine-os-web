@@ -231,6 +231,13 @@ export default function HomePage({ onLogin, onRegister, onOpenLegal }: HomePageP
     robots.content = 'index, follow';
   }, []);
 
+  // Lien direct vers une section (/#tarifs) : elle n'existait pas encore quand le
+  // navigateur a cherché l'ancre.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+  }, []);
+
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
