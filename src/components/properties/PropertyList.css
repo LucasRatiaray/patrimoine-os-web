@@ -1,5 +1,15 @@
 @import 'leaflet/dist/leaflet.css';
 
+/* Mentions de la carte : lisibles dans les deux thèmes. */
+.leaflet-container .leaflet-control-attribution {
+  background-color: var(--color-bg-card);
+  color: var(--color-text-muted);
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-brand);
+}
+
 /* ── Page Layout ──────────────────────────────────────────────────────── */
 .property-list-page {
   display: flex;
@@ -120,7 +130,7 @@
 
 .detail-income {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
   gap: 12px;
   margin: 0;
 }
@@ -210,6 +220,8 @@
 
 .tenant-info-row {
   display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
   justify-content: space-between;
   align-items: center;
   font-size: var(--font-size-sm);

@@ -307,6 +307,7 @@
 }
 
 .icon-button {
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
   display: grid;
@@ -432,8 +433,14 @@
 }
 
 @media (max-width: 560px) {
+  .header {
+    padding: 0 16px;
+  }
+
+  /* Un titre long passe sur deux lignes au lieu d'être coupé. */
   .header-title {
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
+    white-space: normal;
   }
 
   .content-container {

@@ -207,15 +207,15 @@ export default function NotificationBell({ onOpen }: NotificationBellProps) {
                     <button
                       type="button"
                       className={`notif-item${n.readAt === null ? ' is-unread' : ''}`}
-                      aria-label={`${n.readAt === null ? 'Non lue : ' : ''}${n.title}. ${n.body}. ${timeAgo(n.createdAt)}`}
                       onClick={() => handleOpenItem(n)}
                     >
                       <span className={`notif-icon notif-icon-${n.type}`} aria-hidden="true">
                         <Icon name={TYPE_ICON[n.type]} size={18} />
                       </span>
                       <span className="notif-text">
-                        <span className="notif-title">{n.title}</span>
-                        <span className="notif-body">{n.body}</span>
+                        {n.readAt === null && <span className="sr-only">Non lue : </span>}
+                        <span className="notif-title">{n.title}</span>{' '}
+                        <span className="notif-body">{n.body}</span>{' '}
                         <time className="notif-time" dateTime={n.createdAt}>
                           {timeAgo(n.createdAt)}
                         </time>

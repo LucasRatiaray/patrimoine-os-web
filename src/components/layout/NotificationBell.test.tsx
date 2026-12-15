@@ -66,7 +66,7 @@ describe('NotificationBell', () => {
     const panel = await screen.findByRole('region', { name: 'Notifications' });
     expect(
       await within(panel).findByRole('button', {
-        name: 'Non lue : Nouvel incident : Fuite sous l’évier. Chloé Bernard · Studio Croix-Rousse. à l’instant',
+        name: /^Non lue :\s*Nouvel incident : Fuite sous l’évier.*Chloé Bernard · Studio Croix-Rousse.*à l’instant$/,
       }),
     ).toBeDefined();
     expect(within(panel).getByRole('button', { name: /^Nouvelle candidature/ })).toBeDefined();

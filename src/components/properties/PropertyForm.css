@@ -13,6 +13,8 @@
   padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg) var(--spacing-lg);
   background-color: var(--color-bg-page);
   margin: 0;
+  /* Un fieldset refuse par défaut de passer sous la largeur de son contenu. */
+  min-width: 0;
   transition: all var(--transition-normal);
 }
 
@@ -31,15 +33,20 @@
 
 .form-field-group {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-md);
   margin-top: var(--spacing-sm);
 }
 
 @media (min-width: 640px) {
   .form-field-group {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.form-field-group > *,
+.form-grid-three > * {
+  min-width: 0;
 }
 
 .form-textarea {
@@ -67,14 +74,14 @@
 
 .form-grid-three {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-md);
   margin-top: var(--spacing-sm);
 }
 
 @media (min-width: 640px) {
   .form-grid-three {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -387,4 +394,14 @@
   background-color: var(--color-border);
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
+}
+
+@media (max-width: 560px) {
+  .form-section {
+    padding: var(--spacing-sm) 12px var(--spacing-md);
+  }
+
+  .status-radio-group {
+    flex-wrap: wrap;
+  }
 }

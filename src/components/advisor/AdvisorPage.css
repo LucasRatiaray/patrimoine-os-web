@@ -32,14 +32,14 @@
 /* Main layout grid columns */
 .advisor-layout-grid {
   display: grid;
-  grid-template-columns: 360px 1fr;
+  grid-template-columns: 360px minmax(0, 1fr);
   gap: var(--spacing-xl);
   align-items: start;
 }
 
 @media (max-width: 1024px) {
   .advisor-layout-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-lg);
   }
 }
@@ -163,7 +163,7 @@
 /* Text Inputs row */
 .advisor-inputs-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-md);
 }
 
@@ -188,6 +188,7 @@
 
 /* Report Panel Column */
 .advisor-report-panel {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xl);
@@ -196,15 +197,8 @@
 /* Yield KPIs Cards */
 .advisor-yields-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: var(--spacing-md);
-}
-
-@media (max-width: 600px) {
-  .advisor-yields-grid {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-sm);
-  }
 }
 
 .advisor-yield-card {
@@ -332,6 +326,7 @@
 }
 
 .anomaly-metrics {
+  flex-wrap: wrap;
   background-color: var(--color-bg-card);
   border-radius: var(--radius-md);
   padding: var(--spacing-sm) var(--spacing-md);
@@ -370,15 +365,9 @@
 /* Charts Grid */
 .advisor-charts-grid {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: var(--spacing-xl);
-}
-
-@media (max-width: 768px) {
-  .advisor-charts-grid {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-lg);
-  }
+  /* Selon la place réelle : le menu latéral et les réglages en prennent déjà. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--spacing-lg);
 }
 
 .advisor-chart-card {
@@ -498,4 +487,10 @@
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
   text-align: right;
+}
+
+@media (max-width: 560px) {
+  .advisor-control-panel {
+    padding: var(--spacing-md);
+  }
 }

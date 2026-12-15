@@ -210,3 +210,18 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* Téléphone : le panneau s'aligne sur l'écran, pas sur la cloche. */
+@media (max-width: 560px) {
+  .notif-panel {
+    position: fixed;
+    top: 76px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+
+  .notif-head {
+    flex-wrap: wrap;
+  }
+}

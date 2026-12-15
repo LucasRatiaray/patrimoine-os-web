@@ -161,6 +161,7 @@
 /* Right Pane: Detailed Profile Sheet */
 .tenants-detail-pane {
   flex: 1.2;
+  min-width: 0;
   background-color: var(--color-bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
@@ -172,6 +173,12 @@
 }
 
 @media (max-width: 1024px) {
+  /* En colonne, « flex: 1 » réduirait les volets et couperait leur contenu. */
+  .tenants-list-pane,
+  .tenants-detail-pane {
+    flex: none;
+  }
+
   .tenants-detail-pane {
     position: static;
     max-height: unset;
@@ -188,6 +195,7 @@
 /* Profile header */
 .profile-header-block {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-lg);
   border-bottom: 1px solid var(--color-border);
@@ -195,6 +203,7 @@
 }
 
 .profile-avatar-large {
+  flex-shrink: 0;
   width: 72px;
   height: 72px;
   border-radius: 50%;
@@ -206,6 +215,11 @@
   font-weight: var(--font-weight-bold);
   font-size: var(--font-size-2xl);
   box-shadow: 0 4px 8px rgba(79, 70, 229, 0.2);
+}
+
+.profile-meta-title {
+  flex: 1 1 180px;
+  min-width: 0;
 }
 
 .profile-meta-title h2 {
@@ -242,7 +256,7 @@
 
 .contact-details-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: var(--spacing-md);
   background-color: var(--color-bg-page);
   border: 1px solid var(--color-border);
@@ -262,6 +276,7 @@
 }
 
 .contact-value {
+  overflow-wrap: anywhere;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
@@ -595,7 +610,7 @@ button.tenant-card {
 
 .tenant-form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 12px;
 }
 
@@ -632,4 +647,38 @@ button.tenant-card {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+@media (max-width: 560px) {
+  .tenant-profile-card {
+    padding: 20px var(--spacing-md);
+    gap: var(--spacing-lg);
+  }
+
+  .profile-header-block {
+    gap: var(--spacing-md);
+  }
+
+  .profile-avatar-large {
+    width: 56px;
+    height: 56px;
+    font-size: var(--font-size-lg);
+  }
+
+  .profile-meta-title h2 {
+    font-size: var(--font-size-xl);
+  }
+
+  .profile-actions {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .btn-profile-action {
+    min-height: 44px;
+  }
+
+  .active-lease-card {
+    padding: var(--spacing-md);
+  }
 }
