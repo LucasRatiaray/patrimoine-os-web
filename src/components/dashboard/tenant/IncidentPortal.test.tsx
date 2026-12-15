@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
 import IncidentPortal from './IncidentPortal';
 import {
   createIncident,
@@ -253,5 +253,16 @@ describe('IncidentPortal Component', () => {
       'résolu',
       'Intervention terminée avec succès.',
     );
+  });
+
+  it('exposes the urgency levels as a named group of radio buttons', async () => {
+    render(<IncidentPortal user={mockTenantUser} />);
+
+    const group = await screen.findByRole('radiogroup', { name: "Niveau d'urgence" });
+    const critical = within(group).getByRole('radio', { name: 'CRITIQUE' }) as HTMLInputElement;
+    expect(within(group).getAllByRole('radio')).toHaveLength(4);
+
+    fireEvent.click(critical);
+    expect(critical.checked).toBe(true);
   });
 });

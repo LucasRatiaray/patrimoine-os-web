@@ -161,15 +161,35 @@
   justify-content: center;
   align-items: center;
   padding: var(--spacing-sm);
-  border: 1px solid var(--color-border);
+  position: relative;
+  min-height: 44px;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   cursor: pointer;
   user-select: none;
   transition: all var(--transition-fast);
 }
 
+/* Masqué à l'œil mais atteignable au clavier, contrairement à display: none. */
 .urgency-radio-input {
-  display: none;
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.urgency-option:hover {
+  border-color: var(--color-brand);
+}
+
+.urgency-option:focus-within {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.urgency-option--selected {
+  border-color: var(--color-brand);
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand);
 }
 
 .urgency-text {
@@ -291,14 +311,14 @@
 /* 2. Follow-up Split layout */
 .incident-dashboard-layout {
   display: grid;
-  grid-template-columns: 360px 1fr;
+  grid-template-columns: 360px minmax(0, 1fr);
   gap: var(--spacing-xl);
   align-items: start;
 }
 
 @media (max-width: 1024px) {
   .incident-dashboard-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-lg);
   }
 }
@@ -343,7 +363,7 @@
 
 .owner-filters-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-sm);
 }
 
@@ -873,4 +893,17 @@ button.incident-card-item:focus-visible,
 .attachment-upload-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .incident-form-card,
+  .incident-list-panel,
+  .incident-details-panel,
+  .status-update-form {
+    padding: var(--spacing-md);
+  }
+
+  .incident-details-panel {
+    min-height: 0;
+  }
 }

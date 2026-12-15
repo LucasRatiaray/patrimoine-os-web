@@ -342,8 +342,14 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
 
                 {/* Urgency selector */}
                 <div className="incident-input-group">
-                  <label className="incident-label">Niveau d'Urgence</label>
-                  <div className="urgency-selector">
+                  <span className="incident-label" id="urgency-label">
+                    Niveau d'urgence
+                  </span>
+                  <div
+                    className="urgency-selector"
+                    role="radiogroup"
+                    aria-labelledby="urgency-label"
+                  >
                     {(['faible', 'moyenne', 'haute', 'critique'] as IncidentUrgency[]).map(
                       (level) => (
                         <label
@@ -537,15 +543,15 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                 </div>
 
                 <div className="details-section">
-                  <h4 className="section-title">Description du problème</h4>
+                  <h3 className="section-title">Description du problème</h3>
                   <p className="details-description">{selectedIncident.description}</p>
                 </div>
 
                 {/* Pièces jointes */}
                 <div className="details-section">
-                  <h4 className="section-title">
+                  <h3 className="section-title">
                     Photos et documents ({selectedIncident.attachments.length})
-                  </h4>
+                  </h3>
                   {selectedIncident.attachments.length > 0 ? (
                     <AttachmentGallery attachments={selectedIncident.attachments} />
                   ) : (
@@ -585,7 +591,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
 
                 {/* Interventions stepper timeline updates */}
                 <div className="details-section">
-                  <h4 className="section-title">Historique des interventions</h4>
+                  <h3 className="section-title">Historique des interventions</h3>
                   <div className="timeline-stepper">
                     {selectedIncident.timeline.map((evt, idx) => (
                       <div key={evt.id} className="timeline-step">
@@ -639,7 +645,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                   selectedIncident.status !== 'résolu' &&
                   selectedIncident.status !== 'annulé' && (
                     <div className="owner-status-console">
-                      <h4 className="section-title">Mettre à jour l'intervention</h4>
+                      <h3 className="section-title">Mettre à jour l'intervention</h3>
 
                       <form onSubmit={handleUpdateStatus} className="status-update-form">
                         <div className="form-row">
