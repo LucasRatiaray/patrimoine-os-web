@@ -28,6 +28,7 @@ describe('App Routing', () => {
     // Reset location pathname to root before each test
     window.history.pushState(null, '', '/');
     useAuthStore.getState().logout();
+    window.scrollTo = vi.fn();
   });
 
   afterEach(() => {
@@ -79,6 +80,14 @@ describe('App Routing', () => {
 
     // Même élément : l'accueil n'a pas été remonté, la position de lecture est gardée.
     expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
+  });
+
+  it('opens a page at the top, wherever the link was', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'CGU' }));
+
+    expect(window.location.pathname).toBe('/cgu');
+    expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0, behavior: 'instant' });
   });
 
   it('shows the cookie banner on the home page for a first visit', () => {

@@ -282,6 +282,12 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  /** Nouvelle page : lue depuis le haut, comme après un chargement complet. */
+  const openPath = (path: string) => {
+    window.history.pushState(null, '', path);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
   const handleTabChange = (
     tab:
       | 'home'
@@ -312,9 +318,7 @@ export default function App() {
   ) => {
     setActiveTab(tab);
     const newPath = tab === 'dashboard' || tab === 'home' ? '/' : `/${tab}`;
-    if (window.location.pathname !== newPath) {
-      window.history.pushState(null, '', newPath);
-    }
+    if (window.location.pathname !== newPath) openPath(newPath);
   };
 
   // Page d'accueil publique : sa propre mise en page, sans le menu de l'application.
@@ -324,7 +328,7 @@ export default function App() {
         <HomePage
           onLogin={() => handleTabChange('login')}
           onRegister={(role) => {
-            window.history.pushState(null, '', `/register?role=${role}`);
+            openPath(`/register?role=${role}`);
             setActiveTab('register');
           }}
           onOpenLegal={(page) => handleTabChange(page)}
