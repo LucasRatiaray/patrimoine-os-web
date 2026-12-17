@@ -255,6 +255,30 @@ describe('IncidentPortal Component', () => {
     );
   });
 
+  it('shows readable statuses in the follow-up history', async () => {
+    vi.mocked(fetchIncidents).mockResolvedValue([
+      {
+        ...incident,
+        status: 'en_cours',
+        timeline: [
+          ...incident.timeline,
+          {
+            id: 'evt-2',
+            date: '2026-06-11T08:00:00.000Z',
+            status: 'en_cours',
+            comment: 'Plombier prévu jeudi.',
+            updatedBy: 'Jean Dupont',
+          },
+        ],
+      },
+    ]);
+    const { container } = render(<IncidentPortal user={mockOwnerUser} />);
+    fireEvent.click(await screen.findByText(/Fuite d'eau sous l'évier/i));
+
+    const statuses = [...container.querySelectorAll('.step-status')].map((el) => el.textContent);
+    expect(statuses).toEqual(['Statut : Nouveau', 'Statut : En cours']);
+  });
+
   it('exposes the urgency levels as a named group of radio buttons', async () => {
     render(<IncidentPortal user={mockTenantUser} />);
 

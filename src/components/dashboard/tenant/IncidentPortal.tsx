@@ -20,6 +20,13 @@ import { getApiErrorMessage } from '../../../services/apiError';
 import { AttachmentGallery, AttachmentPicker } from './IncidentAttachments';
 import './IncidentPortal.css';
 
+const STATUS_DISPLAY: Record<IncidentStatus, { label: string; badge: string }> = {
+  nouveau: { label: 'Nouveau', badge: 'badge--new' },
+  en_cours: { label: 'En cours', badge: 'badge--pending' },
+  résolu: { label: 'Résolu', badge: 'badge--resolved' },
+  annulé: { label: 'Annulé', badge: 'badge--cancelled' },
+};
+
 interface IncidentPortalProps {
   user: User;
 }
@@ -182,16 +189,8 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
   };
 
   const getStatusBadge = (status: IncidentStatus) => {
-    switch (status) {
-      case 'nouveau':
-        return <span className="incident-badge badge--new">Nouveau</span>;
-      case 'en_cours':
-        return <span className="incident-badge badge--pending">En cours</span>;
-      case 'résolu':
-        return <span className="incident-badge badge--resolved">Résolu</span>;
-      case 'annulé':
-        return <span className="incident-badge badge--cancelled">Annulé</span>;
-    }
+    const { label, badge } = STATUS_DISPLAY[status];
+    return <span className={`incident-badge ${badge}`}>{label}</span>;
   };
 
   const getUrgencyBadge = (urgencyLevel: IncidentUrgency) => {
@@ -608,7 +607,7 @@ export default function IncidentPortal({ user }: IncidentPortalProps) {
                           </div>
                           <p className="step-comment">{evt.comment}</p>
                           <span className="step-status">
-                            Statut : <strong>{evt.status.toUpperCase()}</strong>
+                            Statut : <strong>{STATUS_DISPLAY[evt.status].label}</strong>
                           </span>
                         </div>
                       </div>
