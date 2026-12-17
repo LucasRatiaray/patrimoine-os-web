@@ -2,13 +2,14 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import PropertyDetail from './PropertyDetail';
-import type { Property, PropertyFile } from '../../types/property';
+import type { Property, PropertyFile, PropertyHistoryEvent } from '../../types/property';
 import {
   createComparison,
   deleteComparison,
   deletePropertyFile,
   downloadFile,
   fetchFileBlob,
+  fetchPropertyHistory,
   uploadPropertyFiles,
 } from '../../services/propertyService';
 
@@ -18,6 +19,7 @@ vi.mock('../../services/propertyService', async (importOriginal) => ({
   downloadFile: vi.fn(),
   fetchFileBlob: vi.fn(),
   fetchProperty: vi.fn(),
+  fetchPropertyHistory: vi.fn(),
   uploadPropertyFiles: vi.fn(),
   createComparison: vi.fn(),
   deleteComparison: vi.fn(),
@@ -62,20 +64,20 @@ const mockProperty: Property = {
     'https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800',
   ],
   files: [diagnostic],
-  history: [
-    {
-      id: 'hist-1',
-      date: '2026-01-20',
-      type: 'repair',
-      title: 'Remplacement de la serrure',
-      description: 'Changement du barillet suite à clé cassée.',
-    },
-  ],
+};
+
+const repairEvent: PropertyHistoryEvent = {
+  id: 'hist-1',
+  date: '2026-01-20',
+  type: 'repair',
+  title: 'Remplacement de la serrure',
+  description: 'Changement du barillet suite à clé cassée.',
 };
 
 describe('PropertyDetail Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(fetchPropertyHistory).mockResolvedValue([repairEvent]);
     vi.mocked(fetchFileBlob).mockResolvedValue(new Blob(['x'], { type: 'application/pdf' }));
     URL.createObjectURL = vi.fn(() => 'blob:preview');
     URL.revokeObjectURL = vi.fn();
@@ -242,7 +244,7 @@ describe('PropertyDetail Component', () => {
     window.confirm = originalConfirm;
   });
 
-  it('navigates to history tab and renders timeline items', () => {
+  it('navigates to history tab and renders timeline items', async () => {
     render(
       <PropertyDetail
         property={mockProperty}
@@ -257,11 +259,34 @@ describe('PropertyDetail Component', () => {
     fireEvent.click(historyTabBtn);
 
     // Verify timeline item
-    expect(screen.getByText('Remplacement de la serrure')).toBeDefined();
+    expect(await screen.findByText('Remplacement de la serrure')).toBeDefined();
+    expect(fetchPropertyHistory).toHaveBeenCalledWith('prop-1');
     expect(screen.getByText('Changement du barillet suite à clé cassée.')).toBeDefined();
     expect(screen.getByRole('tab', { name: 'Historique' }).getAttribute('aria-selected')).toBe(
       'true',
     );
+  });
+
+  it('says when the property has no history yet', async () => {
+    vi.mocked(fetchPropertyHistory).mockResolvedValue([]);
+    render(<PropertyDetail property={mockProperty} onEdit={vi.fn()} onDelete={vi.fn()} />);
+    expect(fetchPropertyHistory).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Historique' }));
+
+    expect(await screen.findByText('Aucun historique enregistré')).toBeDefined();
+  });
+
+  it('shows the error and lets the user retry when the history cannot be loaded', async () => {
+    vi.mocked(fetchPropertyHistory).mockRejectedValueOnce(new Error('réseau'));
+    render(<PropertyDetail property={mockProperty} onEdit={vi.fn()} onDelete={vi.fn()} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Historique' }));
+
+    expect(await screen.findByRole('alert')).toBeDefined();
+    expect(screen.queryByText('Aucun historique enregistré')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(await screen.findByText('Remplacement de la serrure')).toBeDefined();
   });
 
   it('navigates to comparisons tab, opens slider, toggles fullscreen, and triggers upload', async () => {

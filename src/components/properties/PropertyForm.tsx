@@ -275,15 +275,6 @@ export default function PropertyForm({
       // Photos externes conservées ; les fichiers déposés sont envoyés à part.
       imageUrl: property?.imageUrl,
       photos: property?.photos,
-      history: property?.history || [
-        {
-          id: `hist-${Date.now()}`,
-          date: new Date().toISOString().split('T')[0],
-          type: 'tenant',
-          title: 'Création du bien',
-          description: 'Le bien immobilier a été enregistré sur la plateforme.',
-        },
-      ],
       comparisons: property?.comparisons || [],
       coordinates: property?.coordinates,
       // Bail en cours : informations tenues par le bail, pas par ce formulaire.

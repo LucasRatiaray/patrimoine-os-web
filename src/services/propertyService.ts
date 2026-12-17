@@ -4,6 +4,7 @@ import type {
   FetchPropertiesParams,
   PaginatedProperties,
   PropertyFileKind,
+  PropertyHistoryEvent,
 } from '../types/property';
 import { apiClient } from './apiClient';
 
@@ -65,6 +66,11 @@ export async function fetchProperties(params: FetchPropertiesParams): Promise<Pa
 
 export async function fetchProperty(id: string): Promise<Property> {
   const response = await apiClient.get<Property>(`/properties/${id}`);
+  return response.data;
+}
+
+export async function fetchPropertyHistory(id: string): Promise<PropertyHistoryEvent[]> {
+  const response = await apiClient.get<PropertyHistoryEvent[]>(`/properties/${id}/history`);
   return response.data;
 }
 

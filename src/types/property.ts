@@ -63,13 +63,15 @@ export interface Property {
   /** Photos et documents déposés */
   files?: PropertyFile[];
   comparisons?: ComparisonPhoto[];
-  history?: Array<{
-    id: string;
-    date: string;
-    type: 'tenant' | 'repair' | 'incident';
-    title: string;
-    description: string;
-  }>;
+}
+
+/** Événement passé du bien : bail, travaux ou incident. */
+export interface PropertyHistoryEvent {
+  id: string;
+  date: string;
+  type: 'tenant' | 'repair' | 'incident';
+  title: string;
+  description: string;
 }
 
 export interface FetchPropertiesParams {

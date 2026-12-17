@@ -48,7 +48,7 @@ describe('propertyService', () => {
       description: '',
       imageUrl: 'blob:http://localhost/123',
       photos: ['https://cdn.test/a.jpg', 'blob:http://localhost/123', 'data:image/png;base64,AA'],
-      history: [],
+      comparisons: [],
       tenantName: 'Alice',
     } as Property;
 
@@ -70,7 +70,7 @@ describe('propertyService', () => {
     const put = vi.spyOn(apiClient, 'put').mockResolvedValue({ data: { id: 'p1' } });
 
     await createProperty({ name: 'T2', id: 'ignored', addedDate: 'x' });
-    await updateProperty('p1', { monthlyRent: 900, history: [] });
+    await updateProperty('p1', { monthlyRent: 900, comparisons: [] });
 
     expect(post).toHaveBeenCalledWith('/properties', { name: 'T2' });
     expect(put).toHaveBeenCalledWith('/properties/p1', { monthlyRent: 900 });

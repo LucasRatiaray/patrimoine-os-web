@@ -24,7 +24,8 @@ import { getApiErrorMessage } from '../../services/apiError';
 import { useApiFileUrl } from '../../hooks/useApiFileUrl';
 import ComparisonUploadForm from './ComparisonUploadForm';
 import { PropertyCover } from './PropertyCover';
-import { Icon, type IconName } from '../ui/Icon';
+import { PropertyHistory } from './PropertyHistory';
+import { Icon } from '../ui/Icon';
 import './PropertyDetail.css';
 
 interface PropertyDetailProps {
@@ -39,12 +40,6 @@ interface PropertyDetailProps {
 }
 
 type TabType = 'infos' | 'photos' | 'docs' | 'history';
-
-const EVENT_ICON: Record<string, IconName> = {
-  tenant: 'users',
-  repair: 'wrench',
-  incident: 'alert',
-};
 
 const TABS: { id: TabType; label: string }[] = [
   { id: 'infos', label: 'Infos' },
@@ -797,47 +792,6 @@ export default function PropertyDetail({
     );
   };
 
-  // 4. History timeline tab component
-  const renderHistoryTab = () => {
-    const historyList = property.history || [];
-    if (historyList.length === 0) {
-      return (
-        <div className="tab-pane-content tab-pane-empty animate-fade-in-tab">
-          <span className="empty-pane-icon">⏳</span>
-          <h3>Aucun historique enregistré</h3>
-          <p>
-            Les événements futurs (baux, travaux, incidents résolus) s'afficheront ici
-            chronologiquement.
-          </p>
-        </div>
-      );
-    }
-
-    return (
-      <div className="tab-pane-content pane-history animate-fade-in-tab">
-        <div className="timeline-container">
-          <div className="timeline-axis" aria-hidden="true" />
-          <ul className="timeline-list">
-            {historyList.map((event) => (
-              <li key={event.id} className="timeline-item">
-                <div className={`timeline-badge badge--${event.type}`} aria-hidden="true">
-                  <Icon name={EVENT_ICON[event.type] ?? 'pin'} size={16} />
-                </div>
-                <div className="timeline-panel">
-                  <div className="timeline-header">
-                    <h4 className="timeline-title">{event.title}</h4>
-                    <span className="timeline-date">{formatDate(event.date)}</span>
-                  </div>
-                  <p className="timeline-body">{event.description}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    );
-  };
-
   return (
     <div className="detail-content">
       {/* Bannière seulement s'il y a une photo : une illustration vide n'apporte rien. */}
@@ -939,7 +893,7 @@ export default function PropertyDetail({
           aria-labelledby="tab-history"
           hidden={activeTab !== 'history'}
         >
-          {activeTab === 'history' && renderHistoryTab()}
+          {activeTab === 'history' && <PropertyHistory propertyId={property.id} />}
         </div>
       </div>
 
